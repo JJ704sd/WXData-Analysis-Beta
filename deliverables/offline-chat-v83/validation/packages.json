@@ -1,0 +1,195 @@
+{
+  "release": "v83",
+  "validation": "synthetic-plaintext-packaged-cli",
+  "platform": "Windows x64",
+  "scope": "Each ZIP in a new directory; four independent EXE processes per case; PATH limited to Windows and System32, no external Python or Tcl environment; timings cover one invocation per stage including EXE startup, excluding ZIP unpacking and validation readback. No live-account or GUI interaction.",
+  "fixture": {
+    "uniqueFiles": 7,
+    "formats": {
+      "csv": 2,
+      "txt": 2,
+      "xlsx": 2,
+      "tsv": 1
+    },
+    "occurrencesPerFile": 3,
+    "syntheticOnly": true
+  },
+  "cases": {
+    "wechat-group": {
+      "package": "WeChat-Group-Offline-v83-Windows-x64.zip",
+      "bytes": 28395834,
+      "sha256": "a23f04daeb2e94b3ca9996dc92328b89e5a5e230c38df93eb92218d8456ed15e",
+      "executable": "WeChat-Group-Offline.exe",
+      "exeSha256": "d813d587e70549ebfba065354098eb4eeed135733969d6a822dbcd73625eedea",
+      "stageMs": {
+        "list": 397.23,
+        "prepare": 778.17,
+        "publish": 290.44,
+        "profile": 351.56
+      },
+      "messages": 125,
+      "identicalSourceJsonlBytes": true,
+      "uniqueAttachments": 7,
+      "matchedAssetBytes": 7,
+      "attachmentOccurrences": 21,
+      "profileRelation": "selected_group_speaker",
+      "matchedSupplierFileEvidence": 21,
+      "tsvMessageLines": [
+        123,
+        124,
+        125
+      ],
+      "xlsxMessageLines": [
+        107,
+        108,
+        113,
+        114,
+        119,
+        120
+      ],
+      "extractionRuns": 7,
+      "cacheHits": 14,
+      "outputSHA256": {
+        "messages.jsonl": "412aead7bea54879ad8924c5c512aa08d95c16e6224e71f493df798588620cd3",
+        "messages.md": "fc7850bb656eb7ab9c200eae73c84f0bcb7cb42da39f7b060aee709f50077ca6",
+        "业务阅读.txt": "2a02dee86abac27854321b93dc7ed943a5bac187167a28a741792885e8ee3590"
+      },
+      "packageJson": [
+        "manifest.json",
+        "report.json"
+      ]
+    },
+    "wechat-direct": {
+      "package": "WeChat-Direct-Offline-v83-Windows-x64.zip",
+      "bytes": 28395836,
+      "sha256": "d5707a8a5c6965825bfcee0e13145692f19ce289779b657c109eaa685ad2af77",
+      "executable": "WeChat-Direct-Offline.exe",
+      "exeSha256": "d813d587e70549ebfba065354098eb4eeed135733969d6a822dbcd73625eedea",
+      "stageMs": {
+        "list": 420.07,
+        "prepare": 1071.36,
+        "publish": 284.57,
+        "profile": 365.84
+      },
+      "messages": 127,
+      "identicalSourceJsonlBytes": true,
+      "uniqueAttachments": 7,
+      "matchedAssetBytes": 7,
+      "attachmentOccurrences": 21,
+      "profileRelation": "selected_direct_peer",
+      "matchedSupplierFileEvidence": 21,
+      "tsvMessageLines": [
+        125,
+        126,
+        127
+      ],
+      "xlsxMessageLines": [
+        109,
+        110,
+        115,
+        116,
+        121,
+        122
+      ],
+      "extractionRuns": 7,
+      "cacheHits": 14,
+      "outputSHA256": {
+        "messages.jsonl": "73de5ef792b19608414d9c24f6c7b890df50643a72eae00d51e2eae294456db1",
+        "messages.md": "5ec7f66bcddca80206ae2868949be8553fd6a27c3dd97cf00ac9a82cbd184c92",
+        "业务阅读.txt": "b909b776d403ebeccc49a9ebaa72bac00750b84b82fb8b47c24bbb6d19a1d31f"
+      },
+      "packageJson": [
+        "manifest.json",
+        "report.json"
+      ]
+    },
+    "wecom-group": {
+      "package": "WeCom-Group-Offline-v83-Windows-x64.zip",
+      "bytes": 28395831,
+      "sha256": "bcf7f55159477649ac49ee860e2a3b104e304c4db0be11089951371d7828ee68",
+      "executable": "WeCom-Group-Offline.exe",
+      "exeSha256": "d813d587e70549ebfba065354098eb4eeed135733969d6a822dbcd73625eedea",
+      "stageMs": {
+        "list": 346.9,
+        "prepare": 671.78,
+        "publish": 233.05,
+        "profile": 265.52
+      },
+      "messages": 128,
+      "identicalSourceJsonlBytes": true,
+      "uniqueAttachments": 7,
+      "matchedAssetBytes": 7,
+      "attachmentOccurrences": 21,
+      "profileRelation": "selected_group_speaker",
+      "matchedSupplierFileEvidence": 21,
+      "tsvMessageLines": [
+        126,
+        127,
+        128
+      ],
+      "xlsxMessageLines": [
+        110,
+        111,
+        116,
+        117,
+        122,
+        123
+      ],
+      "extractionRuns": 7,
+      "cacheHits": 14,
+      "outputSHA256": {
+        "messages.jsonl": "5dc683c09973b0c0925c7bfa3b9d6b00a86af3c4a186f6e27bd13e04ffedf7e5",
+        "messages.md": "c6bb014857d6da42401d6ae419e45b85e8f3b7b511fea78b189a7e0841368353",
+        "业务阅读.txt": "65f970ec7b77a4aa0f21904f7086302ecb5a8dcbeab54880758bbf4217c7876f"
+      },
+      "packageJson": [
+        "manifest.json",
+        "report.json"
+      ]
+    },
+    "wecom-direct": {
+      "package": "WeCom-Direct-Offline-v83-Windows-x64.zip",
+      "bytes": 28395833,
+      "sha256": "0b97ee5f330f448d143ca79ca5ae5ccdd4b15940802b8974b63715e5d42c1aaa",
+      "executable": "WeCom-Direct-Offline.exe",
+      "exeSha256": "d813d587e70549ebfba065354098eb4eeed135733969d6a822dbcd73625eedea",
+      "stageMs": {
+        "list": 303.85,
+        "prepare": 741.13,
+        "publish": 286.89,
+        "profile": 303.29
+      },
+      "messages": 128,
+      "identicalSourceJsonlBytes": true,
+      "uniqueAttachments": 7,
+      "matchedAssetBytes": 7,
+      "attachmentOccurrences": 21,
+      "profileRelation": "selected_direct_peer",
+      "matchedSupplierFileEvidence": 21,
+      "tsvMessageLines": [
+        126,
+        127,
+        128
+      ],
+      "xlsxMessageLines": [
+        110,
+        111,
+        116,
+        117,
+        122,
+        123
+      ],
+      "extractionRuns": 7,
+      "cacheHits": 14,
+      "outputSHA256": {
+        "messages.jsonl": "2ce7aba308244fb9129f2ab9f502b645dee9788a959a8f36deee45101c1f4306",
+        "messages.md": "7d32ab0729a4c263dc865f514cd067266c738b5691eb20366d9e5bfdcfc31296",
+        "业务阅读.txt": "449ab7828804f8880e5540e7aa1c43e1cfa4bd90b5a1a5e7453e43f27aec2cd9"
+      },
+      "packageJson": [
+        "manifest.json",
+        "report.json"
+      ]
+    }
+  }
+}

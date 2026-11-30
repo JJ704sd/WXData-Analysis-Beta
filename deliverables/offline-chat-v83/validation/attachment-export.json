@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "source": "synthetic_plaintext_sqlite",
+  "period": "from DesktopSession creation through open_source, prepare_review(copy_media=True), confirm_export; fresh interpreter and empty profile per run; excludes fixture creation, process launch and readback",
+  "attachmentPeriod": "wall time in AttachmentExtractor.attach for file messages; includes digest verification, extraction and cache use; excludes search, review, final publication and any export-level worker shutdown",
+  "repetitionsPerVariant": 4,
+  "order": "alternating baseline and updated within each case and round",
+  "fixtures": {
+    "plainMessagesAdded": 102,
+    "distinctAttachments": 7,
+    "occurrencesPerAttachment": 3,
+    "types": {
+      "csv": 2,
+      "txt": 2,
+      "xlsx": 2,
+      "tsv": 1
+    }
+  },
+  "cases": {
+    "wechat-group": {
+      "messages": 125,
+      "attachments": 21,
+      "unchangedJsonlLines": 122,
+      "updatedTsvReferences": 3,
+      "assetSHA256": [
+        "2cbfd400a94dcadf29a9821a2e6ac87f0f917a9cc96f0431af3dcbccd5943115",
+        "53dd7b2739f172cd6ca44f5a982d78e8f975924001f78f3bbe5f0c27f1b177e8",
+        "56824924bb11dae3ad4ff2676ea4312e44606ecccf1fc59c9fdcdbff5672f1d6",
+        "ac65c4a49c2e221a97b495612ac3967ad606641c5c3bd60de146f1923161160b",
+        "af804b81aa24c334159b4ecdfc136f4ab76ebf460ed3d93701ab8354225d3f3b",
+        "c5605b582f3597eff1e4a10efee9bb84fb6b10676cfbb61f9105e07bd9e20ce6",
+        "df9fe9276d88625d1e0016c7a5aa0591b69f75f04bcd0bcaccc7ee8437d9a4e8"
+      ],
+      "verifiedTsvSection": {
+        "location": "TSV 第 2 至 3 行",
+        "text": "深圳至东京\t65\t\"含港杂费\n周五开船\""
+      },
+      "baseline": {
+        "msAttach": {
+          "samplesMs": [
+            1113.17,
+            996.72,
+            955.0,
+            906.81
+          ],
+          "medianMs": 975.86
+        },
+        "msTotal": {
+          "samplesMs": [
+            1731.66,
+            1533.99,
+            1553.37,
+            1436.38
+          ],
+          "medianMs": 1543.68
+        },
+        "workerStarts": {
+          "offline_documents._worker": 6
+        },
+        "extractionRuns": 6,
+        "cacheHits": 12
+      },
+      "updated": {
+        "msAttach": {
+          "samplesMs": [
+            197.19,
+            238.86,
+            209.22,
+            198.18
+          ],
+          "medianMs": 203.7
+        },
+        "msTotal": {
+          "samplesMs": [
+            781.92,
+            919.44,
+            890.82,
+            784.51
+          ],
+          "medianMs": 837.66
+        },
+        "workerStarts": {
+          "offline_documents._worker": 1
+        },
+        "extractionRuns": 7,
+        "cacheHits": 14
+      }
+    },
+    "wechat-direct": {
+      "messages": 127,
+      "attachments": 21,
+      "unchangedJsonlLines": 124,
+      "updatedTsvReferences": 3,
+      "assetSHA256": [
+        "2cbfd400a94dcadf29a9821a2e6ac87f0f917a9cc96f0431af3dcbccd5943115",
+        "53dd7b2739f172cd6ca44f5a982d78e8f975924001f78f3bbe5f0c27f1b177e8",
+        "56824924bb11dae3ad4ff2676ea4312e44606ecccf1fc59c9fdcdbff5672f1d6",
+        "ac65c4a49c2e221a97b495612ac3967ad606641c5c3bd60de146f1923161160b",
+        "af804b81aa24c334159b4ecdfc136f4ab76ebf460ed3d93701ab8354225d3f3b",
+        "c5605b582f3597eff1e4a10efee9bb84fb6b10676cfbb61f9105e07bd9e20ce6",
+        "df9fe9276d88625d1e0016c7a5aa0591b69f75f04bcd0bcaccc7ee8437d9a4e8"
+      ],
+      "verifiedTsvSection": {
+        "location": "TSV 第 2 至 3 行",
+        "text": "深圳至东京\t65\t\"含港杂费\n周五开船\""
+      },
+      "baseline": {
+        "msAttach": {
+          "samplesMs": [
+            1135.01,
+            971.14,
+            1029.78,
+            960.58
+          ],
+          "medianMs": 1000.46
+        },
+        "msTotal": {
+          "samplesMs": [
+            1768.32,
+            1494.06,
+            1600.01,
+            1541.19
+          ],
+          "medianMs": 1570.6
+        },
+        "workerStarts": {
+          "offline_documents._worker": 6
+        },
+        "extractionRuns": 6,
+        "cacheHits": 12
+      },
+      "updated": {
+        "msAttach": {
+          "samplesMs": [
+            261.12,
+            295.34,
+            207.76,
+            218.09
+          ],
+          "medianMs": 239.61
+        },
+        "msTotal": {
+          "samplesMs": [
+            976.03,
+            1129.22,
+            840.22,
+            797.38
+          ],
+          "medianMs": 908.12
+        },
+        "workerStarts": {
+          "offline_documents._worker": 1
+        },
+        "extractionRuns": 7,
+        "cacheHits": 14
+      }
+    },
+    "wecom-group": {
+      "messages": 128,
+      "attachments": 21,
+      "unchangedJsonlLines": 125,
+      "updatedTsvReferences": 3,
+      "assetSHA256": [
+        "2cbfd400a94dcadf29a9821a2e6ac87f0f917a9cc96f0431af3dcbccd5943115",
+        "53dd7b2739f172cd6ca44f5a982d78e8f975924001f78f3bbe5f0c27f1b177e8",
+        "56824924bb11dae3ad4ff2676ea4312e44606ecccf1fc59c9fdcdbff5672f1d6",
+        "ac65c4a49c2e221a97b495612ac3967ad606641c5c3bd60de146f1923161160b",
+        "af804b81aa24c334159b4ecdfc136f4ab76ebf460ed3d93701ab8354225d3f3b",
+        "c5605b582f3597eff1e4a10efee9bb84fb6b10676cfbb61f9105e07bd9e20ce6",
+        "df9fe9276d88625d1e0016c7a5aa0591b69f75f04bcd0bcaccc7ee8437d9a4e8"
+      ],
+      "verifiedTsvSection": {
+        "location": "TSV 第 2 至 3 行",
+        "text": "深圳至东京\t65\t\"含港杂费\n周五开船\""
+      },
+      "baseline": {
+        "msAttach": {
+          "samplesMs": [
+            986.32,
+            999.67,
+            1232.11,
+            1022.32
+          ],
+          "medianMs": 1011.0
+        },
+        "msTotal": {
+          "samplesMs": [
+            1393.0,
+            1444.29,
+            1724.41,
+            1509.4
+          ],
+          "medianMs": 1476.85
+        },
+        "workerStarts": {
+          "offline_documents._worker": 6
+        },
+        "extractionRuns": 6,
+        "cacheHits": 12
+      },
+      "updated": {
+        "msAttach": {
+          "samplesMs": [
+            198.43,
+            239.33,
+            247.33,
+            195.42
+          ],
+          "medianMs": 218.88
+        },
+        "msTotal": {
+          "samplesMs": [
+            630.57,
+            726.56,
+            753.19,
+            620.47
+          ],
+          "medianMs": 678.57
+        },
+        "workerStarts": {
+          "offline_documents._worker": 1
+        },
+        "extractionRuns": 7,
+        "cacheHits": 14
+      }
+    },
+    "wecom-direct": {
+      "messages": 128,
+      "attachments": 21,
+      "unchangedJsonlLines": 125,
+      "updatedTsvReferences": 3,
+      "assetSHA256": [
+        "2cbfd400a94dcadf29a9821a2e6ac87f0f917a9cc96f0431af3dcbccd5943115",
+        "53dd7b2739f172cd6ca44f5a982d78e8f975924001f78f3bbe5f0c27f1b177e8",
+        "56824924bb11dae3ad4ff2676ea4312e44606ecccf1fc59c9fdcdbff5672f1d6",
+        "ac65c4a49c2e221a97b495612ac3967ad606641c5c3bd60de146f1923161160b",
+        "af804b81aa24c334159b4ecdfc136f4ab76ebf460ed3d93701ab8354225d3f3b",
+        "c5605b582f3597eff1e4a10efee9bb84fb6b10676cfbb61f9105e07bd9e20ce6",
+        "df9fe9276d88625d1e0016c7a5aa0591b69f75f04bcd0bcaccc7ee8437d9a4e8"
+      ],
+      "verifiedTsvSection": {
+        "location": "TSV 第 2 至 3 行",
+        "text": "深圳至东京\t65\t\"含港杂费\n周五开船\""
+      },
+      "baseline": {
+        "msAttach": {
+          "samplesMs": [
+            1073.64,
+            915.09,
+            986.93,
+            1034.69
+          ],
+          "medianMs": 1010.81
+        },
+        "msTotal": {
+          "samplesMs": [
+            1532.71,
+            1337.17,
+            1391.79,
+            1493.4
+          ],
+          "medianMs": 1442.6
+        },
+        "workerStarts": {
+          "offline_documents._worker": 6
+        },
+        "extractionRuns": 6,
+        "cacheHits": 12
+      },
+      "updated": {
+        "msAttach": {
+          "samplesMs": [
+            224.48,
+            228.84,
+            187.85,
+            197.58
+          ],
+          "medianMs": 211.03
+        },
+        "msTotal": {
+          "samplesMs": [
+            798.51,
+            728.61,
+            632.63,
+            663.68
+          ],
+          "medianMs": 696.14
+        },
+        "workerStarts": {
+          "offline_documents._worker": 1
+        },
+        "extractionRuns": 7,
+        "cacheHits": 14
+      }
+    }
+  },
+  "comparedModules": {
+    "baseline": {
+      "offline_documents.py": "aee3d65066e528d7bc9174c2552a65fa5a66be8e3955241d6935697fcc3fdbf4",
+      "offline_chat.py": "65020e7a841488e0a3406e076abcde15f1a318332a24b17f2fe930d566a88d84"
+    },
+    "updated": {
+      "offline_documents.py": "7ac62e3e1f4be826d89c1900199ed2ff159bf58b661b2723ac44007d0bf55ba6",
+      "offline_chat.py": "5fa54d066cd5dcb64b54f32d0f71926a845c6c8a3c6aaabcfb40cd7846e14890"
+    }
+  }
+}
