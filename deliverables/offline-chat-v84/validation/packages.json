@@ -1,0 +1,98 @@
+{
+  "release": "v84",
+  "scope": "Packaged CLI, Windows x64, actual ZIP separately unpacked; single cold invocation per stage including EXE startup; synthetic SQLite and attachments only.",
+  "cases": {
+    "wechat-group": {
+      "name": "WeChat-Group-Offline-v84-Windows-x64.zip",
+      "bytes": 28397891,
+      "sha256": "752a2c3d93349366e565c9237186fddcbc5ca2c62aededffc2c40bb1a6f7b54a",
+      "executable": "WeChat-Group-Offline.exe",
+      "messages": 264,
+      "matchedAssetBytes": 64,
+      "attachmentReferences": 192,
+      "supplierEvidence": 192,
+      "quoteValueChecks": 144,
+      "quoteCoordinateChecks": 144,
+      "profileMode": "group",
+      "zipEntries": 1057,
+      "exeSha256": "462ae83ef62b8b5623cf6cb7cf2c70d92cd9daa2f1d3a9ba70cfca4d898bc406",
+      "jsonlSha256": "c54a07e98f916500d2db5051af0eabc3ebe1e1aaa2fa1c7e75a9703e5cec7150",
+      "matchesV83AndV84SourceJsonl": true,
+      "stageMs": {
+        "list": 330.292,
+        "prepare": 5486.977,
+        "publish": 615.921,
+        "profile": 527.05
+      }
+    },
+    "wechat-direct": {
+      "name": "WeChat-Direct-Offline-v84-Windows-x64.zip",
+      "bytes": 28397893,
+      "sha256": "b1e3061df94a37dbc41a9ed4adeb85889f81fd3ad3b2f10ef6bb13d5e49fcad0",
+      "executable": "WeChat-Direct-Offline.exe",
+      "messages": 264,
+      "matchedAssetBytes": 64,
+      "attachmentReferences": 192,
+      "supplierEvidence": 192,
+      "quoteValueChecks": 144,
+      "quoteCoordinateChecks": 144,
+      "profileMode": "direct",
+      "zipEntries": 1057,
+      "exeSha256": "462ae83ef62b8b5623cf6cb7cf2c70d92cd9daa2f1d3a9ba70cfca4d898bc406",
+      "jsonlSha256": "6944219ba9d1ffb768e6d944ee36ce7f8e20728a859a8df7fdf5d9164b44c709",
+      "matchesV83AndV84SourceJsonl": true,
+      "stageMs": {
+        "list": 299.465,
+        "prepare": 5568.998,
+        "publish": 930.561,
+        "profile": 425.913
+      }
+    },
+    "wecom-group": {
+      "name": "WeCom-Group-Offline-v84-Windows-x64.zip",
+      "bytes": 28397888,
+      "sha256": "b785663a05ea66d61d75ec53f0502fdd49dae2f1da33639ede25a07e07191cb0",
+      "executable": "WeCom-Group-Offline.exe",
+      "messages": 264,
+      "matchedAssetBytes": 64,
+      "attachmentReferences": 192,
+      "supplierEvidence": 192,
+      "quoteValueChecks": 144,
+      "quoteCoordinateChecks": 144,
+      "profileMode": "group",
+      "zipEntries": 1057,
+      "exeSha256": "462ae83ef62b8b5623cf6cb7cf2c70d92cd9daa2f1d3a9ba70cfca4d898bc406",
+      "jsonlSha256": "f9e2186e1dcbc58c6e0a1348d69c482cea164fe682cf1fb7581c8235c5a9cb0c",
+      "matchesV83AndV84SourceJsonl": true,
+      "stageMs": {
+        "list": 269.462,
+        "prepare": 4774.627,
+        "publish": 428.447,
+        "profile": 386.972
+      }
+    },
+    "wecom-direct": {
+      "name": "WeCom-Direct-Offline-v84-Windows-x64.zip",
+      "bytes": 28397890,
+      "sha256": "371b69d304f531471bad31f16d338a9064961081625a62bcec487b5949f4c4c1",
+      "executable": "WeCom-Direct-Offline.exe",
+      "messages": 264,
+      "matchedAssetBytes": 64,
+      "attachmentReferences": 192,
+      "supplierEvidence": 192,
+      "quoteValueChecks": 144,
+      "quoteCoordinateChecks": 144,
+      "profileMode": "direct",
+      "zipEntries": 1057,
+      "exeSha256": "462ae83ef62b8b5623cf6cb7cf2c70d92cd9daa2f1d3a9ba70cfca4d898bc406",
+      "jsonlSha256": "978bd97aaa4ab2f4cf168325174167abc9bc6d541cd3ec565a5957c43a93c766",
+      "matchesV83AndV84SourceJsonl": true,
+      "stageMs": {
+        "list": 307.105,
+        "prepare": 5019.548,
+        "publish": 452.284,
+        "profile": 386.795
+      }
+    }
+  }
+}

@@ -1,0 +1,1150 @@
+{
+  "release": "v84",
+  "baseline": "v83 released source",
+  "platform": "Windows x64, Python 3.14.6",
+  "route": "Plain offline source prepare and publish. Each trial is a new interpreter with fresh output. Application time excludes interpreter startup, ZIP extraction and human reaction time.",
+  "repetitionsPerCasePerVersion": 3,
+  "fixture": {
+    "uniqueOriginals": 64,
+    "referencesPerOriginal": 3,
+    "originalBytes": 78061768,
+    "formats": {
+      "xlsx": 24,
+      "binary": 36,
+      "tsv": 4
+    },
+    "unrelatedFiles": 4,
+    "longStyledXlsxFiles": 12
+  },
+  "measurement": "Monotonic wall time. Worker time includes process startup, attachment parsing and result transfer. Supplement timing includes directory scan and selected asset copy. Inventory/verification values are inclusive only in raw timings, exclusive media/remaining phases derive by subtraction before medians.",
+  "cases": {
+    "wechat-group": {
+      "baselineMatchesUpdatedJsonl": true,
+      "messages": 264,
+      "variants": {
+        "v83": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 61.307,
+                "supplement": 765.744,
+                "attachmentStage": 5032.324,
+                "supplementScan": 271.083,
+                "workerWait": 4660.319,
+                "buildArtifactHash": 59.653,
+                "export": 6206.525,
+                "prepare": 6405.369,
+                "reviewInventory": 83.245,
+                "publishCopy": 87.513,
+                "publish": 298.224,
+                "publishInventories": 171.683,
+                "complete": 6703.696
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 61.307,
+                "attachWorkerWait": 4660.319,
+                "otherAttachmentChecks": 372.005,
+                "supplementDiscoverCopy": 765.744,
+                "exportArtifactHashes": 59.653,
+                "previewAdditionalInventory": 83.245,
+                "prepareRemaining": 403.096,
+                "formalPublishFileWork": 259.196,
+                "formalPublishRemaining": 39.028
+              },
+              "previewInventoryBytes": 81342334,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 53.443,
+                "supplement": 809.546,
+                "attachmentStage": 6272.03,
+                "supplementScan": 249.48,
+                "workerWait": 5604.22,
+                "buildArtifactHash": 123.889,
+                "export": 7920.938,
+                "prepare": 8340.218,
+                "reviewInventory": 221.204,
+                "publishCopy": 350.055,
+                "publish": 859.059,
+                "publishInventories": 473.586,
+                "complete": 9199.421
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 53.443,
+                "attachWorkerWait": 5604.22,
+                "otherAttachmentChecks": 667.81,
+                "supplementDiscoverCopy": 809.546,
+                "exportArtifactHashes": 123.889,
+                "previewAdditionalInventory": 221.204,
+                "prepareRemaining": 860.106,
+                "formalPublishFileWork": 823.641,
+                "formalPublishRemaining": 35.418
+              },
+              "previewInventoryBytes": 81342334,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 31.181,
+                "supplement": 601.059,
+                "attachmentStage": 4351.417,
+                "supplementScan": 211.02,
+                "workerWait": 4019.655,
+                "buildArtifactHash": 61.56,
+                "export": 5316.892,
+                "prepare": 5461.051,
+                "reviewInventory": 79.43,
+                "publishCopy": 77.422,
+                "publish": 239.497,
+                "publishInventories": 154.257,
+                "complete": 5700.62
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 31.181,
+                "attachWorkerWait": 4019.655,
+                "otherAttachmentChecks": 331.762,
+                "supplementDiscoverCopy": 601.059,
+                "exportArtifactHashes": 61.56,
+                "previewAdditionalInventory": 79.43,
+                "prepareRemaining": 336.404,
+                "formalPublishFileWork": 231.679,
+                "formalPublishRemaining": 7.818
+              },
+              "previewInventoryBytes": 81342334,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 53.443,
+            "supplement": 765.744,
+            "attachmentStage": 5032.324,
+            "supplementScan": 249.48,
+            "workerWait": 4660.319,
+            "buildArtifactHash": 61.56,
+            "export": 6206.525,
+            "prepare": 6405.369,
+            "reviewInventory": 83.245,
+            "publishCopy": 87.513,
+            "publish": 298.224,
+            "publishInventories": 171.683,
+            "complete": 6703.696
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 53.443,
+            "attachWorkerWait": 4660.319,
+            "otherAttachmentChecks": 372.005,
+            "supplementDiscoverCopy": 765.744,
+            "exportArtifactHashes": 61.56,
+            "previewAdditionalInventory": 83.245,
+            "prepareRemaining": 403.096,
+            "formalPublishFileWork": 259.196,
+            "formalPublishRemaining": 35.418
+          }
+        },
+        "v84": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 35.503,
+                "supplement": 710.964,
+                "attachmentStage": 3827.359,
+                "supplementScan": 239.546,
+                "workerWait": 3472.45,
+                "buildArtifactHash": 63.768,
+                "export": 4924.696,
+                "prepare": 5011.637,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 889.691,
+                "publish": 898.224,
+                "publishInventories": 0,
+                "complete": 5909.94
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 35.503,
+                "attachWorkerWait": 3472.45,
+                "otherAttachmentChecks": 354.909,
+                "supplementDiscoverCopy": 710.964,
+                "exportArtifactHashes": 63.768,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 374.043,
+                "formalPublishFileWork": 889.691,
+                "formalPublishRemaining": 8.533
+              },
+              "previewInventoryBytes": 81342334,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 38.502,
+                "supplement": 886.353,
+                "attachmentStage": 5568.16,
+                "supplementScan": 217.427,
+                "workerWait": 4542.378,
+                "buildArtifactHash": 93.542,
+                "export": 7572.645,
+                "prepare": 7687.348,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 436.662,
+                "publish": 459.004,
+                "publishInventories": 0,
+                "complete": 8146.449
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 38.502,
+                "attachWorkerWait": 4542.378,
+                "otherAttachmentChecks": 1025.782,
+                "supplementDiscoverCopy": 886.353,
+                "exportArtifactHashes": 93.542,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 1100.791,
+                "formalPublishFileWork": 436.662,
+                "formalPublishRemaining": 22.342
+              },
+              "previewInventoryBytes": 81342334,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 30.906,
+                "supplement": 756.946,
+                "attachmentStage": 3777.272,
+                "supplementScan": 197.122,
+                "workerWait": 3370.103,
+                "buildArtifactHash": 67.73,
+                "export": 4966.75,
+                "prepare": 5036.436,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 428.349,
+                "publish": 439.561,
+                "publishInventories": 0,
+                "complete": 5476.101
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 30.906,
+                "attachWorkerWait": 3370.103,
+                "otherAttachmentChecks": 407.169,
+                "supplementDiscoverCopy": 756.946,
+                "exportArtifactHashes": 67.73,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 403.582,
+                "formalPublishFileWork": 428.349,
+                "formalPublishRemaining": 11.212
+              },
+              "previewInventoryBytes": 81342334,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 35.503,
+            "supplement": 756.946,
+            "attachmentStage": 3827.359,
+            "supplementScan": 217.427,
+            "workerWait": 3472.45,
+            "buildArtifactHash": 67.73,
+            "export": 4966.75,
+            "prepare": 5036.436,
+            "reviewInventory": 0,
+            "publishVerifiedCopy": 436.662,
+            "publish": 459.004,
+            "publishInventories": 0,
+            "complete": 5909.94
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 35.503,
+            "attachWorkerWait": 3472.45,
+            "otherAttachmentChecks": 407.169,
+            "supplementDiscoverCopy": 756.946,
+            "exportArtifactHashes": 67.73,
+            "previewAdditionalInventory": 0,
+            "prepareRemaining": 403.582,
+            "formalPublishFileWork": 436.662,
+            "formalPublishRemaining": 11.212
+          }
+        }
+      }
+    },
+    "wechat-direct": {
+      "baselineMatchesUpdatedJsonl": true,
+      "messages": 264,
+      "variants": {
+        "v83": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 39.14,
+                "supplement": 676.443,
+                "attachmentStage": 4671.421,
+                "supplementScan": 217.545,
+                "workerWait": 4304.013,
+                "buildArtifactHash": 58.274,
+                "export": 5724.674,
+                "prepare": 5888.062,
+                "reviewInventory": 80.559,
+                "publishCopy": 89.159,
+                "publish": 267.993,
+                "publishInventories": 168.686,
+                "complete": 6156.122
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 39.14,
+                "attachWorkerWait": 4304.013,
+                "otherAttachmentChecks": 367.408,
+                "supplementDiscoverCopy": 676.443,
+                "exportArtifactHashes": 58.274,
+                "previewAdditionalInventory": 80.559,
+                "prepareRemaining": 362.225,
+                "formalPublishFileWork": 257.845,
+                "formalPublishRemaining": 10.148
+              },
+              "previewInventoryBytes": 81344763,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 320.949,
+                "supplement": 1011.35,
+                "attachmentStage": 10718.984,
+                "supplementScan": 377.169,
+                "workerWait": 10111.837,
+                "buildArtifactHash": 103.505,
+                "export": 12556.162,
+                "prepare": 13414.215,
+                "reviewInventory": 250.364,
+                "publishCopy": 400.402,
+                "publish": 926.618,
+                "publishInventories": 500.028,
+                "complete": 14340.947
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 320.949,
+                "attachWorkerWait": 10111.837,
+                "otherAttachmentChecks": 607.147,
+                "supplementDiscoverCopy": 1011.35,
+                "exportArtifactHashes": 103.505,
+                "previewAdditionalInventory": 250.364,
+                "prepareRemaining": 1009.063,
+                "formalPublishFileWork": 900.43,
+                "formalPublishRemaining": 26.188
+              },
+              "previewInventoryBytes": 81344763,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 38.643,
+                "supplement": 646.061,
+                "attachmentStage": 4595.557,
+                "supplementScan": 221.392,
+                "workerWait": 4284.586,
+                "buildArtifactHash": 58.166,
+                "export": 5575.957,
+                "prepare": 5740.614,
+                "reviewInventory": 82.747,
+                "publishCopy": 97.338,
+                "publish": 270.153,
+                "publishInventories": 164.161,
+                "complete": 6010.842
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 38.643,
+                "attachWorkerWait": 4284.586,
+                "otherAttachmentChecks": 310.971,
+                "supplementDiscoverCopy": 646.061,
+                "exportArtifactHashes": 58.166,
+                "previewAdditionalInventory": 82.747,
+                "prepareRemaining": 319.44,
+                "formalPublishFileWork": 261.499,
+                "formalPublishRemaining": 8.654
+              },
+              "previewInventoryBytes": 81344763,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 39.14,
+            "supplement": 676.443,
+            "attachmentStage": 4671.421,
+            "supplementScan": 221.392,
+            "workerWait": 4304.013,
+            "buildArtifactHash": 58.274,
+            "export": 5724.674,
+            "prepare": 5888.062,
+            "reviewInventory": 82.747,
+            "publishCopy": 97.338,
+            "publish": 270.153,
+            "publishInventories": 168.686,
+            "complete": 6156.122
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 39.14,
+            "attachWorkerWait": 4304.013,
+            "otherAttachmentChecks": 367.408,
+            "supplementDiscoverCopy": 676.443,
+            "exportArtifactHashes": 58.274,
+            "previewAdditionalInventory": 82.747,
+            "prepareRemaining": 362.225,
+            "formalPublishFileWork": 261.499,
+            "formalPublishRemaining": 10.148
+          }
+        },
+        "v84": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 37.393,
+                "supplement": 684.822,
+                "attachmentStage": 3851.171,
+                "supplementScan": 210.438,
+                "workerWait": 3501.49,
+                "buildArtifactHash": 59.795,
+                "export": 4900.934,
+                "prepare": 4982.85,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 305.131,
+                "publish": 314.678,
+                "publishInventories": 0,
+                "complete": 5297.593
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 37.393,
+                "attachWorkerWait": 3501.49,
+                "otherAttachmentChecks": 349.681,
+                "supplementDiscoverCopy": 684.822,
+                "exportArtifactHashes": 59.795,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 349.669,
+                "formalPublishFileWork": 305.131,
+                "formalPublishRemaining": 9.547
+              },
+              "previewInventoryBytes": 81344763,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 118.762,
+                "supplement": 879.097,
+                "attachmentStage": 5817.256,
+                "supplementScan": 366.146,
+                "workerWait": 5459.971,
+                "buildArtifactHash": 59.282,
+                "export": 7107.581,
+                "prepare": 7318.014,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 237.38,
+                "publish": 245.171,
+                "publishInventories": 0,
+                "complete": 7563.269
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 118.762,
+                "attachWorkerWait": 5459.971,
+                "otherAttachmentChecks": 357.285,
+                "supplementDiscoverCopy": 879.097,
+                "exportArtifactHashes": 59.282,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 443.617,
+                "formalPublishFileWork": 237.38,
+                "formalPublishRemaining": 7.791
+              },
+              "previewInventoryBytes": 81344763,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 51.169,
+                "supplement": 704.931,
+                "attachmentStage": 4310.092,
+                "supplementScan": 271.963,
+                "workerWait": 3838.431,
+                "buildArtifactHash": 73.078,
+                "export": 5578.12,
+                "prepare": 5686.483,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 394.59,
+                "publish": 408.207,
+                "publishInventories": 0,
+                "complete": 6094.781
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 51.169,
+                "attachWorkerWait": 3838.431,
+                "otherAttachmentChecks": 471.661,
+                "supplementDiscoverCopy": 704.931,
+                "exportArtifactHashes": 73.078,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 547.213,
+                "formalPublishFileWork": 394.59,
+                "formalPublishRemaining": 13.617
+              },
+              "previewInventoryBytes": 81344763,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 51.169,
+            "supplement": 704.931,
+            "attachmentStage": 4310.092,
+            "supplementScan": 271.963,
+            "workerWait": 3838.431,
+            "buildArtifactHash": 59.795,
+            "export": 5578.12,
+            "prepare": 5686.483,
+            "reviewInventory": 0,
+            "publishVerifiedCopy": 305.131,
+            "publish": 314.678,
+            "publishInventories": 0,
+            "complete": 6094.781
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 51.169,
+            "attachWorkerWait": 3838.431,
+            "otherAttachmentChecks": 357.285,
+            "supplementDiscoverCopy": 704.931,
+            "exportArtifactHashes": 59.795,
+            "previewAdditionalInventory": 0,
+            "prepareRemaining": 443.617,
+            "formalPublishFileWork": 305.131,
+            "formalPublishRemaining": 9.547
+          }
+        }
+      }
+    },
+    "wecom-group": {
+      "baselineMatchesUpdatedJsonl": true,
+      "messages": 264,
+      "variants": {
+        "v83": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 32.235,
+                "supplement": 754.85,
+                "attachmentStage": 6111.921,
+                "supplementScan": 272.832,
+                "workerWait": 5494.436,
+                "buildArtifactHash": 67.697,
+                "export": 7249.241,
+                "prepare": 7435.579,
+                "reviewInventory": 117.659,
+                "publishCopy": 125.564,
+                "publish": 338.993,
+                "publishInventories": 203.64,
+                "complete": 7774.646
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 32.235,
+                "attachWorkerWait": 5494.436,
+                "otherAttachmentChecks": 617.485,
+                "supplementDiscoverCopy": 754.85,
+                "exportArtifactHashes": 67.697,
+                "previewAdditionalInventory": 117.659,
+                "prepareRemaining": 351.217,
+                "formalPublishFileWork": 329.204,
+                "formalPublishRemaining": 9.789
+              },
+              "previewInventoryBytes": 81050362,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 26.599,
+                "supplement": 689.587,
+                "attachmentStage": 4510.559,
+                "supplementScan": 216.203,
+                "workerWait": 4172.564,
+                "buildArtifactHash": 55.015,
+                "export": 5432.781,
+                "prepare": 5565.114,
+                "reviewInventory": 75.387,
+                "publishCopy": 78.153,
+                "publish": 234.687,
+                "publishInventories": 148.705,
+                "complete": 5799.859
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 26.599,
+                "attachWorkerWait": 4172.564,
+                "otherAttachmentChecks": 337.995,
+                "supplementDiscoverCopy": 689.587,
+                "exportArtifactHashes": 55.015,
+                "previewAdditionalInventory": 75.387,
+                "prepareRemaining": 207.967,
+                "formalPublishFileWork": 226.858,
+                "formalPublishRemaining": 7.829
+              },
+              "previewInventoryBytes": 81050362,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 28.998,
+                "supplement": 641.475,
+                "attachmentStage": 4990.177,
+                "supplementScan": 212.028,
+                "workerWait": 4647.491,
+                "buildArtifactHash": 57.75,
+                "export": 5869.31,
+                "prepare": 5996.257,
+                "reviewInventory": 76.936,
+                "publishCopy": 82.645,
+                "publish": 245.799,
+                "publishInventories": 153.938,
+                "complete": 6242.119
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 28.998,
+                "attachWorkerWait": 4647.491,
+                "otherAttachmentChecks": 342.686,
+                "supplementDiscoverCopy": 641.475,
+                "exportArtifactHashes": 57.75,
+                "previewAdditionalInventory": 76.936,
+                "prepareRemaining": 200.921,
+                "formalPublishFileWork": 236.583,
+                "formalPublishRemaining": 9.216
+              },
+              "previewInventoryBytes": 81050362,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 28.998,
+            "supplement": 689.587,
+            "attachmentStage": 4990.177,
+            "supplementScan": 216.203,
+            "workerWait": 4647.491,
+            "buildArtifactHash": 57.75,
+            "export": 5869.31,
+            "prepare": 5996.257,
+            "reviewInventory": 76.936,
+            "publishCopy": 82.645,
+            "publish": 245.799,
+            "publishInventories": 153.938,
+            "complete": 6242.119
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 28.998,
+            "attachWorkerWait": 4647.491,
+            "otherAttachmentChecks": 342.686,
+            "supplementDiscoverCopy": 689.587,
+            "exportArtifactHashes": 57.75,
+            "previewAdditionalInventory": 76.936,
+            "prepareRemaining": 207.967,
+            "formalPublishFileWork": 236.583,
+            "formalPublishRemaining": 9.216
+          }
+        },
+        "v84": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 37.915,
+                "supplement": 696.862,
+                "attachmentStage": 4141.512,
+                "supplementScan": 233.863,
+                "workerWait": 3781.877,
+                "buildArtifactHash": 59.505,
+                "export": 5101.743,
+                "prepare": 5176.186,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 297.533,
+                "publish": 305.11,
+                "publishInventories": 0,
+                "complete": 5481.36
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 37.915,
+                "attachWorkerWait": 3781.877,
+                "otherAttachmentChecks": 359.635,
+                "supplementDiscoverCopy": 696.862,
+                "exportArtifactHashes": 59.505,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 240.392,
+                "formalPublishFileWork": 297.533,
+                "formalPublishRemaining": 7.577
+              },
+              "previewInventoryBytes": 81050362,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 28.867,
+                "supplement": 624.729,
+                "attachmentStage": 3573.712,
+                "supplementScan": 198.677,
+                "workerWait": 3245.787,
+                "buildArtifactHash": 56.097,
+                "export": 4420.98,
+                "prepare": 4497.706,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 233.474,
+                "publish": 240.831,
+                "publishInventories": 0,
+                "complete": 4738.61
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 28.867,
+                "attachWorkerWait": 3245.787,
+                "otherAttachmentChecks": 327.925,
+                "supplementDiscoverCopy": 624.729,
+                "exportArtifactHashes": 56.097,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 214.301,
+                "formalPublishFileWork": 233.474,
+                "formalPublishRemaining": 7.357
+              },
+              "previewInventoryBytes": 81050362,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 30.503,
+                "supplement": 754.226,
+                "attachmentStage": 3823.179,
+                "supplementScan": 214.206,
+                "workerWait": 3431.022,
+                "buildArtifactHash": 69.497,
+                "export": 4872.29,
+                "prepare": 4929.423,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 318.076,
+                "publish": 329.02,
+                "publishInventories": 0,
+                "complete": 5258.553
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 30.503,
+                "attachWorkerWait": 3431.022,
+                "otherAttachmentChecks": 392.157,
+                "supplementDiscoverCopy": 754.226,
+                "exportArtifactHashes": 69.497,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 252.018,
+                "formalPublishFileWork": 318.076,
+                "formalPublishRemaining": 10.944
+              },
+              "previewInventoryBytes": 81050362,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 30.503,
+            "supplement": 696.862,
+            "attachmentStage": 3823.179,
+            "supplementScan": 214.206,
+            "workerWait": 3431.022,
+            "buildArtifactHash": 59.505,
+            "export": 4872.29,
+            "prepare": 4929.423,
+            "reviewInventory": 0,
+            "publishVerifiedCopy": 297.533,
+            "publish": 305.11,
+            "publishInventories": 0,
+            "complete": 5258.553
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 30.503,
+            "attachWorkerWait": 3431.022,
+            "otherAttachmentChecks": 359.635,
+            "supplementDiscoverCopy": 696.862,
+            "exportArtifactHashes": 59.505,
+            "previewAdditionalInventory": 0,
+            "prepareRemaining": 240.392,
+            "formalPublishFileWork": 297.533,
+            "formalPublishRemaining": 7.577
+          }
+        }
+      }
+    },
+    "wecom-direct": {
+      "baselineMatchesUpdatedJsonl": true,
+      "messages": 264,
+      "variants": {
+        "v83": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 29.445,
+                "supplement": 685.39,
+                "attachmentStage": 5144.84,
+                "supplementScan": 210.531,
+                "workerWait": 4768.228,
+                "buildArtifactHash": 62.131,
+                "export": 6092.955,
+                "prepare": 6247.531,
+                "reviewInventory": 93.866,
+                "publishCopy": 109.347,
+                "publish": 301.97,
+                "publishInventories": 182.585,
+                "complete": 6549.574
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 29.445,
+                "attachWorkerWait": 4768.228,
+                "otherAttachmentChecks": 376.612,
+                "supplementDiscoverCopy": 685.39,
+                "exportArtifactHashes": 62.131,
+                "previewAdditionalInventory": 93.866,
+                "prepareRemaining": 231.859,
+                "formalPublishFileWork": 291.932,
+                "formalPublishRemaining": 10.038
+              },
+              "previewInventoryBytes": 81049474,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 29.682,
+                "supplement": 629.887,
+                "attachmentStage": 4242.759,
+                "supplementScan": 207.589,
+                "workerWait": 3899.1,
+                "buildArtifactHash": 61.891,
+                "export": 5131.036,
+                "prepare": 5277.065,
+                "reviewInventory": 92.072,
+                "publishCopy": 89.779,
+                "publish": 254.163,
+                "publishInventories": 156.622,
+                "complete": 5531.293
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 29.682,
+                "attachWorkerWait": 3899.1,
+                "otherAttachmentChecks": 343.659,
+                "supplementDiscoverCopy": 629.887,
+                "exportArtifactHashes": 61.891,
+                "previewAdditionalInventory": 92.072,
+                "prepareRemaining": 220.774,
+                "formalPublishFileWork": 246.401,
+                "formalPublishRemaining": 7.762
+              },
+              "previewInventoryBytes": 81049474,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 26.732,
+                "supplement": 632.862,
+                "attachmentStage": 4620.277,
+                "supplementScan": 194.21,
+                "workerWait": 4177.658,
+                "buildArtifactHash": 60.756,
+                "export": 5516.226,
+                "prepare": 5659.904,
+                "reviewInventory": 82.487,
+                "publishCopy": 93.067,
+                "publish": 269.005,
+                "publishInventories": 164.04,
+                "complete": 5928.976
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 26.732,
+                "attachWorkerWait": 4177.658,
+                "otherAttachmentChecks": 442.619,
+                "supplementDiscoverCopy": 632.862,
+                "exportArtifactHashes": 60.756,
+                "previewAdditionalInventory": 82.487,
+                "prepareRemaining": 236.79,
+                "formalPublishFileWork": 257.107,
+                "formalPublishRemaining": 11.898
+              },
+              "previewInventoryBytes": 81049474,
+              "fullPreviewInventoryPassesAfterExport": 3,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 29.445,
+            "supplement": 632.862,
+            "attachmentStage": 4620.277,
+            "supplementScan": 207.589,
+            "workerWait": 4177.658,
+            "buildArtifactHash": 61.891,
+            "export": 5516.226,
+            "prepare": 5659.904,
+            "reviewInventory": 92.072,
+            "publishCopy": 93.067,
+            "publish": 269.005,
+            "publishInventories": 164.04,
+            "complete": 5928.976
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 29.445,
+            "attachWorkerWait": 4177.658,
+            "otherAttachmentChecks": 376.612,
+            "supplementDiscoverCopy": 632.862,
+            "exportArtifactHashes": 61.891,
+            "previewAdditionalInventory": 92.072,
+            "prepareRemaining": 231.859,
+            "formalPublishFileWork": 257.107,
+            "formalPublishRemaining": 10.038
+          }
+        },
+        "v84": {
+          "runs": [
+            {
+              "trial": 1,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 38.343,
+                "supplement": 732.151,
+                "attachmentStage": 3897.072,
+                "supplementScan": 235.67,
+                "workerWait": 3523.607,
+                "buildArtifactHash": 61.451,
+                "export": 4893.825,
+                "prepare": 4973.985,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 305.011,
+                "publish": 314.08,
+                "publishInventories": 0,
+                "complete": 5288.132
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 38.343,
+                "attachWorkerWait": 3523.607,
+                "otherAttachmentChecks": 373.465,
+                "supplementDiscoverCopy": 732.151,
+                "exportArtifactHashes": 61.451,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 244.968,
+                "formalPublishFileWork": 305.011,
+                "formalPublishRemaining": 9.069
+              },
+              "previewInventoryBytes": 81049474,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 2,
+              "order": 2,
+              "timingsMs": {
+                "snapshot": 28.58,
+                "supplement": 613.767,
+                "attachmentStage": 3729.371,
+                "supplementScan": 207.193,
+                "workerWait": 3405.375,
+                "buildArtifactHash": 56.058,
+                "export": 4569.475,
+                "prepare": 4621.19,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 224.17,
+                "publish": 231.346,
+                "publishInventories": 0,
+                "complete": 4852.593
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 28.58,
+                "attachWorkerWait": 3405.375,
+                "otherAttachmentChecks": 323.996,
+                "supplementDiscoverCopy": 613.767,
+                "exportArtifactHashes": 56.058,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 193.414,
+                "formalPublishFileWork": 224.17,
+                "formalPublishRemaining": 7.176
+              },
+              "previewInventoryBytes": 81049474,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            },
+            {
+              "trial": 3,
+              "order": 1,
+              "timingsMs": {
+                "snapshot": 27.51,
+                "supplement": 636.701,
+                "attachmentStage": 3690.854,
+                "supplementScan": 193.962,
+                "workerWait": 3348.312,
+                "buildArtifactHash": 58.359,
+                "export": 4566.864,
+                "prepare": 4620.579,
+                "reviewInventory": 0,
+                "publishVerifiedCopy": 270.13,
+                "publish": 278.129,
+                "publishInventories": 0,
+                "complete": 4898.766
+              },
+              "exclusiveStageMs": {
+                "databaseSnapshot": 27.51,
+                "attachWorkerWait": 3348.312,
+                "otherAttachmentChecks": 342.542,
+                "supplementDiscoverCopy": 636.701,
+                "exportArtifactHashes": 58.359,
+                "previewAdditionalInventory": 0,
+                "prepareRemaining": 207.155,
+                "formalPublishFileWork": 270.13,
+                "formalPublishRemaining": 7.999
+              },
+              "previewInventoryBytes": 81049474,
+              "fullPreviewInventoryPassesAfterExport": 0,
+              "parserRuns": 28,
+              "parserCacheHits": 56,
+              "workingFolderFilesScanned": 68,
+              "workingFolderBytesHashed": 86450376
+            }
+          ],
+          "medianMs": {
+            "snapshot": 28.58,
+            "supplement": 636.701,
+            "attachmentStage": 3729.371,
+            "supplementScan": 207.193,
+            "workerWait": 3405.375,
+            "buildArtifactHash": 58.359,
+            "export": 4569.475,
+            "prepare": 4621.19,
+            "reviewInventory": 0,
+            "publishVerifiedCopy": 270.13,
+            "publish": 278.129,
+            "publishInventories": 0,
+            "complete": 4898.766
+          },
+          "exclusiveMedianMs": {
+            "databaseSnapshot": 28.58,
+            "attachWorkerWait": 3405.375,
+            "otherAttachmentChecks": 342.542,
+            "supplementDiscoverCopy": 636.701,
+            "exportArtifactHashes": 58.359,
+            "previewAdditionalInventory": 0,
+            "prepareRemaining": 207.155,
+            "formalPublishFileWork": 270.13,
+            "formalPublishRemaining": 7.999
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "release": "v84",
+  "baseline": "v83 released source",
+  "route": "One workbook per case, native XLSX text extraction with OCR off. Six runs per version in alternating order after initial probe. Same originals, one Windows host. No archived content or identifiers exported.",
+  "selection": "Unique recoverable XLSX from four existing confirmed local exports. Rehashed archival messages and binary content. The local provenance is verified, business identity is unverified.",
+  "independentReadback": "openpyxl read-only inspection of up to 400 rows and 24 columns per sheet, at most eight matching text and numeric cells of each kind per file. The checked numeric cells exclude percentage and formats marked unsupported. Matched coordinates and raw value where available.",
+  "samples": [
+    {
+      "sample": 1,
+      "originalBytes": 1300903,
+      "sheetXmlBytes": 11478360,
+      "sections": 321,
+      "status": "extracted",
+      "exactResultMatch": true,
+      "numericCellMatches": 8,
+      "textCellMatches": 8,
+      "timingsMs": {
+        "v83": [
+          1081.942,
+          950.156,
+          993.263,
+          938.667,
+          957.906,
+          992.147
+        ],
+        "v84": [
+          696.158,
+          680.231,
+          643.445,
+          630.697,
+          606.695,
+          639.393
+        ]
+      },
+      "medianMs": {
+        "v83": 975.026,
+        "v84": 641.419
+      }
+    },
+    {
+      "sample": 2,
+      "originalBytes": 388669,
+      "sheetXmlBytes": 1522668,
+      "sections": 1000,
+      "status": "partial",
+      "exactResultMatch": true,
+      "numericCellMatches": 0,
+      "textCellMatches": 8,
+      "timingsMs": {
+        "v83": [
+          72.103,
+          67.052,
+          71.066,
+          73.033,
+          73.25,
+          79.546
+        ],
+        "v84": [
+          68.929,
+          67.203,
+          68.919,
+          69.693,
+          80.842,
+          74.627
+        ]
+      },
+      "medianMs": {
+        "v83": 72.568,
+        "v84": 69.311
+      }
+    },
+    {
+      "sample": 3,
+      "originalBytes": 207956,
+      "sheetXmlBytes": 1067286,
+      "sections": 199,
+      "status": "partial",
+      "exactResultMatch": true,
+      "numericCellMatches": 8,
+      "textCellMatches": 8,
+      "timingsMs": {
+        "v83": [
+          56.606,
+          56.828,
+          57.667,
+          55.984,
+          62.295,
+          63.628
+        ],
+        "v84": [
+          57.263,
+          52.75,
+          56.12,
+          58.276,
+          57.389,
+          60.143
+        ]
+      },
+      "medianMs": {
+        "v83": 57.248,
+        "v84": 57.326
+      }
+    },
+    {
+      "sample": 4,
+      "originalBytes": 139943,
+      "sheetXmlBytes": 1074599,
+      "sections": 851,
+      "status": "extracted",
+      "exactResultMatch": true,
+      "numericCellMatches": 8,
+      "textCellMatches": 8,
+      "timingsMs": {
+        "v83": [
+          61.746,
+          65.845,
+          63.883,
+          51.615,
+          51.118,
+          52.525
+        ],
+        "v84": [
+          63.966,
+          58.656,
+          54.21,
+          52.184,
+          54.31,
+          51.697
+        ]
+      },
+      "medianMs": {
+        "v83": 57.136,
+        "v84": 54.26
+      }
+    },
+    {
+      "sample": 5,
+      "originalBytes": 60633,
+      "sheetXmlBytes": 303616,
+      "sections": 144,
+      "status": "extracted",
+      "exactResultMatch": true,
+      "numericCellMatches": 8,
+      "textCellMatches": 8,
+      "timingsMs": {
+        "v83": [
+          20.94,
+          22.725,
+          23.125,
+          23.497,
+          22.166,
+          21.532
+        ],
+        "v84": [
+          21.601,
+          22.862,
+          21.158,
+          21.076,
+          20.451,
+          23.449
+        ]
+      },
+      "medianMs": {
+        "v83": 22.446,
+        "v84": 21.38
+      }
+    },
+    {
+      "sample": 6,
+      "originalBytes": 6821,
+      "sheetXmlBytes": 12209,
+      "sections": 25,
+      "status": "extracted",
+      "exactResultMatch": true,
+      "numericCellMatches": 0,
+      "textCellMatches": 8,
+      "timingsMs": {
+        "v83": [
+          1.632,
+          1.327,
+          1.106,
+          1.037,
+          1.073,
+          1.388
+        ],
+        "v84": [
+          1.197,
+          1.096,
+          1.065,
+          1.077,
+          1.104,
+          1.318
+        ]
+      },
+      "medianMs": {
+        "v83": 1.216,
+        "v84": 1.1
+      }
+    }
+  ],
+  "numericComparison": "openpyxl returns floating values for some cells; absolute error up to max(abs(raw value), 1) × 1e-14 permitted. Synthetic quote values and coordinates separately checked exactly."
+}
