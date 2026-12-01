@@ -1,0 +1,37 @@
+{
+  "method": "隐藏 Tk 窗口调用桌面按钮及真实 dispatch。替代系统文件打开、浏览器打开和名称及发言人弹窗。",
+  "results": {
+    "wechat-group": {
+      "rows": 5,
+      "evidenceLines": 5,
+      "gapMessages": 2,
+      "gapOccurrences": 3,
+      "filterButtonAvailable": true,
+      "settingsInvalidateReview": true
+    },
+    "wechat-direct": {
+      "rows": 1,
+      "evidenceLines": 1,
+      "gapMessages": 0,
+      "gapOccurrences": 0,
+      "filterButtonAvailable": false,
+      "settingsInvalidateReview": true
+    },
+    "wecom-group": {
+      "rows": 4,
+      "evidenceLines": 4,
+      "gapMessages": 2,
+      "gapOccurrences": 2,
+      "filterButtonAvailable": true,
+      "settingsInvalidateReview": true
+    },
+    "wecom-direct": {
+      "rows": 2,
+      "evidenceLines": 2,
+      "gapMessages": 0,
+      "gapOccurrences": 0,
+      "filterButtonAvailable": false,
+      "settingsInvalidateReview": true
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "unit": "seconds",
+  "stage": "full EXE prepare including launch and preview writes",
+  "ocr": false,
+  "samples": {
+    "wechat-text": {
+      "91": {
+        "runs": [
+          {
+            "seconds": 0.525689,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.453091,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.482234,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.428967,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.391215,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.453091
+      },
+      "92": {
+        "runs": [
+          {
+            "seconds": 0.491369,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.464531,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.446944,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.442176,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.39094,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.446944
+      }
+    },
+    "wechat-embedded": {
+      "91": {
+        "runs": [
+          {
+            "seconds": 0.339503,
+            "rows": 300,
+            "linked": 0,
+            "observed": 150
+          },
+          {
+            "seconds": 0.478741,
+            "rows": 300,
+            "linked": 0,
+            "observed": 150
+          },
+          {
+            "seconds": 0.43223,
+            "rows": 300,
+            "linked": 0,
+            "observed": 150
+          },
+          {
+            "seconds": 0.384179,
+            "rows": 300,
+            "linked": 0,
+            "observed": 150
+          },
+          {
+            "seconds": 0.387465,
+            "rows": 300,
+            "linked": 0,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.387465
+      },
+      "92": {
+        "runs": [
+          {
+            "seconds": 0.343369,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.325548,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.424698,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.383028,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.391224,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.383028
+      }
+    },
+    "wecom-text": {
+      "91": {
+        "runs": [
+          {
+            "seconds": 0.508442,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.430281,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.459411,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.415341,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.449268,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.449268
+      },
+      "92": {
+        "runs": [
+          {
+            "seconds": 0.479803,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.459633,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.388328,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.436982,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.380829,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.436982
+      }
+    },
+    "wecom-embedded": {
+      "91": {
+        "runs": [
+          {
+            "seconds": 0.343948,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.385175,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.390965,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.347695,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.354817,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.354817
+      },
+      "92": {
+        "runs": [
+          {
+            "seconds": 0.394331,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.38523,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.341257,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.355623,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.32279,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.355623
+      }
+    }
+  },
+  "qualityStageCalls": {
+    "text": {
+      "91": {
+        "calls": {
+          "qualityTreeWalks": 1600,
+          "contentIssues": 2400
+        },
+        "messages": 800
+      },
+      "92": {
+        "calls": {
+          "qualityTreeWalks": 800,
+          "contentIssues": 800
+        },
+        "messages": 800
+      }
+    },
+    "embedded": {
+      "91": {
+        "calls": {
+          "qualityTreeWalks": 600,
+          "contentIssues": 1350
+        },
+        "messages": 300
+      },
+      "92": {
+        "calls": {
+          "qualityTreeWalks": 300,
+          "contentIssues": 450
+        },
+        "messages": 300
+      }
+    }
+  }
+}
