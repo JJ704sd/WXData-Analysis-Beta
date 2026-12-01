@@ -1,0 +1,86 @@
+{
+  "v90": {
+    "wechat": [
+      {
+        "mediaStageSeconds": 0.1192670064046979,
+        "rootCalls": 800,
+        "assetsMkdirCalls": 800,
+        "wecomArchiveValueCalls": 0
+      },
+      {
+        "mediaStageSeconds": 0.1778315999545157,
+        "rootCalls": 800,
+        "assetsMkdirCalls": 800,
+        "wecomArchiveValueCalls": 0
+      },
+      {
+        "mediaStageSeconds": 0.16324120154604316,
+        "rootCalls": 800,
+        "assetsMkdirCalls": 800,
+        "wecomArchiveValueCalls": 0
+      }
+    ],
+    "wecom": [
+      {
+        "mediaStageSeconds": 0.02232449734583497,
+        "rootCalls": 60,
+        "assetsMkdirCalls": 0,
+        "wecomArchiveValueCalls": 3600
+      },
+      {
+        "mediaStageSeconds": 0.022150598466396332,
+        "rootCalls": 60,
+        "assetsMkdirCalls": 0,
+        "wecomArchiveValueCalls": 3600
+      },
+      {
+        "mediaStageSeconds": 0.019594700541347265,
+        "rootCalls": 60,
+        "assetsMkdirCalls": 0,
+        "wecomArchiveValueCalls": 3600
+      }
+    ]
+  },
+  "v91": {
+    "wechat": [
+      {
+        "mediaStageSeconds": 0.001444400753825903,
+        "rootCalls": 800,
+        "assetsMkdirCalls": 1,
+        "wecomArchiveValueCalls": 0
+      },
+      {
+        "mediaStageSeconds": 0.0023698038421571255,
+        "rootCalls": 800,
+        "assetsMkdirCalls": 1,
+        "wecomArchiveValueCalls": 0
+      },
+      {
+        "mediaStageSeconds": 0.002976305317133665,
+        "rootCalls": 800,
+        "assetsMkdirCalls": 1,
+        "wecomArchiveValueCalls": 0
+      }
+    ],
+    "wecom": [
+      {
+        "mediaStageSeconds": 0.0005586985498666763,
+        "rootCalls": 60,
+        "assetsMkdirCalls": 1,
+        "wecomArchiveValueCalls": 0
+      },
+      {
+        "mediaStageSeconds": 0.0009993989951908588,
+        "rootCalls": 60,
+        "assetsMkdirCalls": 1,
+        "wecomArchiveValueCalls": 0
+      },
+      {
+        "mediaStageSeconds": 0.0011237971484661102,
+        "rootCalls": 60,
+        "assetsMkdirCalls": 1,
+        "wecomArchiveValueCalls": 0
+      }
+    ]
+  }
+}

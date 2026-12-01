@@ -1,0 +1,85 @@
+{
+  "release": "v91",
+  "modules": [
+    "chat_release",
+    "database_adapter",
+    "database_wal",
+    "offline_analysis",
+    "offline_chat",
+    "offline_completeness",
+    "offline_content",
+    "offline_content_status",
+    "offline_daily",
+    "offline_daily_html",
+    "offline_direct",
+    "offline_document_images",
+    "offline_documents",
+    "offline_image_html",
+    "offline_images",
+    "offline_legacy_spreadsheet_annotations",
+    "offline_markdown",
+    "offline_media_copy",
+    "offline_media_search",
+    "offline_media_summary",
+    "offline_pdf_forms",
+    "offline_pdf_links",
+    "offline_period",
+    "offline_period_html",
+    "offline_plain_app",
+    "offline_plain_gui",
+    "offline_plain_media",
+    "offline_plain_source",
+    "offline_presentation_charts",
+    "offline_presentation_links",
+    "offline_presentation_tables",
+    "offline_quality",
+    "offline_recovery_queue",
+    "offline_reporting",
+    "offline_review",
+    "offline_spreadsheet_annotations",
+    "offline_spreadsheet_visibility",
+    "offline_supplements",
+    "offline_supplier",
+    "offline_theme",
+    "offline_windows_ocr",
+    "offline_word_annotations",
+    "offline_word_fields",
+    "offline_word_xml",
+    "rich_content",
+    "wecom_archive",
+    "wecom_content",
+    "wecom_media",
+    "windows_media"
+  ],
+  "packages": {
+    "WeChat-Group-Offline.exe": {
+      "sha256": "720da544cfc5e60ca6b75a422bc8896772e79bf6feddc8ae900815af551e38eb",
+      "pyzModules": 49,
+      "entrypoint": true
+    },
+    "WeCom-Group-Offline.exe": {
+      "sha256": "e30353aada26e7a5fe89b84eec349bd97798923391db220e583c849bdcf52bdd",
+      "pyzModules": 49,
+      "entrypoint": true,
+      "mixedForward": {
+        "childKinds": [
+          "text",
+          "file",
+          "text"
+        ],
+        "fileSha256": "367a2e8e62405b8e65a33529d1b3b7d024b608777fbae186356dc08537dee5a5",
+        "attachmentStatus": "ready"
+      }
+    },
+    "WeChat-Direct-Offline.exe": {
+      "sha256": "ddc5f7499b9df40117aed135620853a3419e866be09323bf5c5fe84360802ac0",
+      "pyzModules": 49,
+      "entrypoint": true
+    },
+    "WeCom-Direct-Offline.exe": {
+      "sha256": "7873b91e79c6ffc7cf245287918cde3a80513955aa7fe928cfe9597cfbc73bfe",
+      "pyzModules": 49,
+      "entrypoint": true
+    }
+  }
+}

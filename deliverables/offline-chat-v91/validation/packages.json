@@ -1,0 +1,154 @@
+{
+  "version": "v91",
+  "baseline": {
+    "wechat": {
+      "rows": 5,
+      "uniqueIds": 4,
+      "profileError": "同一消息 ID 在所选导出中内容冲突，请明确选择一致版本。",
+      "partialSampleStatus": "ok"
+    },
+    "wecom": {
+      "rows": 5,
+      "uniqueIds": 4,
+      "profileError": "同一消息 ID 在所选导出中内容冲突，请明确选择一致版本。",
+      "partialSampleStatus": "ok"
+    }
+  },
+  "packages": {
+    "WeChat-Group-Offline": {
+      "zipSha256": "720da544cfc5e60ca6b75a422bc8896772e79bf6feddc8ae900815af551e38eb",
+      "rows": 5,
+      "profileLinesAndHtmlTargets": 5,
+      "duplicateLocalId": [
+        "message/message_0.db|Msg_dcd0a2a722a9547819d6c9cef8d5324d|1@rowid:1",
+        "message/message_0.db|Msg_dcd0a2a722a9547819d6c9cef8d5324d|1@rowid:2"
+      ],
+      "resolvedSource": "message/message_0.db|Msg_dcd0a2a722a9547819d6c9cef8d5324d|1@rowid:2",
+      "dateSliceMatches": true,
+      "partialSampleStatus": "declared_count_mismatch",
+      "baseCases": [
+        "文本及链接",
+        "结构化 @",
+        "链接卡片",
+        "文件消息",
+        "图片消息",
+        "表情消息",
+        "视频消息",
+        "系统消息",
+        "有内嵌原文的引用",
+        "合并转发",
+        "位置",
+        "语音",
+        "名片",
+        "小程序",
+        "撤回"
+      ],
+      "quoteEvidenceTarget": "m-790b541faa9366f6c01c4d7c487c"
+    },
+    "WeChat-Direct-Offline": {
+      "zipSha256": "ddc5f7499b9df40117aed135620853a3419e866be09323bf5c5fe84360802ac0",
+      "rows": 1,
+      "profileLinesAndHtmlTargets": 1
+    },
+    "WeCom-Group-Offline": {
+      "zipSha256": "e30353aada26e7a5fe89b84eec349bd97798923391db220e583c849bdcf52bdd",
+      "rows": 5,
+      "profileLinesAndHtmlTargets": 5,
+      "duplicateLocalId": [
+        "message.db|message_table|1@rowid:1",
+        "message.db|message_table|1@rowid:2"
+      ],
+      "resolvedSource": "message.db|message_table|1@rowid:2",
+      "dateSliceMatches": true,
+      "partialSampleStatus": "unsupported_media_schema",
+      "baseCases": [
+        "文本及链接",
+        "结构化 @",
+        "链接卡片",
+        "文件消息",
+        "图片消息",
+        "表情消息",
+        "视频消息",
+        "系统消息",
+        "有内嵌原文的引用",
+        "合并转发"
+      ],
+      "quoteEvidenceTarget": "m-407c3f2bc013029005f9af3449a9"
+    },
+    "WeCom-Direct-Offline": {
+      "zipSha256": "7873b91e79c6ffc7cf245287918cde3a80513955aa7fe928cfe9597cfbc73bfe",
+      "rows": 2,
+      "profileLinesAndHtmlTargets": 2
+    }
+  },
+  "timings": {
+    "wechat": {
+      "text": {
+        "v90": [
+          0.5756673999130726,
+          0.6849173996597528,
+          0.7280468996614218,
+          0.5499443998560309,
+          1.1707175998017192
+        ],
+        "v91": [
+          0.45437700022011995,
+          0.5646277000196278,
+          0.47831600019708276,
+          0.5632358998991549,
+          0.5208891001529992
+        ]
+      },
+      "record": {
+        "v90": [
+          0.4621545998379588,
+          0.3597789998166263,
+          0.48410880006849766,
+          0.49837360018864274,
+          0.40066329995170236
+        ],
+        "v91": [
+          0.385857000015676,
+          0.36484199995175004,
+          0.38971380004659295,
+          0.5791891003027558,
+          0.5092298001982272
+        ]
+      }
+    },
+    "wecom": {
+      "text": {
+        "v90": [
+          0.42247619992122054,
+          0.38798459991812706,
+          0.5221285000443459,
+          0.8796834000386298,
+          0.5726148998364806
+        ],
+        "v91": [
+          0.4099666001275182,
+          0.40038440003991127,
+          0.5843751998618245,
+          0.48409239994361997,
+          0.5297771999612451
+        ]
+      },
+      "record": {
+        "v90": [
+          0.34679359989240766,
+          0.46896549966186285,
+          0.4389855000190437,
+          0.4488432998768985,
+          0.4103010999970138
+        ],
+        "v91": [
+          0.3566992999985814,
+          0.39861709997057915,
+          0.6311927000060678,
+          0.4171184003353119,
+          0.45308549981564283
+        ]
+      }
+    }
+  }
+}

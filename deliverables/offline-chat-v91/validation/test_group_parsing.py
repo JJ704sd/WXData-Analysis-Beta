@@ -1,0 +1,108 @@
+"""Focused source regressions. Run with the standalone source dependencies installed."""
+from argparse import Namespace
+from contextlib import closing
+from hashlib import md5
+import json
+from pathlib import Path
+import sqlite3
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'source' / 'web_mvp'))
+from offline_plain_app import prepare
+
+
+def create_db(path, schema, inserts):
+    with closing(sqlite3.connect(path)) as db, db:
+        db.executescript(schema)
+        for sql, rows in inserts:
+            db.executemany(sql, rows)
+
+
+def parse(folder, client, chat, review='review', start='2023-11-15'):
+    args = Namespace(source=str(folder / 'db'), chat=chat, review=str(folder / review),
+                     self_id='10', start=start, end='2023-11-15',
+                     attachments=None, ocr=False, ocr_images=False)
+    prepare(args, client, 'group')
+    return [json.loads(line) for line in (folder / review / 'preview/messages.jsonl').read_bytes().splitlines()]
+
+
+class GroupParsingTests(unittest.TestCase):
+    def test_duplicate_local_id_is_stable_across_date_ranges(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            source = folder / 'db'
+            source.mkdir()
+            chat = 'R:fixture'
+            create_db(source / 'user.db', 'CREATE TABLE user_table(id INTEGER,name);', [])
+            create_db(source / 'session.db', 'CREATE TABLE conversation_table(id TEXT,name);',
+                      [('INSERT INTO conversation_table VALUES (?,?)', [(chat, '群')])])
+            schema = ('CREATE TABLE message_table(message_id INTEGER,server_id INTEGER,sender_id INTEGER,'
+                      'conversation_id TEXT,content_type INTEGER,send_time INTEGER,content BLOB)')
+            create_db(source / 'message.db', schema, [('INSERT INTO message_table VALUES (?,?,?,?,?,?,?)', [
+                (1, 101, 11, chat, 1001, 1699913600, b'A'), (1, 102, 11, chat, 1001, 1700000000, b'B'),
+                (2, 103, 11, chat, 1001, 1700000001, b'C'), (2, 104, 11, 'R:another', 1001, 1700000002, b'D')])])
+            a, b, c = parse(folder, 'wecom', chat, start='2023-11-14')
+            filtered = parse(folder, 'wecom', chat, review='day')
+            self.assertEqual([r['id'] for r in filtered], [b['id'], c['id']])
+            self.assertEqual((a['localId'], b['localId']), (1, 1))
+            self.assertNotEqual(a['id'], b['id'])
+            self.assertEqual(c['id'], 'message.db|message_table|2')
+
+    def test_quote_checks_type_and_finds_original_in_another_shard_outside_date_range(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            source = folder / 'db'
+            source.mkdir()
+            chat = 'fixture@chatroom'
+            table = 'Msg_' + md5(chat.encode()).hexdigest()
+            create_db(source / 'contact.db', 'CREATE TABLE contact(username, nick_name);',
+                      [('INSERT INTO contact VALUES (?,?)', [(chat, '群'), ('11', '甲'), ('10', '乙')])])
+            create_db(source / 'session.db', 'CREATE TABLE SessionTable(username,sort_timestamp);',
+                      [('INSERT INTO SessionTable VALUES (?,?)', [(chat, 1700000000)])])
+            schema = ('CREATE TABLE Name2Id(user_name); INSERT INTO Name2Id VALUES ("11");'
+                      f'CREATE TABLE {table}(local_id INTEGER,server_id INTEGER,local_type INTEGER,'
+                      'create_time INTEGER,real_sender_id INTEGER,message_content);')
+            insert = f'INSERT INTO {table} VALUES (?,?,?,?,?,?)'
+            create_db(source / 'message_0.db', schema, [(insert, [(1, 100, 1, 1699913600, 1, '原报价')])])
+            def reply(kind, origin='', server=100):
+                return (f'<msg><appmsg><type>57</type><title>回复</title><refermsg><type>{kind}</type>'
+                        f'<fromusr>{origin}</fromusr><chatusr>11</chatusr><svrid>{server}</svrid></refermsg></appmsg></msg>')
+            create_db(source / 'message_1.db', schema,
+                      [(insert, [(2, 101, 49, 1700000000, 1, reply(1, chat)), (3, 102, 49, 1700000001, 1, reply(3)),
+                                 (4, 103, 49, 1700000002, 1, reply(1, 'other@im.chatroom')),
+                                 (5, 104, 1, 1700000003, 1, '10:\n待核报价'),
+                                 (6, 105, 49, 1700000004, 1, reply(1, chat, 104))])])
+            good, conflict, foreign, disputed, unresolved = parse(folder, 'wechat', chat)
+            self.assertEqual((good['quote']['sourceLocalId'], good['quote']['message']['text']), (1, '原报价'))
+            self.assertEqual(conflict['quote']['resolutionStatus'], 'source_type_conflict')
+            self.assertNotIn('sourceMessageId', conflict['quote'])
+            self.assertEqual(foreign['quote']['resolutionStatus'], 'source_chat_conflict')
+            self.assertNotIn('sourceMessageId', foreign['quote'])
+            self.assertEqual((disputed['senderId'], disputed['direction'], disputed['text']), ('', 'unknown', '待核报价'))
+            self.assertEqual((disputed['provenance']['mappedSenderId'], disputed['provenance']['contentSenderId']), ('11', '10'))
+            self.assertEqual(unresolved['quote']['resolutionStatus'], 'source_sender_conflict')
+
+    def test_mixed_units_and_tables_order_by_millisecond_before_local_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            source = folder / 'db'
+            source.mkdir()
+            chat = 'R:fixture'
+            create_db(source / 'user.db', 'CREATE TABLE user_table(id INTEGER,name);', [])
+            create_db(source / 'session.db', 'CREATE TABLE conversation_table(id TEXT,name);',
+                      [('INSERT INTO conversation_table VALUES (?,?)', [(chat, '群')])])
+            columns = '(message_id INTEGER,server_id INTEGER,sender_id INTEGER,conversation_id TEXT,content_type INTEGER,send_time INTEGER,content BLOB)'
+            schema = f'CREATE TABLE message_table{columns}; CREATE TABLE message_small_table{columns};'
+            create_db(source / 'message.db', schema, [
+                ('INSERT INTO message_table VALUES (?,?,?,?,?,?,?)',
+                 [(1, 101, 11, chat, 1001, 1700000000900, b'A'), (4, 104, 11, chat, 1001, 1700000000, b'B')]),
+                ('INSERT INTO message_small_table VALUES (?,?,?,?,?,?,?)', [(2, 102, 11, chat, 1001, 1700000000100, b'C')])])
+            rows = parse(folder, 'wecom', chat)
+            self.assertEqual([row['localId'] for row in rows], [4, 2, 1])
+            self.assertEqual([row['time'][17:] for row in rows], ['20+08:00', '20.100+08:00', '20.900+08:00'])
+
+
+if __name__ == '__main__':
+    unittest.main()

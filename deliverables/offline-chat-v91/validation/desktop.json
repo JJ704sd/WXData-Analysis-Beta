@@ -1,0 +1,29 @@
+{
+  "method": "Withdrawn native Tk, real dispatch and local synthetic data. External file opening and modal speaker/name selection substituted. No screen or mouse automation.",
+  "results": {
+    "wechat-group": {
+      "exportRows": 5,
+      "profileRows": 5,
+      "previewAndExportAndProfileExist": true,
+      "dateChangeInvalidatedReview": true
+    },
+    "wechat-direct": {
+      "exportRows": 1,
+      "profileRows": 1,
+      "previewAndExportAndProfileExist": true,
+      "dateChangeInvalidatedReview": true
+    },
+    "wecom-group": {
+      "exportRows": 5,
+      "profileRows": 5,
+      "previewAndExportAndProfileExist": true,
+      "dateChangeInvalidatedReview": true
+    },
+    "wecom-direct": {
+      "exportRows": 2,
+      "profileRows": 2,
+      "previewAndExportAndProfileExist": true,
+      "dateChangeInvalidatedReview": true
+    }
+  }
+}
