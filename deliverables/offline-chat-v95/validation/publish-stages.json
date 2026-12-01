@@ -1,0 +1,489 @@
+{
+  "input": "benchmark_forwarded_media.wechat_fixture 创建的合成 SQLite 和 27 份独立报价 XLSX。各版本和轮次使用相同源文件。各入口、各版本先 prepare 一次，然后每轮从同一复核结果发布到全新目录；画像和输出 XLSX 复核在计时之外。",
+  "measurement": "直接调用源码 offline_plain_app.publish，PC 上 perf_counter_ns 的仪器化墙钟，单位毫秒。排除 EXE 进程启动及 prepare，每组 3 轮。探针保留所有文件访问、校验、目录切换。读取通常已有系统缓存。",
+  "wallMs": "每次运行的顶层墙钟互斥且合计等于 totalMs。copyAndVerify 包括目录遍历与输出子目录创建、调度、全部逐文件复制校验。writeReview、writeCompletionReport 分别包括生成和写 review.json、完成报告。manifestRead/Decode/Encode/Write 对应最终清单的读、反序列化、序列化和写出。rehashFinalMetadata 是两份已改小文件的 SHA-256 回读。publishDirectory 是最后目录发布。other 含读复核状态、审批、生成中间目录、stat、重建清单条目和其余主线程工作。逐项中位数独立计算，不能要求各列中位数之和恰等于总中位数。",
+  "copyJobCumulativeMs": "copyAndVerify 内逐文件分解，同一文件各项互斥，跨文件按工作线程累计墙钟，包含等待。不可与上层 copyAndVerify 相加，不可从整个发布或复制阶段墙钟中减去并发线程累计值。read/write 是 Python 缓冲流的字节读写调用；targetClose 包含关闭时冲刷缓冲区。sourceOpen/sourceClose/targetOpen 以实际操作计时。sha256Update 只计逐块摘要更新，copystat 为复制文件时间戳等元数据。fileOther 为每个任务剩余时间，包括摘要初始化和最终尺寸/摘要比较、循环和探针开销。非物理磁盘耗时或线程 CPU 时间。",
+  "integrity": "复制文件数与复核清单行数相同，逐轮核对读、写、SHA 更新的字节数都等于复核清单字节总和；对正式导出的 XLSX 重新核对原件、摘要和报价坐标。",
+  "results": {
+    "group": {
+      "v94": {
+        "runs": [
+          {
+            "totalMs": 209.0969,
+            "wallMs": {
+              "copyAndVerify": 191.2151,
+              "manifestRead": 0.3013,
+              "manifestDecode": 0.2231,
+              "writeReview": 2.4301,
+              "writeCompletionReport": 1.2323,
+              "rehashFinalMetadata": 0.48,
+              "manifestEncode": 0.2979,
+              "manifestWrite": 1.3096,
+              "publishDirectory": 3.9996,
+              "other": 7.6079
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 8.9399,
+              "targetOpen": 48.5023,
+              "read": 40.6016,
+              "write": 1.6066,
+              "sha256Update": 1.4224,
+              "targetClose": 19.8293,
+              "sourceClose": 1.5262,
+              "copystat": 50.2875,
+              "fileOther": 7.5924
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 45,
+            "copiedBytes": 1953769,
+            "verifiedXlsx": 24
+          },
+          {
+            "totalMs": 89.9554,
+            "wallMs": {
+              "copyAndVerify": 79.6862,
+              "manifestRead": 0.1544,
+              "manifestDecode": 0.1028,
+              "writeReview": 0.7778,
+              "writeCompletionReport": 3.8586,
+              "rehashFinalMetadata": 0.3209,
+              "manifestEncode": 0.1337,
+              "manifestWrite": 0.3592,
+              "publishDirectory": 0.716,
+              "other": 3.8458
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 3.2708,
+              "targetOpen": 18.4997,
+              "read": 19.3323,
+              "write": 0.5916,
+              "sha256Update": 1.1308,
+              "targetClose": 6.4837,
+              "sourceClose": 0.4633,
+              "copystat": 23.0743,
+              "fileOther": 2.815
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 45,
+            "copiedBytes": 1953769,
+            "verifiedXlsx": 24
+          },
+          {
+            "totalMs": 94.8724,
+            "wallMs": {
+              "copyAndVerify": 83.822,
+              "manifestRead": 0.199,
+              "manifestDecode": 0.1168,
+              "writeReview": 1.0907,
+              "writeCompletionReport": 4.1485,
+              "rehashFinalMetadata": 0.3422,
+              "manifestEncode": 0.125,
+              "manifestWrite": 0.3601,
+              "publishDirectory": 0.7806,
+              "other": 3.8875
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 3.1853,
+              "targetOpen": 21.3959,
+              "read": 20.2779,
+              "write": 0.6935,
+              "sha256Update": 1.1571,
+              "targetClose": 6.8496,
+              "sourceClose": 0.4282,
+              "copystat": 23.2618,
+              "fileOther": 2.7706
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 45,
+            "copiedBytes": 1953769,
+            "verifiedXlsx": 24
+          }
+        ],
+        "publishModuleSha256": "2a7388b1d371fd1c88a4f5b55be27e03f83932b944efa2c3400dc7e9ac6d1c6c",
+        "medianTotalMs": 94.8724,
+        "medianWallMs": {
+          "copyAndVerify": 83.822,
+          "manifestRead": 0.199,
+          "manifestDecode": 0.1168,
+          "writeReview": 1.0907,
+          "writeCompletionReport": 3.8586,
+          "rehashFinalMetadata": 0.3422,
+          "manifestEncode": 0.1337,
+          "manifestWrite": 0.3601,
+          "publishDirectory": 0.7806,
+          "other": 3.8875
+        },
+        "medianCopyJobCumulativeMs": {
+          "sourceOpen": 3.2708,
+          "targetOpen": 21.3959,
+          "read": 20.2779,
+          "write": 0.6935,
+          "sha256Update": 1.1571,
+          "targetClose": 6.8496,
+          "sourceClose": 0.4633,
+          "copystat": 23.2618,
+          "fileOther": 2.815
+        }
+      },
+      "v95": {
+        "runs": [
+          {
+            "totalMs": 148.6937,
+            "wallMs": {
+              "copyAndVerify": 140.1222,
+              "manifestRead": 0.1984,
+              "manifestDecode": 0.1542,
+              "writeReview": 1.0934,
+              "writeCompletionReport": 0.5772,
+              "rehashFinalMetadata": 0.372,
+              "manifestEncode": 0.1442,
+              "manifestWrite": 0.4116,
+              "publishDirectory": 0.9859,
+              "other": 4.6346
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 7.0368,
+              "targetOpen": 32.6207,
+              "read": 29.2089,
+              "write": 0.7792,
+              "sha256Update": 1.2002,
+              "targetClose": 12.3208,
+              "sourceClose": 1.2189,
+              "copystat": 42.8306,
+              "fileOther": 5.3995
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 48,
+            "copiedBytes": 1973815,
+            "verifiedXlsx": 27
+          },
+          {
+            "totalMs": 105.8989,
+            "wallMs": {
+              "copyAndVerify": 95.2283,
+              "manifestRead": 0.3392,
+              "manifestDecode": 0.1169,
+              "writeReview": 1.0269,
+              "writeCompletionReport": 3.8918,
+              "rehashFinalMetadata": 0.2438,
+              "manifestEncode": 0.1232,
+              "manifestWrite": 0.3788,
+              "publishDirectory": 0.8316,
+              "other": 3.7184
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 3.9556,
+              "targetOpen": 23.5746,
+              "read": 21.8151,
+              "write": 0.9745,
+              "sha256Update": 1.1351,
+              "targetClose": 7.9777,
+              "sourceClose": 0.7725,
+              "copystat": 26.9265,
+              "fileOther": 3.5286
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 48,
+            "copiedBytes": 1973815,
+            "verifiedXlsx": 27
+          },
+          {
+            "totalMs": 90.4418,
+            "wallMs": {
+              "copyAndVerify": 79.3698,
+              "manifestRead": 0.1698,
+              "manifestDecode": 0.1062,
+              "writeReview": 0.7408,
+              "writeCompletionReport": 3.8469,
+              "rehashFinalMetadata": 0.3028,
+              "manifestEncode": 0.1416,
+              "manifestWrite": 0.6899,
+              "publishDirectory": 0.9598,
+              "other": 4.1142
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 3.2028,
+              "targetOpen": 19.7025,
+              "read": 18.9163,
+              "write": 0.7339,
+              "sha256Update": 1.1027,
+              "targetClose": 6.5527,
+              "sourceClose": 0.4981,
+              "copystat": 22.2336,
+              "fileOther": 2.6659
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 48,
+            "copiedBytes": 1973815,
+            "verifiedXlsx": 27
+          }
+        ],
+        "publishModuleSha256": "2a7388b1d371fd1c88a4f5b55be27e03f83932b944efa2c3400dc7e9ac6d1c6c",
+        "medianTotalMs": 105.8989,
+        "medianWallMs": {
+          "copyAndVerify": 95.2283,
+          "manifestRead": 0.1984,
+          "manifestDecode": 0.1169,
+          "writeReview": 1.0269,
+          "writeCompletionReport": 3.8469,
+          "rehashFinalMetadata": 0.3028,
+          "manifestEncode": 0.1416,
+          "manifestWrite": 0.4116,
+          "publishDirectory": 0.9598,
+          "other": 4.1142
+        },
+        "medianCopyJobCumulativeMs": {
+          "sourceOpen": 3.9556,
+          "targetOpen": 23.5746,
+          "read": 21.8151,
+          "write": 0.7792,
+          "sha256Update": 1.1351,
+          "targetClose": 7.9777,
+          "sourceClose": 0.7725,
+          "copystat": 26.9265,
+          "fileOther": 3.5286
+        }
+      }
+    },
+    "direct": {
+      "v94": {
+        "runs": [
+          {
+            "totalMs": 87.9525,
+            "wallMs": {
+              "copyAndVerify": 81.9479,
+              "manifestRead": 0.1395,
+              "manifestDecode": 0.1048,
+              "writeReview": 0.7034,
+              "writeCompletionReport": 0.5657,
+              "rehashFinalMetadata": 0.2472,
+              "manifestEncode": 0.1164,
+              "manifestWrite": 0.3479,
+              "publishDirectory": 0.7749,
+              "other": 3.0048
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 3.7472,
+              "targetOpen": 15.8484,
+              "read": 26.3108,
+              "write": 0.7527,
+              "sha256Update": 1.0678,
+              "targetClose": 6.4572,
+              "sourceClose": 0.6036,
+              "copystat": 20.7696,
+              "fileOther": 2.3212
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 45,
+            "copiedBytes": 1953644,
+            "verifiedXlsx": 24
+          },
+          {
+            "totalMs": 124.7575,
+            "wallMs": {
+              "copyAndVerify": 112.7264,
+              "manifestRead": 0.1953,
+              "manifestDecode": 0.1159,
+              "writeReview": 0.9469,
+              "writeCompletionReport": 4.2782,
+              "rehashFinalMetadata": 0.4129,
+              "manifestEncode": 0.137,
+              "manifestWrite": 0.3954,
+              "publishDirectory": 0.898,
+              "other": 4.6515
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 4.1577,
+              "targetOpen": 29.5236,
+              "read": 26.6549,
+              "write": 0.8156,
+              "sha256Update": 1.1075,
+              "targetClose": 8.9285,
+              "sourceClose": 0.6206,
+              "copystat": 31.8475,
+              "fileOther": 3.4937
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 45,
+            "copiedBytes": 1953644,
+            "verifiedXlsx": 24
+          },
+          {
+            "totalMs": 136.0362,
+            "wallMs": {
+              "copyAndVerify": 121.1008,
+              "manifestRead": 0.1913,
+              "manifestDecode": 0.1129,
+              "writeReview": 1.4416,
+              "writeCompletionReport": 5.2185,
+              "rehashFinalMetadata": 0.5166,
+              "manifestEncode": 0.1628,
+              "manifestWrite": 0.4789,
+              "publishDirectory": 0.9766,
+              "other": 5.8362
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 4.0711,
+              "targetOpen": 31.7396,
+              "read": 28.4176,
+              "write": 0.8565,
+              "sha256Update": 1.1748,
+              "targetClose": 10.6748,
+              "sourceClose": 0.7165,
+              "copystat": 32.9798,
+              "fileOther": 4.0838
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 45,
+            "copiedBytes": 1953644,
+            "verifiedXlsx": 24
+          }
+        ],
+        "publishModuleSha256": "2a7388b1d371fd1c88a4f5b55be27e03f83932b944efa2c3400dc7e9ac6d1c6c",
+        "medianTotalMs": 124.7575,
+        "medianWallMs": {
+          "copyAndVerify": 112.7264,
+          "manifestRead": 0.1913,
+          "manifestDecode": 0.1129,
+          "writeReview": 0.9469,
+          "writeCompletionReport": 4.2782,
+          "rehashFinalMetadata": 0.4129,
+          "manifestEncode": 0.137,
+          "manifestWrite": 0.3954,
+          "publishDirectory": 0.898,
+          "other": 4.6515
+        },
+        "medianCopyJobCumulativeMs": {
+          "sourceOpen": 4.0711,
+          "targetOpen": 29.5236,
+          "read": 26.6549,
+          "write": 0.8156,
+          "sha256Update": 1.1075,
+          "targetClose": 8.9285,
+          "sourceClose": 0.6206,
+          "copystat": 31.8475,
+          "fileOther": 3.4937
+        }
+      },
+      "v95": {
+        "runs": [
+          {
+            "totalMs": 96.1148,
+            "wallMs": {
+              "copyAndVerify": 89.1202,
+              "manifestRead": 0.1994,
+              "manifestDecode": 0.1128,
+              "writeReview": 1.1293,
+              "writeCompletionReport": 0.7648,
+              "rehashFinalMetadata": 0.2294,
+              "manifestEncode": 0.2132,
+              "manifestWrite": 0.4384,
+              "publishDirectory": 0.7806,
+              "other": 3.1267
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 4.1465,
+              "targetOpen": 20.9491,
+              "read": 21.6664,
+              "write": 0.5826,
+              "sha256Update": 1.1006,
+              "targetClose": 7.5748,
+              "sourceClose": 0.7217,
+              "copystat": 25.3695,
+              "fileOther": 2.6825
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 48,
+            "copiedBytes": 1973730,
+            "verifiedXlsx": 27
+          },
+          {
+            "totalMs": 94.3534,
+            "wallMs": {
+              "copyAndVerify": 83.0326,
+              "manifestRead": 0.1673,
+              "manifestDecode": 0.1042,
+              "writeReview": 0.7771,
+              "writeCompletionReport": 4.6104,
+              "rehashFinalMetadata": 0.3465,
+              "manifestEncode": 0.1342,
+              "manifestWrite": 0.4414,
+              "publishDirectory": 0.9813,
+              "other": 3.7584
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 3.2147,
+              "targetOpen": 18.5791,
+              "read": 21.0257,
+              "write": 0.841,
+              "sha256Update": 1.1333,
+              "targetClose": 6.797,
+              "sourceClose": 0.669,
+              "copystat": 24.0117,
+              "fileOther": 2.8757
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 48,
+            "copiedBytes": 1973730,
+            "verifiedXlsx": 27
+          },
+          {
+            "totalMs": 92.5902,
+            "wallMs": {
+              "copyAndVerify": 80.7847,
+              "manifestRead": 0.1874,
+              "manifestDecode": 0.1242,
+              "writeReview": 0.8844,
+              "writeCompletionReport": 3.7697,
+              "rehashFinalMetadata": 0.2427,
+              "manifestEncode": 0.122,
+              "manifestWrite": 0.4052,
+              "publishDirectory": 0.8374,
+              "other": 5.2325
+            },
+            "copyJobCumulativeMs": {
+              "sourceOpen": 3.5184,
+              "targetOpen": 16.9231,
+              "read": 20.725,
+              "write": 0.5402,
+              "sha256Update": 1.0789,
+              "targetClose": 6.8036,
+              "sourceClose": 0.7311,
+              "copystat": 23.9659,
+              "fileOther": 2.7937
+            },
+            "workerThreadsObserved": 1,
+            "copiedFiles": 48,
+            "copiedBytes": 1973730,
+            "verifiedXlsx": 27
+          }
+        ],
+        "publishModuleSha256": "2a7388b1d371fd1c88a4f5b55be27e03f83932b944efa2c3400dc7e9ac6d1c6c",
+        "medianTotalMs": 94.3534,
+        "medianWallMs": {
+          "copyAndVerify": 83.0326,
+          "manifestRead": 0.1874,
+          "manifestDecode": 0.1128,
+          "writeReview": 0.8844,
+          "writeCompletionReport": 3.7697,
+          "rehashFinalMetadata": 0.2427,
+          "manifestEncode": 0.1342,
+          "manifestWrite": 0.4384,
+          "publishDirectory": 0.8374,
+          "other": 3.7584
+        },
+        "medianCopyJobCumulativeMs": {
+          "sourceOpen": 3.5184,
+          "targetOpen": 18.5791,
+          "read": 21.0257,
+          "write": 0.5826,
+          "sha256Update": 1.1006,
+          "targetClose": 6.8036,
+          "sourceClose": 0.7217,
+          "copystat": 24.0117,
+          "fileOther": 2.7937
+        }
+      }
+    }
+  }
+}

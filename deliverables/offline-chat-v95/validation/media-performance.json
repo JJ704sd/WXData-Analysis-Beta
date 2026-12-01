@@ -1,0 +1,169 @@
+{
+  "scope": "合成个微群聊与私聊，各有 2 条转发消息、27 份内容不同的 XLSX 原件、1 项缺少匹配原件。前 24 份正常，另含高索引、七层嵌套、截断前完整附件各 1 份。所有展示文件名相同。",
+  "timing": "每次计时从启动 ZIP 中 EXE 到进程退出，包括启动成本。两版共用每个入口的同一份 SQLite 和附件。每轮交替版本顺序，不计解包、生成输入、独立复核与画像命令。prepare 含解析、附件处理和复核写入，publish 含读取复核产物、正式复制校验及写入。EXE 未分别暴露逐文件复制、校验、写入的独立耗时。",
+  "baseline": "v94",
+  "candidate": "v95",
+  "rounds": 3,
+  "packages": {
+    "WeChat-Group-Offline": {
+      "v94": {
+        "zipSha256": "b9a94a13b294a47e2cb573024c8910fc22997cf3491b704503a154e20cebddd5",
+        "runs": [
+          {
+            "prepareSeconds": 0.9361,
+            "publishSeconds": 0.2753,
+            "messages": 2,
+            "verifiedOriginals": 24,
+            "mediaStatuses": {
+              "ready": 24,
+              "unavailable": 3
+            }
+          },
+          {
+            "prepareSeconds": 0.8318,
+            "publishSeconds": 0.3082,
+            "messages": 2,
+            "verifiedOriginals": 24,
+            "mediaStatuses": {
+              "ready": 24,
+              "unavailable": 3
+            }
+          },
+          {
+            "prepareSeconds": 0.9306,
+            "publishSeconds": 0.3231,
+            "messages": 2,
+            "verifiedOriginals": 24,
+            "mediaStatuses": {
+              "ready": 24,
+              "unavailable": 3
+            }
+          }
+        ],
+        "medianSeconds": {
+          "prepare": 0.9306,
+          "publish": 0.3082
+        }
+      },
+      "v95": {
+        "zipSha256": "649f8eb353f9ebb1559ece89ceacf7b684dad9827d3e029284578a808a9b3974",
+        "runs": [
+          {
+            "prepareSeconds": 1.0364,
+            "publishSeconds": 0.3405,
+            "messages": 2,
+            "verifiedOriginals": 27,
+            "mediaStatuses": {
+              "ready": 27,
+              "pending": 1
+            }
+          },
+          {
+            "prepareSeconds": 0.7728,
+            "publishSeconds": 0.2782,
+            "messages": 2,
+            "verifiedOriginals": 27,
+            "mediaStatuses": {
+              "ready": 27,
+              "pending": 1
+            }
+          },
+          {
+            "prepareSeconds": 0.8182,
+            "publishSeconds": 0.3289,
+            "messages": 2,
+            "verifiedOriginals": 27,
+            "mediaStatuses": {
+              "ready": 27,
+              "pending": 1
+            }
+          }
+        ],
+        "medianSeconds": {
+          "prepare": 0.8182,
+          "publish": 0.3289
+        }
+      }
+    },
+    "WeChat-Direct-Offline": {
+      "v94": {
+        "zipSha256": "4b85dac5cf13d18baf56614bfa52bf067d839922a4b2692f87efc2c31b890cac",
+        "runs": [
+          {
+            "prepareSeconds": 0.956,
+            "publishSeconds": 0.2898,
+            "messages": 2,
+            "verifiedOriginals": 24,
+            "mediaStatuses": {
+              "ready": 24,
+              "unavailable": 3
+            }
+          },
+          {
+            "prepareSeconds": 0.8123,
+            "publishSeconds": 0.265,
+            "messages": 2,
+            "verifiedOriginals": 24,
+            "mediaStatuses": {
+              "ready": 24,
+              "unavailable": 3
+            }
+          },
+          {
+            "prepareSeconds": 0.8412,
+            "publishSeconds": 0.2845,
+            "messages": 2,
+            "verifiedOriginals": 24,
+            "mediaStatuses": {
+              "ready": 24,
+              "unavailable": 3
+            }
+          }
+        ],
+        "medianSeconds": {
+          "prepare": 0.8412,
+          "publish": 0.2845
+        }
+      },
+      "v95": {
+        "zipSha256": "5b1eabb087247b769453634d9e4b41c3bf4617e47f959932da6e3c96c4303525",
+        "runs": [
+          {
+            "prepareSeconds": 0.8712,
+            "publishSeconds": 0.2789,
+            "messages": 2,
+            "verifiedOriginals": 27,
+            "mediaStatuses": {
+              "ready": 27,
+              "pending": 1
+            }
+          },
+          {
+            "prepareSeconds": 0.8059,
+            "publishSeconds": 0.278,
+            "messages": 2,
+            "verifiedOriginals": 27,
+            "mediaStatuses": {
+              "ready": 27,
+              "pending": 1
+            }
+          },
+          {
+            "prepareSeconds": 0.8706,
+            "publishSeconds": 0.2904,
+            "messages": 2,
+            "verifiedOriginals": 27,
+            "mediaStatuses": {
+              "ready": 27,
+              "pending": 1
+            }
+          }
+        ],
+        "medianSeconds": {
+          "prepare": 0.8706,
+          "publish": 0.2789
+        }
+      }
+    }
+  }
+}

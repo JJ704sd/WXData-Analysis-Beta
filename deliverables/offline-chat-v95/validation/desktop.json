@@ -1,0 +1,73 @@
+{
+  "method": "隐藏 Tk 窗口调用真实按钮与桌面分发入口，浏览器打开和目录打开由测试捕捉，供应商选择、命名对话框使用合成输入。Chrome 无头命令读取生成的 HTML 并核对链接目标，以浏览器打印文本核对仅待复核视图。",
+  "results": {
+    "wechat-group": {
+      "rows": 8,
+      "profileLinesVerified": 8,
+      "affectedMessages": 4,
+      "gapOccurrences": 4,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true,
+      "selectedChatId": "matrix@chatroom",
+      "reviewContextLinksVerified": 4
+    },
+    "wechat-direct": {
+      "rows": 4,
+      "profileLinesVerified": 4,
+      "affectedMessages": 1,
+      "gapOccurrences": 1,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true,
+      "selectedChatId": "wxid_matrix_peer",
+      "reviewContextLinksVerified": 1
+    },
+    "wecom-group": {
+      "rows": 5,
+      "profileLinesVerified": 5,
+      "affectedMessages": 2,
+      "gapOccurrences": 3,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true,
+      "selectedChatId": "R:synthetic",
+      "reviewContextLinksVerified": 2
+    },
+    "wecom-direct": {
+      "rows": 5,
+      "profileLinesVerified": 5,
+      "affectedMessages": 2,
+      "gapOccurrences": 3,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true,
+      "selectedChatId": "S:demo",
+      "reviewContextLinksVerified": 2
+    }
+  },
+  "headlessChromeNavigation": {
+    "wechatRecall": {
+      "verifiedSourceLinks": 1,
+      "sourceLocalId": 4,
+      "noticeLocalId": 6,
+      "sourceText": "待确认 USD 900",
+      "ambiguousLinks": 0,
+      "differentChatLinks": 0,
+      "missingSourceLinks": 0,
+      "scriptHashVerified": true,
+      "reviewOnlyVisibleMessages": 3,
+      "reviewOnlyPrintedTextVerified": true
+    },
+    "wechatDateSlice": {
+      "verifiedSourceLinks": 0,
+      "outOfRangeNotices": 1,
+      "originalLocalId": 4,
+      "noticeLocalId": 6,
+      "scriptHashVerified": true
+    },
+    "wecomEmbeddedQuote": {
+      "verifiedSourceLinks": 1,
+      "sourceLocalId": 4,
+      "replyLocalId": 5,
+      "sourceText": "运费 USD 980",
+      "scriptHashVerified": true
+    }
+  }
+}

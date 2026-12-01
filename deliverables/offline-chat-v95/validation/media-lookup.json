@@ -1,0 +1,113 @@
+{
+  "scope": "个微群聊、私聊各 2 条合成转发。33 个应有原件的条目反复引用两份同名但不同摘要的文本文件，另有一个摘要无匹配的条目。仅统计媒体定位路径调用的 XML 解析；每版每模式 3 轮。与 27 份不同 XLSX 的 EXE 基准为两组独立输入。",
+  "versions": {
+    "v94": {
+      "group": [
+        {
+          "verified": 30,
+          "expected": 33,
+          "mediaXmlParseCalls": 93,
+          "mediaStageSeconds": 0.29177770018577576,
+          "prepareSeconds": 0.8149747001007199,
+          "publishSeconds": 0.03615059982985258
+        },
+        {
+          "verified": 30,
+          "expected": 33,
+          "mediaXmlParseCalls": 93,
+          "mediaStageSeconds": 0.26133929984644055,
+          "prepareSeconds": 0.6716029001399875,
+          "publishSeconds": 0.0350963999517262
+        },
+        {
+          "verified": 30,
+          "expected": 33,
+          "mediaXmlParseCalls": 93,
+          "mediaStageSeconds": 0.2283634003251791,
+          "prepareSeconds": 0.6357061001472175,
+          "publishSeconds": 0.03672590013593435
+        }
+      ],
+      "direct": [
+        {
+          "verified": 30,
+          "expected": 33,
+          "mediaXmlParseCalls": 93,
+          "mediaStageSeconds": 0.2462238003499806,
+          "prepareSeconds": 0.7501709996722639,
+          "publishSeconds": 0.04298580018803477
+        },
+        {
+          "verified": 30,
+          "expected": 33,
+          "mediaXmlParseCalls": 93,
+          "mediaStageSeconds": 0.2472923006862402,
+          "prepareSeconds": 0.644212800078094,
+          "publishSeconds": 0.04179769987240434
+        },
+        {
+          "verified": 30,
+          "expected": 33,
+          "mediaXmlParseCalls": 93,
+          "mediaStageSeconds": 0.26095080003142357,
+          "prepareSeconds": 0.7111049997620285,
+          "publishSeconds": 0.06785140000283718
+        }
+      ]
+    },
+    "v95": {
+      "group": [
+        {
+          "verified": 33,
+          "expected": 33,
+          "mediaXmlParseCalls": 0,
+          "mediaStageSeconds": 0.20067990012466908,
+          "prepareSeconds": 0.6438947999849916,
+          "publishSeconds": 0.03497340017929673
+        },
+        {
+          "verified": 33,
+          "expected": 33,
+          "mediaXmlParseCalls": 0,
+          "mediaStageSeconds": 0.17068170011043549,
+          "prepareSeconds": 0.6270944001153111,
+          "publishSeconds": 0.04384530009701848
+        },
+        {
+          "verified": 33,
+          "expected": 33,
+          "mediaXmlParseCalls": 0,
+          "mediaStageSeconds": 0.172310299705714,
+          "prepareSeconds": 0.5430500996299088,
+          "publishSeconds": 0.03658710001036525
+        }
+      ],
+      "direct": [
+        {
+          "verified": 33,
+          "expected": 33,
+          "mediaXmlParseCalls": 0,
+          "mediaStageSeconds": 0.19990909984335303,
+          "prepareSeconds": 0.6195485000498593,
+          "publishSeconds": 0.03602240001782775
+        },
+        {
+          "verified": 33,
+          "expected": 33,
+          "mediaXmlParseCalls": 0,
+          "mediaStageSeconds": 0.17189590027555823,
+          "prepareSeconds": 0.6405054000206292,
+          "publishSeconds": 0.0545927002094686
+        },
+        {
+          "verified": 33,
+          "expected": 33,
+          "mediaXmlParseCalls": 0,
+          "mediaStageSeconds": 0.19904849957674742,
+          "prepareSeconds": 0.6861916999332607,
+          "publishSeconds": 0.04218389978632331
+        }
+      ]
+    }
+  }
+}

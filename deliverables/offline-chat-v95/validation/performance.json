@@ -1,0 +1,367 @@
+{
+  "unit": "seconds",
+  "stage": "Elapsed wall time for complete frozen group EXE prepare including process startup and review material writes",
+  "sample": "Synthetic plaintext SQLite, local disk, OCR off; 5 fresh output directories per case per version, alternating execution order. Formal publish measured separately in media-performance.json.",
+  "fiveRunSamples": {
+    "wechat-text": {
+      "94": {
+        "runs": [
+          {
+            "seconds": 0.613216,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.53833,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.460043,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.396378,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.369092,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.460043
+      },
+      "95": {
+        "runs": [
+          {
+            "seconds": 0.599043,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.502374,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.452423,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.489326,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.440864,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.489326
+      }
+    },
+    "wechat-embedded": {
+      "94": {
+        "runs": [
+          {
+            "seconds": 0.607827,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.566495,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.504861,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.32471,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.340797,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.504861
+      },
+      "95": {
+        "runs": [
+          {
+            "seconds": 0.479656,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.409378,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.448517,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.422319,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.362663,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.422319
+      }
+    },
+    "wechat-repeat": {
+      "94": {
+        "runs": [
+          {
+            "seconds": 0.410302,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.431518,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.553172,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.537238,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.478948,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          }
+        ],
+        "medianSeconds": 0.478948
+      },
+      "95": {
+        "runs": [
+          {
+            "seconds": 0.438686,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.436644,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.460218,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.427666,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          },
+          {
+            "seconds": 0.408294,
+            "rows": 513,
+            "linked": 512,
+            "observed": 512
+          }
+        ],
+        "medianSeconds": 0.436644
+      }
+    },
+    "wecom-text": {
+      "94": {
+        "runs": [
+          {
+            "seconds": 0.546157,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.405546,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.576457,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.403194,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.381465,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.405546
+      },
+      "95": {
+        "runs": [
+          {
+            "seconds": 0.521342,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.413416,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.503566,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.451292,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          },
+          {
+            "seconds": 0.377179,
+            "rows": 800,
+            "linked": 0,
+            "observed": 0
+          }
+        ],
+        "medianSeconds": 0.451292
+      }
+    },
+    "wecom-embedded": {
+      "94": {
+        "runs": [
+          {
+            "seconds": 0.356207,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.351774,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.32081,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.338121,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.633529,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.351774
+      },
+      "95": {
+        "runs": [
+          {
+            "seconds": 0.339128,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.333564,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.371147,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.326017,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          },
+          {
+            "seconds": 0.392609,
+            "rows": 300,
+            "linked": 150,
+            "observed": 150
+          }
+        ],
+        "medianSeconds": 0.339128
+      }
+    }
+  }
+}
