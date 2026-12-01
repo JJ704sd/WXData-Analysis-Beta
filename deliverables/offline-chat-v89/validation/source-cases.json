@@ -1,0 +1,49 @@
+{
+  "wechatSources": [
+    "linked_local_source",
+    "ambiguous_source",
+    "linked_local_source",
+    "linked_local_source",
+    "source_type_conflict",
+    "source_not_found"
+  ],
+  "wecomMixedUnitsAndTables": [
+    [
+      4,
+      "2023-11-15T06:13:20+08:00"
+    ],
+    [
+      2,
+      "2023-11-15T06:13:20.100+08:00"
+    ],
+    [
+      3,
+      "2023-11-15T06:13:20.400+08:00"
+    ],
+    [
+      1,
+      "2023-11-15T06:13:20.900+08:00"
+    ]
+  ],
+  "nestedForwardStatus": "partially_supported",
+  "wechatembedded": {
+    "rootDecodes": 300,
+    "sourceDecodes": 0,
+    "filteredStreamCalls": 0
+  },
+  "wechatreference": {
+    "rootDecodes": 300,
+    "sourceDecodes": 150,
+    "filteredStreamCalls": 5
+  },
+  "wecomembedded": {
+    "rootDecodes": 300,
+    "sourceDecodes": 0,
+    "filteredStreamCalls": 0
+  },
+  "wecomreference": {
+    "rootDecodes": 300,
+    "sourceDecodes": 150,
+    "filteredStreamCalls": 0
+  }
+}
