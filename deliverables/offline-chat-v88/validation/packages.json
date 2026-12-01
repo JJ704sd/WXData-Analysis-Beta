@@ -1,0 +1,103 @@
+{
+  "release": "v88",
+  "scope": "四个 Windows EXE 独立解压运行；明文合成 SQLite 与 XLSX；按首日画像。",
+  "baselineV87": [
+    {
+      "package": "WeChat-Group-Offline",
+      "supplierFiles": 2,
+      "csvFiles": 0,
+      "priceRow": "A2=深圳至东京\tB2=1234.565 [格式代码: \"USD \"#,##0.00\"/柜\"；复杂或未识别的数字格式，保留原值，未完整渲染。]\tC2=12.5 [格式代码: [$€-407]#,##0.00；复杂或未识别的数字格式，保留原值，未完整渲染。]"
+    },
+    {
+      "package": "WeCom-Group-Offline",
+      "supplierFiles": 2,
+      "csvFiles": 0,
+      "priceRow": "A2=深圳至东京\tB2=1234.565 [格式代码: \"USD \"#,##0.00\"/柜\"；复杂或未识别的数字格式，保留原值，未完整渲染。]\tC2=12.5 [格式代码: [$€-407]#,##0.00；复杂或未识别的数字格式，保留原值，未完整渲染。]"
+    },
+    {
+      "package": "WeChat-Direct-Offline",
+      "supplierFiles": 2,
+      "csvFiles": 0,
+      "priceRow": "A2=深圳至东京\tB2=1234.565 [格式代码: \"USD \"#,##0.00\"/柜\"；复杂或未识别的数字格式，保留原值，未完整渲染。]\tC2=12.5 [格式代码: [$€-407]#,##0.00；复杂或未识别的数字格式，保留原值，未完整渲染。]"
+    },
+    {
+      "package": "WeCom-Direct-Offline",
+      "supplierFiles": 2,
+      "csvFiles": 0,
+      "priceRow": "A2=深圳至东京\tB2=1234.565 [格式代码: \"USD \"#,##0.00\"/柜\"；复杂或未识别的数字格式，保留原值，未完整渲染。]\tC2=12.5 [格式代码: [$€-407]#,##0.00；复杂或未识别的数字格式，保留原值，未完整渲染。]"
+    }
+  ],
+  "currencyRow": "A2=深圳至东京\tB2=USD 1,234.57/柜 [原值: 1234.565]\tC2=€12.50",
+  "cases": [
+    {
+      "name": "WeChat-Group-Offline",
+      "zip": "WeChat-Group-Offline-v88-Windows-x64.zip",
+      "bytes": 28405701,
+      "sha256": "f60f723513ee1c086b5d1d6c663a5b5c47a5b7390f57022dffcfc985f97d4f73",
+      "formalMessages": 6,
+      "supplierFileMessages": 2,
+      "extractSections": 8,
+      "priceRows": 2,
+      "hiddenRows": 2,
+      "evidenceLineNumbers": [
+        1,
+        3
+      ],
+      "legacyReviewedPriceRowsPreserved": 2
+    },
+    {
+      "name": "WeCom-Group-Offline",
+      "zip": "WeCom-Group-Offline-v88-Windows-x64.zip",
+      "bytes": 28405698,
+      "sha256": "4ad6533f436c4b05f60978082832fb5ca426ca7dfbdb975fd5c437fa90bdf31a",
+      "formalMessages": 6,
+      "supplierFileMessages": 2,
+      "extractSections": 8,
+      "priceRows": 2,
+      "hiddenRows": 2,
+      "evidenceLineNumbers": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "WeChat-Direct-Offline",
+      "zip": "WeChat-Direct-Offline-v88-Windows-x64.zip",
+      "bytes": 28405703,
+      "sha256": "1b82b629acf7e3f119971bc7d4e66dfdc0698aab7ba28614313de03d32492933",
+      "formalMessages": 5,
+      "supplierFileMessages": 2,
+      "extractSections": 8,
+      "priceRows": 2,
+      "hiddenRows": 2,
+      "evidenceLineNumbers": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "WeCom-Direct-Offline",
+      "zip": "WeCom-Direct-Offline-v88-Windows-x64.zip",
+      "bytes": 28405700,
+      "sha256": "c121613a4d33e4af37af14dc2ab9b62f1a8e2e97a33c587b9b0d2f3ba159cf80",
+      "formalMessages": 5,
+      "supplierFileMessages": 2,
+      "extractSections": 8,
+      "priceRows": 2,
+      "hiddenRows": 2,
+      "evidenceLineNumbers": [
+        1,
+        3
+      ]
+    }
+  ],
+  "xls": {
+    "package": "WeChat-Direct-Offline",
+    "position": "工作表 audit 行 1",
+    "sections": 1,
+    "checkedCells": [
+      "C1=12.50%",
+      "D1=000123"
+    ]
+  }
+}
