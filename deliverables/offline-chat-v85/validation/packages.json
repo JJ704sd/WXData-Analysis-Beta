@@ -1,0 +1,86 @@
+{
+  "release": "v85",
+  "scope": "Synthetic Windows x64; separately extracted ZIP, four CLI processes per case. Single stage timings include executable startup.",
+  "cases": {
+    "WeChat-Group-Offline": {
+      "name": "WeChat-Group-Offline-v85-Windows-x64.zip",
+      "bytes": 28397739,
+      "sha256": "8a86b9077fce88de93a73b0addceae8af76b2ec97005941c6fc3bdcd2bc6bd4f",
+      "executable": "WeChat-Group-Offline.exe",
+      "messages": 192,
+      "sources": 192,
+      "originals": 64,
+      "priceCells": 36,
+      "jsonlSha256": "507bf2a73b4e353b37088a640a74fd38dca3df0a7457f2a2e960da78b6187433",
+      "sourceMatchesV84": true,
+      "verifiedArtifactCount": 85,
+      "coldStageMs": {
+        "list": 470.91,
+        "prepare": 2182.261,
+        "publish": 280.599,
+        "profile": 379.085
+      },
+      "exeSha256": "762e0062b6692ea384973342c815fd39c9ea2694cef458f6fe4b562902cb0e8d"
+    },
+    "WeCom-Group-Offline": {
+      "name": "WeCom-Group-Offline-v85-Windows-x64.zip",
+      "bytes": 28397736,
+      "sha256": "c6fd5e01ab7810459118681d001a460d544650ddb83fa82703d017d04261d127",
+      "executable": "WeCom-Group-Offline.exe",
+      "messages": 192,
+      "sources": 192,
+      "originals": 64,
+      "priceCells": 36,
+      "jsonlSha256": "8e4330e08a83e05eb882c399679db383b1d094612b39cb5d5ea7cfae1da36d9a",
+      "sourceMatchesV84": true,
+      "verifiedArtifactCount": 85,
+      "coldStageMs": {
+        "list": 287.892,
+        "prepare": 1766.45,
+        "publish": 348.696,
+        "profile": 361.202
+      },
+      "exeSha256": "762e0062b6692ea384973342c815fd39c9ea2694cef458f6fe4b562902cb0e8d"
+    },
+    "WeChat-Direct-Offline": {
+      "name": "WeChat-Direct-Offline-v85-Windows-x64.zip",
+      "bytes": 28397741,
+      "sha256": "077c339e84be11662df5c77d2851bbf240bdaa17d09a87d15e26edade4542019",
+      "executable": "WeChat-Direct-Offline.exe",
+      "messages": 192,
+      "sources": 192,
+      "originals": 64,
+      "priceCells": 36,
+      "jsonlSha256": "03e7a47bb605005b8d60ee25cc7a14eca02cd9df41be39957d16e9fe40c9f2b7",
+      "sourceMatchesV84": true,
+      "verifiedArtifactCount": 85,
+      "coldStageMs": {
+        "list": 301.857,
+        "prepare": 1846.79,
+        "publish": 344.88,
+        "profile": 380.613
+      },
+      "exeSha256": "762e0062b6692ea384973342c815fd39c9ea2694cef458f6fe4b562902cb0e8d"
+    },
+    "WeCom-Direct-Offline": {
+      "name": "WeCom-Direct-Offline-v85-Windows-x64.zip",
+      "bytes": 28397738,
+      "sha256": "aafd3354a9670917fba01c719962cb0db08f66b9df49524bcc48f9b74aee7dd3",
+      "executable": "WeCom-Direct-Offline.exe",
+      "messages": 192,
+      "sources": 192,
+      "originals": 64,
+      "priceCells": 36,
+      "jsonlSha256": "7448c3e8bd5e53900f7956f55e030b61bb2e34dad5d04583bb46ae496af6efdb",
+      "sourceMatchesV84": true,
+      "verifiedArtifactCount": 85,
+      "coldStageMs": {
+        "list": 341.719,
+        "prepare": 1832.088,
+        "publish": 321.171,
+        "profile": 342.494
+      },
+      "exeSha256": "762e0062b6692ea384973342c815fd39c9ea2694cef458f6fe4b562902cb0e8d"
+    }
+  }
+}

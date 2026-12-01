@@ -1,0 +1,1424 @@
+{
+  "release": "v85",
+  "baseline": "v84",
+  "date": "2026-12-01",
+  "platform": "Windows x64, local D: volume, Python 3.14.6",
+  "fixture": {
+    "distinctFiles": 64,
+    "copiesPerOriginal": 3,
+    "xlsx": 12,
+    "tsv": 8,
+    "binary": 44,
+    "bytes": 92334964,
+    "rowsPerCase": 192
+  },
+  "scope": "One prepared v84 review per entry, same input and output volume, new destination for each publish. Ten paired runs per entrance alternating version order, no timing probe. Time starts in publish_review and ends at return. P90 is nearest rank. Same input may use filesystem caches. Cleanup and acceptance reads are outside the interval.",
+  "instrumentation": "Separate four paired rounds per entry. Read, write, SHA256 update/hexdigest, open and copystat timings for asset files are elapsed durations accumulated across worker threads. Wall-clock fileStage includes all inventory files. resultWrite times review.json write_json and REPORT_FILE/manifest.json write_text calls, excludes pre-call preparation. Rename includes any directory publish retries.",
+  "cases": {
+    "WeChat-Group-Offline": {
+      "inventoryFiles": 85,
+      "inventoryBytes": 94582920,
+      "assetBytes": 92334964,
+      "pairedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 333.822
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 371.14
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 377.606
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 572.309
+          },
+          {
+            "round": 5,
+            "order": 1,
+            "totalMs": 289.848
+          },
+          {
+            "round": 6,
+            "order": 2,
+            "totalMs": 269.909
+          },
+          {
+            "round": 7,
+            "order": 1,
+            "totalMs": 634.011
+          },
+          {
+            "round": 8,
+            "order": 2,
+            "totalMs": 559.038
+          },
+          {
+            "round": 9,
+            "order": 1,
+            "totalMs": 466.991
+          },
+          {
+            "round": 10,
+            "order": 2,
+            "totalMs": 282.762
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 149.179
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 165.363
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 168.899
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 172.947
+          },
+          {
+            "round": 5,
+            "order": 2,
+            "totalMs": 118.373
+          },
+          {
+            "round": 6,
+            "order": 1,
+            "totalMs": 158.669
+          },
+          {
+            "round": 7,
+            "order": 2,
+            "totalMs": 192.728
+          },
+          {
+            "round": 8,
+            "order": 1,
+            "totalMs": 174.684
+          },
+          {
+            "round": 9,
+            "order": 2,
+            "totalMs": 194.675
+          },
+          {
+            "round": 10,
+            "order": 1,
+            "totalMs": 275.92
+          }
+        ]
+      },
+      "samplesWithLowerTime": 10,
+      "summary": {
+        "84": {
+          "medianMs": 374.373,
+          "p90Ms": 572.309,
+          "minMs": 269.909,
+          "maxMs": 634.011
+        },
+        "85": {
+          "medianMs": 170.923,
+          "p90Ms": 194.675,
+          "minMs": 118.373,
+          "maxMs": 275.92
+        }
+      },
+      "instrumentedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 363.32,
+            "threadMs": {
+              "open": 8.93,
+              "read": 10.842,
+              "write": 1.116,
+              "sha": 1.387,
+              "copystat": 6.254,
+              "asset_open": 39.967,
+              "asset_read": 84.079,
+              "asset_write": 44.868,
+              "asset_sha": 53.158,
+              "asset_copystat": 39.31,
+              "resultWrite": 2.935
+            },
+            "wallMs": {
+              "packetCopyWall": 350.434,
+              "rename": 0.667,
+              "results": 12.218
+            }
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 333.681,
+            "threadMs": {
+              "open": 8.961,
+              "read": 11.247,
+              "write": 0.732,
+              "sha": 1.339,
+              "copystat": 5.975,
+              "asset_open": 37.752,
+              "asset_read": 84.299,
+              "asset_write": 36.998,
+              "asset_sha": 52.385,
+              "asset_copystat": 33.236,
+              "resultWrite": 2.369
+            },
+            "wallMs": {
+              "packetCopyWall": 327.612,
+              "rename": 0.74,
+              "results": 5.329
+            }
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 291.868,
+            "threadMs": {
+              "open": 9.74,
+              "read": 13.188,
+              "write": 1.076,
+              "sha": 1.544,
+              "copystat": 6.514,
+              "asset_open": 31.86,
+              "asset_read": 66.908,
+              "asset_write": 29.916,
+              "asset_sha": 49.722,
+              "asset_copystat": 29.659,
+              "resultWrite": 2.773
+            },
+            "wallMs": {
+              "packetCopyWall": 284.942,
+              "rename": 1.265,
+              "results": 5.661
+            }
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 303.403,
+            "threadMs": {
+              "open": 8.009,
+              "read": 11.398,
+              "write": 1.069,
+              "sha": 1.459,
+              "copystat": 6.448,
+              "asset_open": 35.868,
+              "asset_read": 66.933,
+              "asset_write": 31.752,
+              "asset_sha": 50.227,
+              "asset_copystat": 33.148,
+              "resultWrite": 3.044
+            },
+            "wallMs": {
+              "packetCopyWall": 296.083,
+              "rename": 0.735,
+              "results": 6.585
+            }
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 138.631,
+            "threadMs": {
+              "open": 26.921,
+              "read": 23.911,
+              "write": 2.608,
+              "sha": 2.829,
+              "copystat": 14.773,
+              "asset_open": 74.189,
+              "asset_read": 128.215,
+              "asset_write": 66.628,
+              "asset_sha": 66.865,
+              "asset_copystat": 62.299,
+              "resultWrite": 1.709
+            },
+            "wallMs": {
+              "packetCopyWall": 133.9,
+              "rename": 0.536,
+              "results": 4.195
+            }
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 138.096,
+            "threadMs": {
+              "resultWrite": 1.643,
+              "open": 24.295,
+              "read": 26.523,
+              "write": 2.34,
+              "sha": 1.991,
+              "copystat": 15.946,
+              "asset_open": 78.895,
+              "asset_read": 136.544,
+              "asset_write": 65.06,
+              "asset_sha": 61.043,
+              "asset_copystat": 52.661
+            },
+            "wallMs": {
+              "packetCopyWall": 133.585,
+              "rename": 0.537,
+              "results": 3.973
+            }
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 123.3,
+            "threadMs": {
+              "resultWrite": 1.588,
+              "open": 17.685,
+              "read": 19.103,
+              "write": 1.488,
+              "sha": 2.447,
+              "copystat": 12.208,
+              "asset_open": 63.968,
+              "asset_read": 132.267,
+              "asset_write": 56.613,
+              "asset_sha": 63.242,
+              "asset_copystat": 46.965
+            },
+            "wallMs": {
+              "packetCopyWall": 118.858,
+              "rename": 0.547,
+              "results": 3.894
+            }
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 135.467,
+            "threadMs": {
+              "resultWrite": 1.938,
+              "open": 17.796,
+              "read": 21.151,
+              "write": 1.63,
+              "sha": 2.36,
+              "copystat": 12.685,
+              "asset_open": 71.875,
+              "asset_read": 137.128,
+              "asset_write": 60.575,
+              "asset_sha": 66.835,
+              "asset_copystat": 58.831
+            },
+            "wallMs": {
+              "packetCopyWall": 129.255,
+              "rename": 0.934,
+              "results": 5.279
+            }
+          }
+        ]
+      },
+      "phaseMedianMs": {
+        "84": {
+          "assetRead": 75.506,
+          "assetWrite": 34.375,
+          "assetCopyIO": 109.991,
+          "assetHash": 51.306,
+          "assetOpenAndFileMetadata": 70.002,
+          "fileStageWall": 311.848,
+          "resultWrite": 2.854,
+          "finalRename": 0.738
+        },
+        "85": {
+          "assetRead": 134.406,
+          "assetWrite": 62.818,
+          "assetCopyIO": 196.273,
+          "assetHash": 65.038,
+          "assetOpenAndFileMetadata": 131.131,
+          "fileStageWall": 131.42,
+          "resultWrite": 1.676,
+          "finalRename": 0.542
+        }
+      }
+    },
+    "WeCom-Group-Offline": {
+      "inventoryFiles": 85,
+      "inventoryBytes": 94280861,
+      "assetBytes": 92334964,
+      "pairedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 352.933
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 457.873
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 520.392
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 548.904
+          },
+          {
+            "round": 5,
+            "order": 2,
+            "totalMs": 393.768
+          },
+          {
+            "round": 6,
+            "order": 1,
+            "totalMs": 293.263
+          },
+          {
+            "round": 7,
+            "order": 2,
+            "totalMs": 440.841
+          },
+          {
+            "round": 8,
+            "order": 1,
+            "totalMs": 636.195
+          },
+          {
+            "round": 9,
+            "order": 2,
+            "totalMs": 679.26
+          },
+          {
+            "round": 10,
+            "order": 1,
+            "totalMs": 562.101
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 144.832
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 157.88
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 172.482
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 178.663
+          },
+          {
+            "round": 5,
+            "order": 1,
+            "totalMs": 170.127
+          },
+          {
+            "round": 6,
+            "order": 2,
+            "totalMs": 168.292
+          },
+          {
+            "round": 7,
+            "order": 1,
+            "totalMs": 214.605
+          },
+          {
+            "round": 8,
+            "order": 2,
+            "totalMs": 194.887
+          },
+          {
+            "round": 9,
+            "order": 1,
+            "totalMs": 251.033
+          },
+          {
+            "round": 10,
+            "order": 2,
+            "totalMs": 164.222
+          }
+        ]
+      },
+      "samplesWithLowerTime": 10,
+      "summary": {
+        "84": {
+          "medianMs": 489.133,
+          "p90Ms": 636.195,
+          "minMs": 293.263,
+          "maxMs": 679.26
+        },
+        "85": {
+          "medianMs": 171.305,
+          "p90Ms": 214.605,
+          "minMs": 144.832,
+          "maxMs": 251.033
+        }
+      },
+      "instrumentedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 278.791,
+            "threadMs": {
+              "open": 7.46,
+              "read": 9.809,
+              "write": 0.604,
+              "sha": 1.138,
+              "copystat": 5.437,
+              "asset_open": 29.527,
+              "asset_read": 63.508,
+              "asset_write": 29.53,
+              "asset_sha": 50.027,
+              "asset_copystat": 30.852,
+              "resultWrite": 1.49
+            },
+            "wallMs": {
+              "packetCopyWall": 274.576,
+              "rename": 0.532,
+              "results": 3.683
+            }
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 351.363,
+            "threadMs": {
+              "open": 21.327,
+              "read": 19.309,
+              "write": 1.482,
+              "sha": 1.588,
+              "copystat": 10.968,
+              "asset_open": 34.22,
+              "asset_read": 75.05,
+              "asset_write": 32.042,
+              "asset_sha": 50.636,
+              "asset_copystat": 30.308,
+              "resultWrite": 2.284
+            },
+            "wallMs": {
+              "packetCopyWall": 344.987,
+              "rename": 0.582,
+              "results": 5.795
+            }
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 250.011,
+            "threadMs": {
+              "open": 5.82,
+              "read": 8.64,
+              "write": 0.543,
+              "sha": 1.194,
+              "copystat": 5.216,
+              "asset_open": 25.475,
+              "asset_read": 58.586,
+              "asset_write": 24.754,
+              "asset_sha": 49.592,
+              "asset_copystat": 25.598,
+              "resultWrite": 2.592
+            },
+            "wallMs": {
+              "packetCopyWall": 244.188,
+              "rename": 0.715,
+              "results": 5.109
+            }
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 304.789,
+            "threadMs": {
+              "open": 8.418,
+              "read": 11.162,
+              "write": 1.054,
+              "sha": 1.18,
+              "copystat": 6.222,
+              "asset_open": 32.348,
+              "asset_read": 85.141,
+              "asset_write": 28.979,
+              "asset_sha": 49.596,
+              "asset_copystat": 30.417,
+              "resultWrite": 1.778
+            },
+            "wallMs": {
+              "packetCopyWall": 300.32,
+              "rename": 0.563,
+              "results": 3.906
+            }
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 181.126,
+            "threadMs": {
+              "resultWrite": 1.905,
+              "open": 37.585,
+              "read": 18.512,
+              "write": 1.38,
+              "sha": 1.803,
+              "copystat": 12.228,
+              "asset_open": 158.96,
+              "asset_read": 158.212,
+              "asset_write": 66.945,
+              "asset_sha": 59.606,
+              "asset_copystat": 81.294
+            },
+            "wallMs": {
+              "packetCopyWall": 175.39,
+              "rename": 0.678,
+              "results": 5.058
+            }
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 133.615,
+            "threadMs": {
+              "resultWrite": 1.687,
+              "open": 17.861,
+              "read": 26.151,
+              "write": 1.32,
+              "sha": 2.752,
+              "copystat": 15.009,
+              "asset_open": 65.724,
+              "asset_read": 124.624,
+              "asset_write": 70.664,
+              "asset_sha": 63.816,
+              "asset_copystat": 54.952
+            },
+            "wallMs": {
+              "packetCopyWall": 128.396,
+              "rename": 0.696,
+              "results": 4.524
+            }
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 117.488,
+            "threadMs": {
+              "resultWrite": 1.642,
+              "open": 20.566,
+              "read": 17.802,
+              "write": 1.312,
+              "sha": 1.611,
+              "copystat": 11.44,
+              "asset_open": 60.432,
+              "asset_read": 115.654,
+              "asset_write": 51.808,
+              "asset_sha": 60.887,
+              "asset_copystat": 48.099
+            },
+            "wallMs": {
+              "packetCopyWall": 111.988,
+              "rename": 1.011,
+              "results": 4.489
+            }
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 109.937,
+            "threadMs": {
+              "resultWrite": 1.51,
+              "open": 16.123,
+              "read": 15.722,
+              "write": 1.087,
+              "sha": 1.851,
+              "copystat": 11.139,
+              "asset_open": 65.307,
+              "asset_read": 107.642,
+              "asset_write": 50.019,
+              "asset_sha": 56.045,
+              "asset_copystat": 44.411
+            },
+            "wallMs": {
+              "packetCopyWall": 105.501,
+              "rename": 0.64,
+              "results": 3.795
+            }
+          }
+        ]
+      },
+      "phaseMedianMs": {
+        "84": {
+          "assetRead": 69.279,
+          "assetWrite": 29.255,
+          "assetCopyIO": 100.065,
+          "assetHash": 49.811,
+          "assetOpenAndFileMetadata": 61.572,
+          "fileStageWall": 287.448,
+          "resultWrite": 2.031,
+          "finalRename": 0.573
+        },
+        "85": {
+          "assetRead": 120.139,
+          "assetWrite": 59.376,
+          "assetCopyIO": 181.375,
+          "assetHash": 60.246,
+          "assetOpenAndFileMetadata": 115.197,
+          "fileStageWall": 120.192,
+          "resultWrite": 1.664,
+          "finalRename": 0.687
+        }
+      }
+    },
+    "WeChat-Direct-Offline": {
+      "inventoryFiles": 85,
+      "inventoryBytes": 94583469,
+      "assetBytes": 92334964,
+      "pairedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 314.316
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 445.619
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 320.83
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 483.942
+          },
+          {
+            "round": 5,
+            "order": 1,
+            "totalMs": 486.081
+          },
+          {
+            "round": 6,
+            "order": 2,
+            "totalMs": 367.406
+          },
+          {
+            "round": 7,
+            "order": 1,
+            "totalMs": 287.769
+          },
+          {
+            "round": 8,
+            "order": 2,
+            "totalMs": 518.207
+          },
+          {
+            "round": 9,
+            "order": 1,
+            "totalMs": 401.944
+          },
+          {
+            "round": 10,
+            "order": 2,
+            "totalMs": 725.741
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 149.419
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 124.718
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 165.367
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 227.088
+          },
+          {
+            "round": 5,
+            "order": 2,
+            "totalMs": 134.84
+          },
+          {
+            "round": 6,
+            "order": 1,
+            "totalMs": 139.439
+          },
+          {
+            "round": 7,
+            "order": 2,
+            "totalMs": 135.754
+          },
+          {
+            "round": 8,
+            "order": 1,
+            "totalMs": 178.719
+          },
+          {
+            "round": 9,
+            "order": 2,
+            "totalMs": 172.834
+          },
+          {
+            "round": 10,
+            "order": 1,
+            "totalMs": 198.329
+          }
+        ]
+      },
+      "samplesWithLowerTime": 10,
+      "summary": {
+        "84": {
+          "medianMs": 423.782,
+          "p90Ms": 518.207,
+          "minMs": 287.769,
+          "maxMs": 725.741
+        },
+        "85": {
+          "medianMs": 157.393,
+          "p90Ms": 198.329,
+          "minMs": 124.718,
+          "maxMs": 227.088
+        }
+      },
+      "instrumentedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 293.357,
+            "threadMs": {
+              "open": 10.258,
+              "read": 12.457,
+              "write": 0.71,
+              "sha": 1.365,
+              "copystat": 7.294,
+              "asset_open": 30.322,
+              "asset_read": 76.582,
+              "asset_write": 27.189,
+              "asset_sha": 50.13,
+              "asset_copystat": 26.38,
+              "resultWrite": 1.539
+            },
+            "wallMs": {
+              "packetCopyWall": 289.22,
+              "rename": 0.514,
+              "results": 3.623
+            }
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 325.386,
+            "threadMs": {
+              "open": 7.717,
+              "read": 12.094,
+              "write": 0.757,
+              "sha": 1.357,
+              "copystat": 5.774,
+              "asset_open": 37.168,
+              "asset_read": 78.249,
+              "asset_write": 37.666,
+              "asset_sha": 50.752,
+              "asset_copystat": 33.249,
+              "resultWrite": 1.99
+            },
+            "wallMs": {
+              "packetCopyWall": 319.899,
+              "rename": 0.757,
+              "results": 4.729
+            }
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 258.318,
+            "threadMs": {
+              "open": 6.035,
+              "read": 8.648,
+              "write": 0.57,
+              "sha": 1.26,
+              "copystat": 5.233,
+              "asset_open": 25.936,
+              "asset_read": 62.755,
+              "asset_write": 27.024,
+              "asset_sha": 49.851,
+              "asset_copystat": 26.09,
+              "resultWrite": 2.858
+            },
+            "wallMs": {
+              "packetCopyWall": 251.361,
+              "rename": 0.811,
+              "results": 6.146
+            }
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 286.779,
+            "threadMs": {
+              "open": 9.365,
+              "read": 13.44,
+              "write": 1.074,
+              "sha": 1.438,
+              "copystat": 5.825,
+              "asset_open": 31.805,
+              "asset_read": 62.549,
+              "asset_write": 28.011,
+              "asset_sha": 49.451,
+              "asset_copystat": 28.937,
+              "resultWrite": 2.059
+            },
+            "wallMs": {
+              "packetCopyWall": 280.415,
+              "rename": 1.343,
+              "results": 5.02
+            }
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 111.087,
+            "threadMs": {
+              "resultWrite": 1.753,
+              "open": 12.662,
+              "read": 14.99,
+              "write": 1.11,
+              "sha": 1.817,
+              "copystat": 10.603,
+              "asset_open": 57.608,
+              "asset_read": 118.818,
+              "asset_write": 49.274,
+              "asset_sha": 59.328,
+              "asset_copystat": 46.559
+            },
+            "wallMs": {
+              "packetCopyWall": 106.527,
+              "rename": 0.572,
+              "results": 3.987
+            }
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 124.642,
+            "threadMs": {
+              "resultWrite": 1.507,
+              "open": 21.916,
+              "read": 23.748,
+              "write": 1.756,
+              "sha": 2.186,
+              "copystat": 14.706,
+              "asset_open": 64.587,
+              "asset_read": 128.477,
+              "asset_write": 52.042,
+              "asset_sha": 61.651,
+              "asset_copystat": 51.236
+            },
+            "wallMs": {
+              "packetCopyWall": 119.948,
+              "rename": 0.732,
+              "results": 3.962
+            }
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 134.848,
+            "threadMs": {
+              "resultWrite": 2.007,
+              "open": 24.238,
+              "read": 18.357,
+              "write": 1.572,
+              "sha": 2.627,
+              "copystat": 15.689,
+              "asset_open": 74.645,
+              "asset_read": 118.95,
+              "asset_write": 59.478,
+              "asset_sha": 69.758,
+              "asset_copystat": 61.207
+            },
+            "wallMs": {
+              "packetCopyWall": 129.427,
+              "rename": 0.79,
+              "results": 4.631
+            }
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 116.893,
+            "threadMs": {
+              "resultWrite": 1.662,
+              "open": 19.389,
+              "read": 22.266,
+              "write": 2.037,
+              "sha": 2.602,
+              "copystat": 15.174,
+              "asset_open": 54.995,
+              "asset_read": 117.101,
+              "asset_write": 49.338,
+              "asset_sha": 62.577,
+              "asset_copystat": 45.519
+            },
+            "wallMs": {
+              "packetCopyWall": 111.886,
+              "rename": 0.596,
+              "results": 4.412
+            }
+          }
+        ]
+      },
+      "phaseMedianMs": {
+        "84": {
+          "assetRead": 69.668,
+          "assetWrite": 27.6,
+          "assetCopyIO": 97.165,
+          "assetHash": 49.99,
+          "assetOpenAndFileMetadata": 58.722,
+          "fileStageWall": 284.817,
+          "resultWrite": 2.025,
+          "finalRename": 0.784
+        },
+        "85": {
+          "assetRead": 118.884,
+          "assetWrite": 50.69,
+          "assetCopyIO": 173.26,
+          "assetHash": 62.114,
+          "assetOpenAndFileMetadata": 109.995,
+          "fileStageWall": 115.917,
+          "resultWrite": 1.708,
+          "finalRename": 0.664
+        }
+      }
+    },
+    "WeCom-Direct-Offline": {
+      "inventoryFiles": 85,
+      "inventoryBytes": 94272202,
+      "assetBytes": 92334964,
+      "pairedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 334.203
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 291.772
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 375.002
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 441.988
+          },
+          {
+            "round": 5,
+            "order": 2,
+            "totalMs": 294.118
+          },
+          {
+            "round": 6,
+            "order": 1,
+            "totalMs": 362.935
+          },
+          {
+            "round": 7,
+            "order": 2,
+            "totalMs": 292.6
+          },
+          {
+            "round": 8,
+            "order": 1,
+            "totalMs": 408.628
+          },
+          {
+            "round": 9,
+            "order": 2,
+            "totalMs": 483.576
+          },
+          {
+            "round": 10,
+            "order": 1,
+            "totalMs": 337.276
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 158.956
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 145.919
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 167.873
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 255.777
+          },
+          {
+            "round": 5,
+            "order": 1,
+            "totalMs": 163.873
+          },
+          {
+            "round": 6,
+            "order": 2,
+            "totalMs": 146.279
+          },
+          {
+            "round": 7,
+            "order": 1,
+            "totalMs": 127.247
+          },
+          {
+            "round": 8,
+            "order": 2,
+            "totalMs": 195.333
+          },
+          {
+            "round": 9,
+            "order": 1,
+            "totalMs": 164.062
+          },
+          {
+            "round": 10,
+            "order": 2,
+            "totalMs": 247.446
+          }
+        ]
+      },
+      "samplesWithLowerTime": 10,
+      "summary": {
+        "84": {
+          "medianMs": 350.106,
+          "p90Ms": 441.988,
+          "minMs": 291.772,
+          "maxMs": 483.576
+        },
+        "85": {
+          "medianMs": 163.968,
+          "p90Ms": 247.446,
+          "minMs": 127.247,
+          "maxMs": 255.777
+        }
+      },
+      "instrumentedRuns": {
+        "84": [
+          {
+            "round": 1,
+            "order": 2,
+            "totalMs": 266.754,
+            "threadMs": {
+              "open": 8.055,
+              "read": 9.02,
+              "write": 0.551,
+              "sha": 1.183,
+              "copystat": 5.37,
+              "asset_open": 29.394,
+              "asset_read": 62.85,
+              "asset_write": 27.868,
+              "asset_sha": 49.963,
+              "asset_copystat": 25.131,
+              "resultWrite": 2.201
+            },
+            "wallMs": {
+              "packetCopyWall": 260.517,
+              "rename": 1.254,
+              "results": 4.982
+            }
+          },
+          {
+            "round": 2,
+            "order": 1,
+            "totalMs": 284.405,
+            "threadMs": {
+              "open": 7.223,
+              "read": 9.835,
+              "write": 0.658,
+              "sha": 1.117,
+              "copystat": 5.491,
+              "asset_open": 31.505,
+              "asset_read": 68.516,
+              "asset_write": 28.455,
+              "asset_sha": 49.517,
+              "asset_copystat": 35.74,
+              "resultWrite": 1.774
+            },
+            "wallMs": {
+              "packetCopyWall": 279.195,
+              "rename": 0.719,
+              "results": 4.491
+            }
+          },
+          {
+            "round": 3,
+            "order": 2,
+            "totalMs": 472.941,
+            "threadMs": {
+              "open": 8.028,
+              "read": 10.333,
+              "write": 0.625,
+              "sha": 1.158,
+              "copystat": 5.599,
+              "asset_open": 59.725,
+              "asset_read": 116.991,
+              "asset_write": 64.366,
+              "asset_sha": 57.951,
+              "asset_copystat": 57.575,
+              "resultWrite": 2.062
+            },
+            "wallMs": {
+              "packetCopyWall": 467.091,
+              "rename": 0.622,
+              "results": 5.228
+            }
+          },
+          {
+            "round": 4,
+            "order": 1,
+            "totalMs": 311.048,
+            "threadMs": {
+              "open": 8.158,
+              "read": 10.016,
+              "write": 0.566,
+              "sha": 1.122,
+              "copystat": 5.318,
+              "asset_open": 39.258,
+              "asset_read": 74.554,
+              "asset_write": 34.12,
+              "asset_sha": 49.764,
+              "asset_copystat": 30.571,
+              "resultWrite": 2.442
+            },
+            "wallMs": {
+              "packetCopyWall": 304.312,
+              "rename": 0.985,
+              "results": 5.752
+            }
+          }
+        ],
+        "85": [
+          {
+            "round": 1,
+            "order": 1,
+            "totalMs": 117.912,
+            "threadMs": {
+              "resultWrite": 1.834,
+              "open": 16.628,
+              "read": 17.034,
+              "write": 1.073,
+              "sha": 2.231,
+              "copystat": 10.332,
+              "asset_open": 61.992,
+              "asset_read": 125.607,
+              "asset_write": 53.151,
+              "asset_sha": 58.263,
+              "asset_copystat": 48.886
+            },
+            "wallMs": {
+              "packetCopyWall": 112.992,
+              "rename": 0.557,
+              "results": 4.363
+            }
+          },
+          {
+            "round": 2,
+            "order": 2,
+            "totalMs": 119.186,
+            "threadMs": {
+              "resultWrite": 1.648,
+              "open": 16.499,
+              "read": 20.962,
+              "write": 1.721,
+              "sha": 2.0,
+              "copystat": 13.28,
+              "asset_open": 61.05,
+              "asset_read": 117.036,
+              "asset_write": 54.94,
+              "asset_sha": 60.04,
+              "asset_copystat": 49.356
+            },
+            "wallMs": {
+              "packetCopyWall": 114.218,
+              "rename": 0.628,
+              "results": 4.341
+            }
+          },
+          {
+            "round": 3,
+            "order": 1,
+            "totalMs": 128.014,
+            "threadMs": {
+              "resultWrite": 1.411,
+              "open": 16.472,
+              "read": 21.95,
+              "write": 1.507,
+              "sha": 1.863,
+              "copystat": 12.962,
+              "asset_open": 67.513,
+              "asset_read": 128.955,
+              "asset_write": 58.345,
+              "asset_sha": 64.46,
+              "asset_copystat": 56.438
+            },
+            "wallMs": {
+              "packetCopyWall": 123.443,
+              "rename": 0.475,
+              "results": 4.096
+            }
+          },
+          {
+            "round": 4,
+            "order": 2,
+            "totalMs": 111.052,
+            "threadMs": {
+              "resultWrite": 2.262,
+              "open": 17.556,
+              "read": 17.458,
+              "write": 1.244,
+              "sha": 2.186,
+              "copystat": 11.793,
+              "asset_open": 55.698,
+              "asset_read": 107.741,
+              "asset_write": 48.105,
+              "asset_sha": 57.861,
+              "asset_copystat": 47.242
+            },
+            "wallMs": {
+              "packetCopyWall": 104.945,
+              "rename": 0.721,
+              "results": 5.387
+            }
+          }
+        ]
+      },
+      "phaseMedianMs": {
+        "84": {
+          "assetRead": 71.535,
+          "assetWrite": 31.287,
+          "assetCopyIO": 102.823,
+          "assetHash": 49.864,
+          "assetOpenAndFileMetadata": 68.537,
+          "fileStageWall": 291.754,
+          "resultWrite": 2.131,
+          "finalRename": 0.852
+        },
+        "85": {
+          "assetRead": 121.322,
+          "assetWrite": 54.046,
+          "assetCopyIO": 175.367,
+          "assetHash": 59.151,
+          "assetOpenAndFileMetadata": 110.642,
+          "fileStageWall": 113.605,
+          "resultWrite": 1.741,
+          "finalRename": 0.593
+        }
+      }
+    }
+  },
+  "privateExe": {
+    "runsMs": {
+      "84": [
+        774.736,
+        445.161,
+        474.012,
+        414.071,
+        478.825,
+        485.643,
+        476.984,
+        570.359,
+        460.185,
+        443.273
+      ],
+      "85": [
+        356.028,
+        302.021,
+        303.644,
+        298.268,
+        271.416,
+        270.767,
+        338.597,
+        292.265,
+        289.392,
+        274.636
+      ]
+    },
+    "lowerTimePairs": 10,
+    "summary": {
+      "84": {
+        "medianMs": 475.498,
+        "p90Ms": 570.359,
+        "minMs": 414.071,
+        "maxMs": 774.736
+      },
+      "85": {
+        "medianMs": 295.266,
+        "p90Ms": 338.597,
+        "minMs": 270.767,
+        "maxMs": 356.028
+      }
+    },
+    "scope": "Fresh EXE processes each time on the same prepared WeChat direct review; alternating order; includes startup, excludes parsing and cleanup."
+  },
+  "workerProbe": {
+    "privateDirectMedianMs": {
+      "1": 323.601,
+      "2": 204.57,
+      "4": 131.478,
+      "8": 118.005
+    },
+    "scope": "Exploratory instrumented four runs per width in increasing order. Production uses at most four workers."
+  }
+}
