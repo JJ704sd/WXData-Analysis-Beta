@@ -1,0 +1,306 @@
+{
+  "release": "v90",
+  "packages": {
+    "WeChat-Group-Offline": {
+      "rows": 9,
+      "profileLinesVerified": 9,
+      "sha256": "0c45a21251f8dcaa2de1bc96de69e11b4ef5dc8fb490f97992e015ebe1ee6c80"
+    },
+    "WeChat-Direct-Offline": {
+      "rows": 1,
+      "profileLinesVerified": 1,
+      "sha256": "7a50b02abf24005d834496894e8c090e88cb429d073cd8c3cd36b9b8f6d1d80c"
+    },
+    "WeCom-Group-Offline": {
+      "rows": 4,
+      "profileLinesVerified": 4,
+      "sha256": "d6862f1a6146fbe56a8521edd5e1f0ddd3a99c7fb1ba100a706621659e536993"
+    },
+    "WeCom-Direct-Offline": {
+      "rows": 2,
+      "profileLinesVerified": 2,
+      "sha256": "cb04981e6b8cbe1a71f4967c89c84afdaba96fac753e2ee1a3224adac91c0701"
+    }
+  },
+  "quality": {
+    "wechat": {
+      "v89": [
+        {
+          "row": 1,
+          "sender": "wxid_matrix_peer",
+          "body": "正常报价",
+          "parse": "ok"
+        },
+        {
+          "row": 2,
+          "sender": "wxid_matrix_peer",
+          "body": "有争议的报价",
+          "parse": "ok"
+        },
+        {
+          "row": 3,
+          "sender": "wxid_matrix_peer",
+          "body": "核对报价",
+          "parse": "ok",
+          "resolution": "linked_local_source",
+          "anchor": 1
+        },
+        {
+          "row": 4,
+          "sender": "wxid_matrix_peer",
+          "body": "核对报价",
+          "parse": "ok",
+          "resolution": "linked_local_source",
+          "anchor": 1
+        },
+        {
+          "row": 5,
+          "sender": "wxid_matrix_peer",
+          "body": "$actor$邀请$members$加入了群聊 id-0 甲 id-0 乙 id-1 丙",
+          "parse": "ok"
+        },
+        {
+          "row": 6,
+          "sender": "wxid_matrix_peer",
+          "body": "$actor$邀请$members$加入了群聊 id-0 甲",
+          "parse": "ok"
+        },
+        {
+          "row": 7,
+          "sender": "wxid_matrix_peer",
+          "body": "外群嵌入",
+          "parse": "ok",
+          "resolution": "embedded",
+          "anchor": null
+        },
+        {
+          "row": 8,
+          "sender": "wxid_matrix_peer",
+          "body": "来源发言人待核",
+          "parse": "ok",
+          "resolution": "linked_local_source",
+          "anchor": 2
+        },
+        {
+          "row": 9,
+          "sender": "wxid_matrix_peer",
+          "body": "普通群通知",
+          "parse": "plain_system"
+        }
+      ],
+      "v90": [
+        {
+          "row": 1,
+          "sender": "wxid_matrix_peer",
+          "body": "正常报价",
+          "parse": "ok"
+        },
+        {
+          "row": 2,
+          "sender": "",
+          "body": "有争议的报价",
+          "parse": "invalid_metadata"
+        },
+        {
+          "row": 3,
+          "sender": "wxid_matrix_peer",
+          "body": "核对报价",
+          "parse": "partial_quote",
+          "resolution": "source_chat_conflict",
+          "anchor": null
+        },
+        {
+          "row": 4,
+          "sender": "wxid_matrix_peer",
+          "body": "核对报价",
+          "parse": "ok",
+          "resolution": "linked_local_source",
+          "anchor": 1
+        },
+        {
+          "row": 5,
+          "sender": "wxid_matrix_peer",
+          "body": "甲邀请乙、丙加入了群聊",
+          "parse": "ok"
+        },
+        {
+          "row": 6,
+          "sender": "wxid_matrix_peer",
+          "body": "甲邀请$members$加入了群聊",
+          "parse": "partial_system_template"
+        },
+        {
+          "row": 7,
+          "sender": "wxid_matrix_peer",
+          "body": "外群嵌入",
+          "parse": "ok",
+          "resolution": "embedded",
+          "anchor": null
+        },
+        {
+          "row": 8,
+          "sender": "wxid_matrix_peer",
+          "body": "来源发言人待核",
+          "parse": "partial_quote",
+          "resolution": "source_sender_conflict",
+          "anchor": null
+        },
+        {
+          "row": 9,
+          "sender": "wxid_matrix_peer",
+          "body": "普通群通知",
+          "parse": "plain_system"
+        }
+      ]
+    },
+    "wecom": {
+      "v89": [
+        {
+          "row": 1,
+          "sender": "11",
+          "body": "群公告已更新",
+          "parse": "plain_system"
+        },
+        {
+          "row": 2,
+          "sender": "11",
+          "body": "企微系统事件（原始字段见 JSONL）",
+          "parse": "plain_system"
+        },
+        {
+          "row": 3,
+          "sender": "11",
+          "body": "上海至釜山 40HQ USD 980，请看 https://example.invalid/rates",
+          "parse": "ok"
+        },
+        {
+          "row": 4,
+          "sender": "11",
+          "body": "[文本片段未完整解析]后段保留",
+          "parse": "unsupported_text_blocks"
+        }
+      ],
+      "v90": [
+        {
+          "row": 1,
+          "sender": "11",
+          "body": "群公告已更新",
+          "parse": "plain_system"
+        },
+        {
+          "row": 2,
+          "sender": "11",
+          "body": "企微系统事件（原始字段见 JSONL）",
+          "parse": "unsupported_system_payload"
+        },
+        {
+          "row": 3,
+          "sender": "11",
+          "body": "上海至釜山 40HQ USD 980，请看 https://example.invalid/rates",
+          "parse": "ok"
+        },
+        {
+          "row": 4,
+          "sender": "11",
+          "body": "[文本片段未完整解析]后段保留",
+          "parse": "unsupported_text_blocks"
+        }
+      ]
+    },
+    "legacyProfileConflict": "group_context"
+  },
+  "timings": {
+    "wechat": {
+      "reference": {
+        "v89": [
+          0.3856760999187827,
+          0.40701689990237355,
+          0.4033091999590397,
+          0.39084440004080534,
+          0.39384840009734035
+        ],
+        "v90": [
+          0.3919891002587974,
+          0.48456980008631945,
+          0.37613889994099736,
+          0.3786084000021219,
+          0.42411920009180903
+        ]
+      },
+      "short_text": {
+        "v89": [
+          0.3342141998000443,
+          0.35439829993993044,
+          0.3867083000950515,
+          0.340862900018692,
+          0.355679199565202
+        ],
+        "v90": [
+          0.3497803001664579,
+          0.3639248004183173,
+          0.3913816995918751,
+          0.3354019997641444,
+          0.33231979981064796
+        ]
+      }
+    },
+    "wecom": {
+      "reference": {
+        "v89": [
+          0.3321340996772051,
+          0.4456197000108659,
+          0.3335379003547132,
+          0.3424205998890102,
+          0.37127049965783954
+        ],
+        "v90": [
+          0.33343249978497624,
+          0.324392500333488,
+          0.33561720000579953,
+          0.35729539999738336,
+          0.37770169973373413
+        ]
+      },
+      "long_text": {
+        "v89": [
+          0.40888770017772913,
+          0.4565928000956774,
+          0.48019920010119677,
+          0.4126182999461889,
+          0.4438824998214841
+        ],
+        "v90": [
+          0.37459430005401373,
+          0.43438429990783334,
+          0.44514970015734434,
+          0.38913539983332157,
+          0.40684210043400526
+        ]
+      },
+      "short_text": {
+        "v89": [
+          0.31381679978221655,
+          0.2888225996866822,
+          0.31092499988153577,
+          0.2849408998154104,
+          0.30870839999988675
+        ],
+        "v90": [
+          0.29069439973682165,
+          0.276025400031358,
+          0.2972034001722932,
+          0.29118610033765435,
+          0.3377770003862679
+        ]
+      }
+    }
+  },
+  "benchmark": {
+    "repetitions": 5,
+    "rows": 300,
+    "referencePairs": 150,
+    "additionalConversations": 1600,
+    "longTextChars": 1861,
+    "method": "Alternating v89/v90 EXE prepare in new processes and folders, local disk, OCR off"
+  }
+}
