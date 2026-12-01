@@ -1,0 +1,84 @@
+{
+  "release": "v86",
+  "scope": "独立解压后的 Windows x64 EXE，明文合成 SQLite 与本地 XLSX，未操作桌面窗口。",
+  "v85Baseline": {
+    "case": "WeChat-Group-Offline",
+    "brokenPreviewLinks": 8,
+    "totalPreviewLinks": 8
+  },
+  "xlsx": {
+    "sheet": "报价",
+    "location": "工作表 报价 行 2",
+    "expectedCellText": "B2=1,234.57元/柜 [原值: 1234.565]"
+  },
+  "cases": [
+    {
+      "name": "WeChat-Group-Offline",
+      "zip": "WeChat-Group-Offline-v86-Windows-x64.zip",
+      "bytes": 28402394,
+      "sha256": "98c82d86bcc22942e8134244a51d12b09925fc8903f9131edb9d691b4a75f924",
+      "previewLinks": 8,
+      "exportLinks": 8,
+      "candidates": 2,
+      "firstDayCandidates": {
+        "sample@openim": 2,
+        "wxid_sample_supplier": 2
+      },
+      "twoSpeakersAttributed": 5,
+      "contextOnlyAttributed": 0,
+      "verifiedSources": 7,
+      "attributed": 3,
+      "context": 4,
+      "xlsxPositions": 3,
+      "supplierXlsx": 1
+    },
+    {
+      "name": "WeCom-Group-Offline",
+      "zip": "WeCom-Group-Offline-v86-Windows-x64.zip",
+      "bytes": 28402391,
+      "sha256": "4a1217cd94a55f3c07bb5255d5417f60738df743c95979a592e030efa6a50c82",
+      "previewLinks": 8,
+      "exportLinks": 8,
+      "candidates": 2,
+      "firstDayCandidates": {
+        "11": 2,
+        "12": 2
+      },
+      "twoSpeakersAttributed": 5,
+      "contextOnlyAttributed": 0,
+      "verifiedSources": 7,
+      "attributed": 3,
+      "context": 4,
+      "xlsxPositions": 3,
+      "supplierXlsx": 1
+    },
+    {
+      "name": "WeChat-Direct-Offline",
+      "zip": "WeChat-Direct-Offline-v86-Windows-x64.zip",
+      "bytes": 28402396,
+      "sha256": "d0780e912f2552da42957e7ce80c4ee1e08f71e6fa0569e148c62090dd4af3db",
+      "previewLinks": 8,
+      "exportLinks": 8,
+      "verifiedSources": 5,
+      "attributed": 3,
+      "context": 2,
+      "xlsxPositions": 2,
+      "supplierXlsx": 1,
+      "withoutSelfIdUnknown": 5
+    },
+    {
+      "name": "WeCom-Direct-Offline",
+      "zip": "WeCom-Direct-Offline-v86-Windows-x64.zip",
+      "bytes": 28402393,
+      "sha256": "7c312df37a332934c9952270dfd5b27b55ad57c27f6f93928c53fe6e34a4817f",
+      "previewLinks": 8,
+      "exportLinks": 8,
+      "verifiedSources": 5,
+      "attributed": 3,
+      "context": 2,
+      "xlsxPositions": 2,
+      "supplierXlsx": 1,
+      "withoutSelfIdListNotice": true
+    }
+  ]
+}

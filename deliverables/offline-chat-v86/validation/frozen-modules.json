@@ -1,0 +1,82 @@
+{
+  "version": "v86",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "projectModulesInPYZ": [
+    "chat_release",
+    "database_adapter",
+    "database_wal",
+    "offline_analysis",
+    "offline_chat",
+    "offline_completeness",
+    "offline_content",
+    "offline_content_status",
+    "offline_daily",
+    "offline_daily_html",
+    "offline_direct",
+    "offline_document_images",
+    "offline_documents",
+    "offline_image_html",
+    "offline_images",
+    "offline_legacy_spreadsheet_annotations",
+    "offline_markdown",
+    "offline_media_copy",
+    "offline_media_search",
+    "offline_media_summary",
+    "offline_pdf_forms",
+    "offline_pdf_links",
+    "offline_period",
+    "offline_period_html",
+    "offline_plain_app",
+    "offline_plain_gui",
+    "offline_plain_media",
+    "offline_plain_source",
+    "offline_presentation_charts",
+    "offline_presentation_links",
+    "offline_presentation_tables",
+    "offline_quality",
+    "offline_recovery_queue",
+    "offline_reporting",
+    "offline_review",
+    "offline_spreadsheet_annotations",
+    "offline_spreadsheet_visibility",
+    "offline_supplements",
+    "offline_supplier",
+    "offline_theme",
+    "offline_windows_ocr",
+    "offline_word_annotations",
+    "offline_word_fields",
+    "offline_word_xml",
+    "rich_content",
+    "wecom_archive",
+    "wecom_content",
+    "wecom_media",
+    "windows_media"
+  ],
+  "packages": [
+    {
+      "name": "WeChat-Group-Offline-v86-Windows-x64.zip",
+      "bytes": 28402394,
+      "sha256": "98c82d86bcc22942e8134244a51d12b09925fc8903f9131edb9d691b4a75f924",
+      "executable": "WeChat-Group-Offline.exe"
+    },
+    {
+      "name": "WeCom-Group-Offline-v86-Windows-x64.zip",
+      "bytes": 28402391,
+      "sha256": "4a1217cd94a55f3c07bb5255d5417f60738df743c95979a592e030efa6a50c82",
+      "executable": "WeCom-Group-Offline.exe"
+    },
+    {
+      "name": "WeChat-Direct-Offline-v86-Windows-x64.zip",
+      "bytes": 28402396,
+      "sha256": "d0780e912f2552da42957e7ce80c4ee1e08f71e6fa0569e148c62090dd4af3db",
+      "executable": "WeChat-Direct-Offline.exe"
+    },
+    {
+      "name": "WeCom-Direct-Offline-v86-Windows-x64.zip",
+      "bytes": 28402393,
+      "sha256": "7c312df37a332934c9952270dfd5b27b55ad57c27f6f93928c53fe6e34a4817f",
+      "executable": "WeCom-Direct-Offline.exe"
+    }
+  ],
+  "independentCompiledModuleChecks": 49
+}

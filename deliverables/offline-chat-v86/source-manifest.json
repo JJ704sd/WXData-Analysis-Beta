@@ -1,0 +1,286 @@
+{
+  "release": "v86",
+  "scope": "four-plaintext-offline-assistants",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4819,
+      "sha256": "1a3bd7e18f3172e7000f324df2f066eca9d52fe407d566047377d20b40d29a70"
+    },
+    {
+      "path": "source/README.md",
+      "bytes": 3519,
+      "sha256": "5712f5325602a6356b7600b38fcbd1fec9312fc909739da36b17b35d9a7a5b82"
+    },
+    {
+      "path": "source/build_plain_packages.py",
+      "bytes": 6507,
+      "sha256": "88a4c88f5afc12d8fde3af28f5b69373f9b6f2d14bc0416d0dbe064e2decaca1"
+    },
+    {
+      "path": "source/requirements-build.txt",
+      "bytes": 176,
+      "sha256": "a01a94f8dca89b6922b394b4cc3e3c57a4563860553fabbda4c814a7c413f42e"
+    },
+    {
+      "path": "source/web_mvp/chat_release.py",
+      "bytes": 22,
+      "sha256": "9d946cdf79fcaea85efc2155ad6259bdb9264bee66b4c51190e9f516b0d79409"
+    },
+    {
+      "path": "source/web_mvp/database_adapter.py",
+      "bytes": 29156,
+      "sha256": "d6febf04e0dc28a55e5dde1177d82cb647ba610e8fd573d9c756bb30466bfebe"
+    },
+    {
+      "path": "source/web_mvp/database_wal.py",
+      "bytes": 4213,
+      "sha256": "6c57ff275711452bd2f4d576045a5965f4cf2549323e3fb90840ef9d1974502a"
+    },
+    {
+      "path": "source/web_mvp/offline_analysis.py",
+      "bytes": 32055,
+      "sha256": "bd34878b7a2cd9b253c6fa99fdbdfce0d5d0668c62564ee5e37305c78d7d7ec2"
+    },
+    {
+      "path": "source/web_mvp/offline_chat.py",
+      "bytes": 53422,
+      "sha256": "bd268ead803d08e24e5e70b46b8ec56034851b98a41683db8d0bf219fa4059be"
+    },
+    {
+      "path": "source/web_mvp/offline_completeness.py",
+      "bytes": 10685,
+      "sha256": "25c29d04efc35a9ba34a9c39540d95397dd8ecf547394fdffd42b11d55f184ef"
+    },
+    {
+      "path": "source/web_mvp/offline_content.py",
+      "bytes": 10157,
+      "sha256": "752b08371f7c3aeba1590ec8663222d2e3ed54c0225382801b158cf9b1cd9f8d"
+    },
+    {
+      "path": "source/web_mvp/offline_content_status.py",
+      "bytes": 5838,
+      "sha256": "00808589f758627dfe63b16f4c30b1f97d2e6d6fff4689405a4bdc7a0c6364cf"
+    },
+    {
+      "path": "source/web_mvp/offline_daily.py",
+      "bytes": 32560,
+      "sha256": "a5a24b31353b9a184ccec12ef3e36e0bdcf8a5998c3e5514b10e8b27f2cba5e4"
+    },
+    {
+      "path": "source/web_mvp/offline_daily_html.py",
+      "bytes": 22197,
+      "sha256": "304caa09e0a345721200757c862078e04ecb70260c166dc75991602bc490616c"
+    },
+    {
+      "path": "source/web_mvp/offline_direct.py",
+      "bytes": 7895,
+      "sha256": "ea78df0ebf289d50d729064410984643333f2031d12122e990d3233d079c819d"
+    },
+    {
+      "path": "source/web_mvp/offline_document_images.py",
+      "bytes": 3968,
+      "sha256": "ff82d0927db79051068c4f4eb61e060be2ccd01cc474127af793e03b9cfd916e"
+    },
+    {
+      "path": "source/web_mvp/offline_documents.py",
+      "bytes": 55786,
+      "sha256": "e9a670b30a186afbd9582c7c573d8b524039d32bdfab84b20fce353dcbd05fe9"
+    },
+    {
+      "path": "source/web_mvp/offline_image_html.py",
+      "bytes": 5402,
+      "sha256": "5dafe4506852e3086bb17367cdb0c1e98a0e31122fa22230a93be0d9ab1521e8"
+    },
+    {
+      "path": "source/web_mvp/offline_images.py",
+      "bytes": 3565,
+      "sha256": "70de5f4cbd67a942f6fc9176d49b09816acb0da7b59d506e309f89fc365f3f3e"
+    },
+    {
+      "path": "source/web_mvp/offline_legacy_spreadsheet_annotations.py",
+      "bytes": 2871,
+      "sha256": "79ad3f3ce1a9901991b96ac9fe9fcbe7dcd5ca54dd497f047d1b01d01a7319ae"
+    },
+    {
+      "path": "source/web_mvp/offline_markdown.py",
+      "bytes": 7764,
+      "sha256": "a593e94cdb133349420606927d359697630f6a1b5ed314784d4f144e108d33d0"
+    },
+    {
+      "path": "source/web_mvp/offline_media_copy.py",
+      "bytes": 3418,
+      "sha256": "95fb238c59e8133286a0a8b221e1b84d48f3ccb81fa7c3d8b299d7bd19b6652e"
+    },
+    {
+      "path": "source/web_mvp/offline_media_search.py",
+      "bytes": 9275,
+      "sha256": "52b15aad1146145e0bc3e7ec2154b7ae8008be85583ef4b9f46678fbc108690e"
+    },
+    {
+      "path": "source/web_mvp/offline_media_summary.py",
+      "bytes": 3408,
+      "sha256": "2cd13a16a3ed5cbc9c9cbd73519c2ec642bb797f8559682dc80f46aff48d63b8"
+    },
+    {
+      "path": "source/web_mvp/offline_pdf_forms.py",
+      "bytes": 6977,
+      "sha256": "03bd87555a3a084857032ed3fef931206a595ca5af8109d193a7763ed6fcc3d9"
+    },
+    {
+      "path": "source/web_mvp/offline_pdf_links.py",
+      "bytes": 17607,
+      "sha256": "1b5b346b4ce7546c9218a8c6e31be78ad83b12b90567552b19b8111316a88111"
+    },
+    {
+      "path": "source/web_mvp/offline_period.py",
+      "bytes": 15005,
+      "sha256": "8890c6fca8b65b8090bc313f6442fa2f22f02d3db0edca39c2197541a3f57f87"
+    },
+    {
+      "path": "source/web_mvp/offline_period_html.py",
+      "bytes": 8811,
+      "sha256": "6df90325ad1ceb11c6ae7e5459905b656101b1039993808691c9ca6a357d5420"
+    },
+    {
+      "path": "source/web_mvp/offline_plain_app.py",
+      "bytes": 10104,
+      "sha256": "0f048c91d824cfdbf91a84f569345e502907c6ff0eb0ed1a6eae65ee9450b7a5"
+    },
+    {
+      "path": "source/web_mvp/offline_plain_gui.py",
+      "bytes": 10764,
+      "sha256": "e2f1ab1e7a7a437df73a0e56b698a30c5cf21c3c4308c6147d68cfdc0c60bb9d"
+    },
+    {
+      "path": "source/web_mvp/offline_plain_media.py",
+      "bytes": 833,
+      "sha256": "1c4da0dd0066cb332ff522d00009f4d889273d139f862f114db78b5f67838da4"
+    },
+    {
+      "path": "source/web_mvp/offline_plain_source.py",
+      "bytes": 3568,
+      "sha256": "af189d5445ac172a804e4955401da09cc5ff556dc93096e72d41e7331d3549ec"
+    },
+    {
+      "path": "source/web_mvp/offline_presentation_charts.py",
+      "bytes": 6298,
+      "sha256": "6eb0809bbe91ca521f74233c0a48b63d436d819e63d61bb3087bc3eb105f7c37"
+    },
+    {
+      "path": "source/web_mvp/offline_presentation_links.py",
+      "bytes": 6195,
+      "sha256": "5d8197da3f8a8b22c77aec5d7cff2d155aa28d78e200a3fb72bf8bcc7ab69605"
+    },
+    {
+      "path": "source/web_mvp/offline_presentation_tables.py",
+      "bytes": 3375,
+      "sha256": "c198ef2ccb5c6a714aa807c40db6813eae2f64607539367a69dece5bb811ada3"
+    },
+    {
+      "path": "source/web_mvp/offline_quality.py",
+      "bytes": 6057,
+      "sha256": "bb2cfcb1cb90c5d53b7adcc78a2f9f5e13f0e4939520fdb106452bb14cbd2631"
+    },
+    {
+      "path": "source/web_mvp/offline_recovery_queue.py",
+      "bytes": 3860,
+      "sha256": "b56aa5080c3da5b933464ad3bcbd5e0a8595bc961ecea39c34013c2a12e0e212"
+    },
+    {
+      "path": "source/web_mvp/offline_reporting.py",
+      "bytes": 6041,
+      "sha256": "f22e28296eda8a4cc222be86a8393a0daf8c8a9d639fd6abfcd333ed66973f17"
+    },
+    {
+      "path": "source/web_mvp/offline_review.py",
+      "bytes": 8125,
+      "sha256": "985e8ac5712c2c39bda88c58cc348b1cbcde118cb523404436ae70c7e9ff1692"
+    },
+    {
+      "path": "source/web_mvp/offline_spreadsheet_annotations.py",
+      "bytes": 7258,
+      "sha256": "49b732fd4b3e08ed6783472ddc66c0bfa40a4aefa767810170fa8f749d241322"
+    },
+    {
+      "path": "source/web_mvp/offline_spreadsheet_visibility.py",
+      "bytes": 7997,
+      "sha256": "6ec3896b40a84e8b2a955298aeab7dc4374b23865307cdac707d0a4d5384f512"
+    },
+    {
+      "path": "source/web_mvp/offline_supplements.py",
+      "bytes": 6505,
+      "sha256": "58841e46af8391a45c8fe8a7445320404fe4eb9a6dacfb3a223821433477d032"
+    },
+    {
+      "path": "source/web_mvp/offline_supplier.py",
+      "bytes": 27271,
+      "sha256": "5328f0e2c08d521f48b8c807b62625c6f279f99c8cedc4fbced27523fafb7114"
+    },
+    {
+      "path": "source/web_mvp/offline_theme.py",
+      "bytes": 19901,
+      "sha256": "6a61ebab1fe42bc4866be79d6ff4f7d3d476c171de4373e15c442d68c770d370"
+    },
+    {
+      "path": "source/web_mvp/offline_windows_ocr.py",
+      "bytes": 8188,
+      "sha256": "dc24c81d159d26a13b05d9efcd01c1ab612999405ee91ab7ba99499cc5f133d4"
+    },
+    {
+      "path": "source/web_mvp/offline_word_annotations.py",
+      "bytes": 7175,
+      "sha256": "7e768ca367bacc5c2e444775a7df4678d6125c5e3b10a668ebbc41d9d0e68dc1"
+    },
+    {
+      "path": "source/web_mvp/offline_word_fields.py",
+      "bytes": 3128,
+      "sha256": "c32c011d931f20ca17560e569d9a905e2d6763114628634f8fdb3f16e456043d"
+    },
+    {
+      "path": "source/web_mvp/offline_word_xml.py",
+      "bytes": 5026,
+      "sha256": "cd8140d6d7299d91cdde48d22196e583af92447dd751c655ca488022be610b8f"
+    },
+    {
+      "path": "source/web_mvp/rich_content.py",
+      "bytes": 8626,
+      "sha256": "77ac0bf846147cff7cedea180be2197814159495f0386f62b18abaf83205d373"
+    },
+    {
+      "path": "source/web_mvp/wecom_archive.py",
+      "bytes": 20102,
+      "sha256": "f2c44d084e634efb3392b43ad67939710d13387c15856457e12a837880806b39"
+    },
+    {
+      "path": "source/web_mvp/wecom_content.py",
+      "bytes": 13625,
+      "sha256": "e361546bdddd15c92a74b79f72e41092db15356f8de5d2f601ac89e911cb11e2"
+    },
+    {
+      "path": "source/web_mvp/wecom_media.py",
+      "bytes": 17957,
+      "sha256": "f17df50a27202d8130557f4a14ce81162def02224ec254dfd9cfc467f10251f1"
+    },
+    {
+      "path": "source/web_mvp/windows_media.py",
+      "bytes": 14003,
+      "sha256": "cb8b23956729b16db8bf7e53bf47fe94fd1f9c7fdb861a1cb4c661ce0e6148a4"
+    },
+    {
+      "path": "validation/frozen-modules.json",
+      "bytes": 2485,
+      "sha256": "8e5d10546d284f4f754fa21f2959edcec79e7e57d443c18b95d27d1c3599dc28"
+    },
+    {
+      "path": "validation/packages.json",
+      "bytes": 2474,
+      "sha256": "2ca2f4d410d04acfb98e7e6ec2a4e6c13a5e4308db2467b91f66b8f6401ec8b6"
+    }
+  ]
+}
