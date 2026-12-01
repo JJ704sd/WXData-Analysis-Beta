@@ -1,0 +1,349 @@
+{
+  "release": "v93",
+  "packages": {
+    "WeChat-Group-Offline": {
+      "name": "WeChat-Group-Offline-v93-Windows-x64.zip",
+      "bytes": 28435922,
+      "sha256": "a8fbe0fb1bdb6d3fd3a933c2de22ee300fca6017ebd93a1f5ec46cfe81815cb0",
+      "executable": "WeChat-Group-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 4,
+      "evidenceLinesAndAnchors": 4,
+      "review": {
+        "affectedMessages": 1,
+        "occurrences": 1,
+        "filteredHtmlAnchors": 1
+      },
+      "baselineCases": [
+        "文本及链接",
+        "结构化 @",
+        "链接卡片",
+        "文件消息",
+        "图片消息",
+        "表情消息",
+        "视频消息",
+        "系统消息",
+        "有内嵌原文的引用",
+        "合并转发",
+        "位置",
+        "语音",
+        "名片",
+        "小程序",
+        "撤回"
+      ],
+      "matrixReview": {
+        "affectedMessages": 8,
+        "occurrences": 10,
+        "filteredHtmlAnchors": 8
+      }
+    },
+    "WeCom-Group-Offline": {
+      "name": "WeCom-Group-Offline-v93-Windows-x64.zip",
+      "bytes": 28435919,
+      "sha256": "bb4b4abc53cba93635b6dbefe96205e8e7f5631c9f1976cee71fa29f9a4bb1f9",
+      "executable": "WeCom-Group-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 6,
+      "evidenceLinesAndAnchors": 6,
+      "review": {
+        "affectedMessages": 4,
+        "occurrences": 6,
+        "filteredHtmlAnchors": 4
+      },
+      "baselineCases": [
+        "文本及链接",
+        "结构化 @",
+        "链接卡片",
+        "文件消息",
+        "图片消息",
+        "表情消息",
+        "视频消息",
+        "系统消息",
+        "有内嵌原文的引用",
+        "合并转发"
+      ],
+      "matrixReview": {
+        "affectedMessages": 6,
+        "occurrences": 7,
+        "filteredHtmlAnchors": 6
+      }
+    },
+    "WeChat-Direct-Offline": {
+      "name": "WeChat-Direct-Offline-v93-Windows-x64.zip",
+      "bytes": 28435924,
+      "sha256": "ba1e00925f33515f4e6f67cc6bbe0c80e7663cc00e0e5032aec53c774ab785e2",
+      "executable": "WeChat-Direct-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 2,
+      "evidenceLinesAndAnchors": 2,
+      "review": {
+        "affectedMessages": 0,
+        "occurrences": 0,
+        "filteredHtmlAnchors": 0
+      }
+    },
+    "WeCom-Direct-Offline": {
+      "name": "WeCom-Direct-Offline-v93-Windows-x64.zip",
+      "bytes": 28435921,
+      "sha256": "5882c0176a4687255d290b58b9613f093a295c9dbec29bcce1d2bab33ced853f",
+      "executable": "WeCom-Direct-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 3,
+      "evidenceLinesAndAnchors": 3,
+      "review": {
+        "affectedMessages": 1,
+        "occurrences": 1,
+        "filteredHtmlAnchors": 1
+      }
+    }
+  },
+  "quality": {
+    "wechat": {
+      "before": [
+        {
+          "localId": 1,
+          "kind": "transfer",
+          "parseStatus": "ok",
+          "text": "微信转账",
+          "links": []
+        },
+        {
+          "localId": 2,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "请核对原卡片",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "linked_local_source",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message/message_0.db|Msg_dcd0a2a722a9547819d6c9cef8d5324d|1",
+            "senderId": "wxid_matrix_peer",
+            "sourceTimestamp": null,
+            "metadataIssues": []
+          },
+          "embeddedText": "微信转账"
+        },
+        {
+          "localId": 3,
+          "kind": "transfer",
+          "parseStatus": "ok",
+          "text": "微信转账",
+          "links": []
+        },
+        {
+          "localId": 4,
+          "kind": "redpacket",
+          "parseStatus": "ok",
+          "text": "群红包",
+          "links": []
+        }
+      ],
+      "after": [
+        {
+          "localId": 1,
+          "kind": "transfer",
+          "parseStatus": "ok",
+          "text": "微信转账\n卡片金额：￥1,280.50\n转账备注：周一运费 <A仓>",
+          "links": [],
+          "payment": {
+            "amountText": "￥1,280.50",
+            "memo": "周一运费 <A仓>"
+          }
+        },
+        {
+          "localId": 2,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "请核对原卡片",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "linked_local_source",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message/message_0.db|Msg_dcd0a2a722a9547819d6c9cef8d5324d|1",
+            "senderId": "wxid_matrix_peer",
+            "sourceTimestamp": null,
+            "metadataIssues": []
+          },
+          "embeddedText": "微信转账\n卡片金额：￥1,280.50\n转账备注：周一运费 <A仓>"
+        },
+        {
+          "localId": 3,
+          "kind": "transfer",
+          "parseStatus": "transfer_amount_unavailable",
+          "text": "微信转账\n转账备注：仅有备注",
+          "links": [],
+          "payment": {
+            "amountText": "",
+            "memo": "仅有备注"
+          }
+        },
+        {
+          "localId": 4,
+          "kind": "redpacket",
+          "parseStatus": "ok",
+          "text": "群红包",
+          "links": []
+        }
+      ]
+    },
+    "wecom": {
+      "before": [
+        {
+          "localId": 1,
+          "kind": "text",
+          "parseStatus": "ok",
+          "text": "运费 USD 980",
+          "links": []
+        },
+        {
+          "localId": 2,
+          "kind": "quote",
+          "parseStatus": "partial_quote",
+          "text": "漏作者，核款",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "unsupported_quote_schema",
+            "sourceLinkStatus": "source_id_unavailable",
+            "sourceMessageId": null,
+            "senderId": "",
+            "sourceTimestamp": null,
+            "metadataIssues": [
+              "sender_id",
+              "send_time"
+            ]
+          },
+          "embeddedText": ""
+        },
+        {
+          "localId": 3,
+          "kind": "quote",
+          "parseStatus": "partial_quote",
+          "text": "作者冲突，核款",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "unsupported_quote_schema",
+            "sourceLinkStatus": "source_id_unavailable",
+            "sourceMessageId": null,
+            "senderId": "",
+            "sourceTimestamp": null,
+            "metadataIssues": [
+              "sender_id",
+              "send_time"
+            ]
+          },
+          "embeddedText": ""
+        },
+        {
+          "localId": 4,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "含时间和作者",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message.db|message_table|1",
+            "senderId": "11",
+            "sourceTimestamp": 1700000000,
+            "metadataIssues": []
+          },
+          "embeddedText": "运费 USD 980"
+        },
+        {
+          "localId": 5,
+          "kind": "text",
+          "parseStatus": "unsupported_text_blocks",
+          "text": "",
+          "links": []
+        },
+        {
+          "localId": 6,
+          "kind": "text",
+          "parseStatus": "unsupported_text_blocks",
+          "text": "",
+          "links": []
+        }
+      ],
+      "after": [
+        {
+          "localId": 1,
+          "kind": "text",
+          "parseStatus": "ok",
+          "text": "运费 USD 980",
+          "links": []
+        },
+        {
+          "localId": 2,
+          "kind": "quote",
+          "parseStatus": "partial_quote",
+          "text": "漏作者，核款",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded_partial",
+            "sourceLinkStatus": "source_metadata_unavailable",
+            "sourceMessageId": null,
+            "senderId": "",
+            "sourceTimestamp": 1700000000,
+            "metadataIssues": [
+              "sender_id"
+            ]
+          },
+          "embeddedText": "运费 USD 980"
+        },
+        {
+          "localId": 3,
+          "kind": "quote",
+          "parseStatus": "partial_quote",
+          "text": "作者冲突，核款",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded_partial",
+            "sourceLinkStatus": "source_metadata_unavailable",
+            "sourceMessageId": null,
+            "senderId": "",
+            "sourceTimestamp": 1700000000,
+            "metadataIssues": [
+              "sender_id"
+            ]
+          },
+          "embeddedText": "运费 USD 980"
+        },
+        {
+          "localId": 4,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "含时间和作者",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message.db|message_table|1",
+            "senderId": "11",
+            "sourceTimestamp": 1700000000,
+            "metadataIssues": []
+          },
+          "embeddedText": "运费 USD 980"
+        },
+        {
+          "localId": 5,
+          "kind": "text",
+          "parseStatus": "unsupported_text_blocks",
+          "text": "第一段完整：USD 980。[后续文本未完整解析]",
+          "links": []
+        },
+        {
+          "localId": 6,
+          "kind": "text",
+          "parseStatus": "unsupported_text_blocks",
+          "text": "https://example.invalid[后续文本未完整解析]",
+          "links": []
+        }
+      ]
+    }
+  },
+  "baseline": "v92"
+}

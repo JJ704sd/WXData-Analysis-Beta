@@ -1,0 +1,37 @@
+{
+  "method": "Hidden native Tk button callbacks, real dispatch and synthetic inputs. Browser/file opens and modal identity selection replaced in test.",
+  "results": {
+    "wechat-group": {
+      "rows": 4,
+      "profileLinesVerified": 4,
+      "affectedMessages": 1,
+      "gapOccurrences": 1,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true
+    },
+    "wechat-direct": {
+      "rows": 2,
+      "profileLinesVerified": 2,
+      "affectedMessages": 0,
+      "gapOccurrences": 0,
+      "gapActionEnabled": false,
+      "changingDateClearedReview": true
+    },
+    "wecom-group": {
+      "rows": 6,
+      "profileLinesVerified": 6,
+      "affectedMessages": 4,
+      "gapOccurrences": 6,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true
+    },
+    "wecom-direct": {
+      "rows": 3,
+      "profileLinesVerified": 3,
+      "affectedMessages": 1,
+      "gapOccurrences": 1,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true
+    }
+  }
+}
