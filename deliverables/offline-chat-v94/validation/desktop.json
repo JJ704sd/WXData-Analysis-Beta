@@ -1,0 +1,54 @@
+{
+  "method": "Hidden native Tk button callbacks, real dispatch and synthetic inputs. Browser/file opens and modal identity selection replaced in test.",
+  "results": {
+    "wechat-group": {
+      "rows": 5,
+      "profileLinesVerified": 5,
+      "affectedMessages": 3,
+      "gapOccurrences": 4,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true
+    },
+    "wechat-direct": {
+      "rows": 2,
+      "profileLinesVerified": 2,
+      "affectedMessages": 1,
+      "gapOccurrences": 2,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true
+    },
+    "wecom-group": {
+      "rows": 5,
+      "profileLinesVerified": 5,
+      "affectedMessages": 2,
+      "gapOccurrences": 2,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true
+    },
+    "wecom-direct": {
+      "rows": 3,
+      "profileLinesVerified": 3,
+      "affectedMessages": 1,
+      "gapOccurrences": 1,
+      "gapActionEnabled": true,
+      "changingDateClearedReview": true
+    }
+  },
+  "headlessChromeNavigation": {
+    "wechat": {
+      "verifiedSourceLinks": 1,
+      "outOfRangeNotices": 0,
+      "scriptHashVerified": true
+    },
+    "wecom": {
+      "verifiedSourceLinks": 1,
+      "outOfRangeNotices": 0,
+      "scriptHashVerified": true
+    },
+    "wechatDateSlice": {
+      "verifiedSourceLinks": 0,
+      "outOfRangeNotices": 1,
+      "scriptHashVerified": true
+    }
+  }
+}

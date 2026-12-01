@@ -1,0 +1,34 @@
+{
+  "package": "WeCom-Group-Offline",
+  "recordStatus": "incomplete_forward_record",
+  "items": [
+    {
+      "part": "0",
+      "authorId": "11",
+      "filename": "报价.xlsx",
+      "md5": "8517ad86e32384a7ab6a0cb60252ed1a",
+      "sha256": "98379d75653986b05d7e90e1239283aac904999ea3c8d25a43860727be197da8",
+      "sheet": "海运报价",
+      "cell": "C2",
+      "value": 980,
+      "currencyCell": "B2",
+      "currency": "USD",
+      "profileSourceLine": 1,
+      "sameBytes": true
+    },
+    {
+      "part": "1",
+      "authorId": "12",
+      "filename": "报价.xlsx",
+      "md5": "abab2a47a37f233a20da89f96cd30711",
+      "sha256": "84100ffaf58ca07cbafad5d7ed525d55cfbcedc12d75421d00cbd8f492ca9aa4",
+      "sheet": "海运报价",
+      "cell": "C2",
+      "value": 920,
+      "currencyCell": "B2",
+      "currency": "USD",
+      "profileSourceLine": 1,
+      "sameBytes": true
+    }
+  ]
+}

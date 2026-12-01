@@ -1,0 +1,442 @@
+{
+  "release": "v94",
+  "packages": {
+    "WeChat-Group-Offline": {
+      "name": "WeChat-Group-Offline-v94-Windows-x64.zip",
+      "bytes": 28437870,
+      "sha256": "b9a94a13b294a47e2cb573024c8910fc22997cf3491b704503a154e20cebddd5",
+      "executable": "WeChat-Group-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 5,
+      "evidenceLinesAndAnchors": 5,
+      "review": {
+        "affectedMessages": 3,
+        "occurrences": 4,
+        "filteredHtmlAnchors": 3
+      },
+      "baselineCases": [
+        "文本及链接",
+        "结构化 @",
+        "链接卡片",
+        "文件消息",
+        "图片消息",
+        "表情消息",
+        "视频消息",
+        "系统消息",
+        "有内嵌原文的引用",
+        "合并转发",
+        "位置",
+        "语音",
+        "名片",
+        "小程序",
+        "撤回"
+      ],
+      "matrixReview": {
+        "affectedMessages": 8,
+        "occurrences": 10,
+        "filteredHtmlAnchors": 8
+      }
+    },
+    "WeCom-Group-Offline": {
+      "name": "WeCom-Group-Offline-v94-Windows-x64.zip",
+      "bytes": 28437867,
+      "sha256": "22f19a436aeebae8d9f779a2ff79b680fa378e64d104cbae4c577f2af833fd57",
+      "executable": "WeCom-Group-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 5,
+      "evidenceLinesAndAnchors": 5,
+      "review": {
+        "affectedMessages": 2,
+        "occurrences": 2,
+        "filteredHtmlAnchors": 2
+      },
+      "baselineCases": [
+        "文本及链接",
+        "结构化 @",
+        "链接卡片",
+        "文件消息",
+        "图片消息",
+        "表情消息",
+        "视频消息",
+        "系统消息",
+        "有内嵌原文的引用",
+        "合并转发"
+      ],
+      "matrixReview": {
+        "affectedMessages": 6,
+        "occurrences": 7,
+        "filteredHtmlAnchors": 6
+      }
+    },
+    "WeChat-Direct-Offline": {
+      "name": "WeChat-Direct-Offline-v94-Windows-x64.zip",
+      "bytes": 28437872,
+      "sha256": "4b85dac5cf13d18baf56614bfa52bf067d839922a4b2692f87efc2c31b890cac",
+      "executable": "WeChat-Direct-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 2,
+      "evidenceLinesAndAnchors": 2,
+      "review": {
+        "affectedMessages": 1,
+        "occurrences": 2,
+        "filteredHtmlAnchors": 1
+      }
+    },
+    "WeCom-Direct-Offline": {
+      "name": "WeCom-Direct-Offline-v94-Windows-x64.zip",
+      "bytes": 28437869,
+      "sha256": "bc24d993f06ea00f4916f8bddb423e9a45c2d4e3d7be102fdb524aff6e953cfa",
+      "executable": "WeCom-Direct-Offline.exe",
+      "pyzModules": 49,
+      "entrypointVerified": true,
+      "exportRows": 3,
+      "evidenceLinesAndAnchors": 3,
+      "review": {
+        "affectedMessages": 1,
+        "occurrences": 1,
+        "filteredHtmlAnchors": 1
+      }
+    }
+  },
+  "quality": {
+    "wechat": {
+      "before": [
+        {
+          "localId": 1,
+          "kind": "text",
+          "parseStatus": "ok",
+          "text": "报价 USD 980",
+          "links": []
+        },
+        {
+          "localId": 2,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "确认费用",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message/message_0.db|Msg_dcd0a2a722a9547819d6c9cef8d5324d|1",
+            "senderId": "wxid_matrix_peer"
+          },
+          "embeddedText": "报价 USD 980"
+        },
+        {
+          "localId": 3,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "需核对",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "source_content_conflict",
+            "sourceMessageId": null,
+            "senderId": "wxid_matrix_peer"
+          },
+          "embeddedText": "报价 USD 990"
+        },
+        {
+          "localId": 4,
+          "kind": "record",
+          "parseStatus": "ok",
+          "text": "本周截关资料",
+          "links": [],
+          "record": {
+            "title": "",
+            "status": "ok",
+            "items": [
+              {
+                "kind": "link",
+                "title": "",
+                "description": "",
+                "text": "",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": "vendor_17"
+              },
+              {
+                "kind": "link",
+                "title": "",
+                "description": "",
+                "text": "",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": ""
+              }
+            ]
+          }
+        },
+        {
+          "localId": 5,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "异群回复",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "source_chat_conflict",
+            "sourceMessageId": null,
+            "senderId": "wxid_matrix_peer"
+          },
+          "embeddedText": "报价 USD 980"
+        }
+      ],
+      "after": [
+        {
+          "localId": 1,
+          "kind": "text",
+          "parseStatus": "ok",
+          "text": "报价 USD 980",
+          "links": []
+        },
+        {
+          "localId": 2,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "确认费用",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message/message_0.db|Msg_dcd0a2a722a9547819d6c9cef8d5324d|1",
+            "senderId": "wxid_matrix_peer"
+          },
+          "embeddedText": "报价 USD 980"
+        },
+        {
+          "localId": 3,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "需核对",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "source_content_conflict",
+            "sourceMessageId": null,
+            "senderId": "wxid_matrix_peer"
+          },
+          "embeddedText": "报价 USD 990"
+        },
+        {
+          "localId": 4,
+          "kind": "record",
+          "parseStatus": "partially_supported",
+          "text": "本周截关资料",
+          "links": [],
+          "record": {
+            "title": "",
+            "status": "partially_supported",
+            "items": [
+              {
+                "kind": "link",
+                "title": "船期公告",
+                "description": "盐田周五截关",
+                "text": "盐田周五截关",
+                "links": [
+                  "https://example.invalid/cutoff"
+                ],
+                "parseStatus": "ok",
+                "senderId": "vendor_17"
+              },
+              {
+                "kind": "link",
+                "title": "",
+                "description": "",
+                "text": "",
+                "links": [],
+                "parseStatus": "unsupported_link_fields",
+                "senderId": ""
+              }
+            ]
+          }
+        },
+        {
+          "localId": 5,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "异群回复",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "source_chat_conflict",
+            "sourceMessageId": null,
+            "senderId": "wxid_matrix_peer"
+          },
+          "embeddedText": "报价 USD 980"
+        }
+      ]
+    },
+    "wecom": {
+      "before": [
+        {
+          "localId": 1,
+          "kind": "record",
+          "parseStatus": "ok",
+          "text": "运费确认",
+          "links": [],
+          "record": {
+            "title": "运费确认",
+            "status": "ok",
+            "items": [
+              {
+                "kind": "text",
+                "title": null,
+                "description": null,
+                "text": "USD 980",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": "11"
+              },
+              {
+                "kind": "text",
+                "title": null,
+                "description": null,
+                "text": "15 kg",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": "12"
+              }
+            ]
+          }
+        },
+        {
+          "localId": 2,
+          "kind": "record",
+          "parseStatus": "partially_supported",
+          "text": "转发聊天记录",
+          "links": [],
+          "record": {
+            "title": "",
+            "status": "partially_supported",
+            "items": []
+          }
+        },
+        {
+          "localId": 3,
+          "kind": "text",
+          "parseStatus": "unsupported_text_blocks",
+          "text": "[文本片段未完整解析]/rates",
+          "links": []
+        },
+        {
+          "localId": 4,
+          "kind": "text",
+          "parseStatus": "ok",
+          "text": "运费 USD 980",
+          "links": []
+        },
+        {
+          "localId": 5,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "收到运费",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message.db|message_table|4",
+            "senderId": "11"
+          },
+          "embeddedText": "运费 USD 980"
+        }
+      ],
+      "after": [
+        {
+          "localId": 1,
+          "kind": "record",
+          "parseStatus": "ok",
+          "text": "运费确认",
+          "links": [],
+          "record": {
+            "title": "运费确认",
+            "status": "ok",
+            "items": [
+              {
+                "kind": "text",
+                "title": null,
+                "description": null,
+                "text": "USD 980",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": "11"
+              },
+              {
+                "kind": "text",
+                "title": null,
+                "description": null,
+                "text": "15 kg",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": "12"
+              }
+            ]
+          }
+        },
+        {
+          "localId": 2,
+          "kind": "record",
+          "parseStatus": "incomplete_forward_record",
+          "text": "运费确认",
+          "links": [],
+          "record": {
+            "title": "运费确认",
+            "status": "incomplete_forward_record",
+            "items": [
+              {
+                "kind": "text",
+                "title": null,
+                "description": null,
+                "text": "USD 980",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": "11"
+              },
+              {
+                "kind": "text",
+                "title": null,
+                "description": null,
+                "text": "15 kg",
+                "links": [],
+                "parseStatus": "ok",
+                "senderId": "12"
+              }
+            ]
+          }
+        },
+        {
+          "localId": 3,
+          "kind": "text",
+          "parseStatus": "unsupported_text_blocks",
+          "text": "USD 980 https://example.invalid[文本片段未完整解析]/rates",
+          "links": []
+        },
+        {
+          "localId": 4,
+          "kind": "text",
+          "parseStatus": "ok",
+          "text": "运费 USD 980",
+          "links": []
+        },
+        {
+          "localId": 5,
+          "kind": "quote",
+          "parseStatus": "ok",
+          "text": "收到运费",
+          "links": [],
+          "quote": {
+            "resolutionStatus": "embedded",
+            "sourceLinkStatus": "matched_local_source",
+            "sourceMessageId": "message.db|message_table|4",
+            "senderId": "11"
+          },
+          "embeddedText": "运费 USD 980"
+        }
+      ]
+    }
+  },
+  "baseline": "v93"
+}

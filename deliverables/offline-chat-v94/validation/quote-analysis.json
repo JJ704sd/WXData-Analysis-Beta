@@ -1,0 +1,176 @@
+{
+  "method": "Synthetic source prepare in alternating order, one instrumented warmup, seven uninstrumented timed runs, four additional instrumented runs per version; quality cases use publish and readback.",
+  "quality": {
+    "93": {
+      "caseCount": 6,
+      "quoteEvidence": {
+        "2": {
+          "status": "matched_local_source",
+          "extractedSourceId": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|1",
+          "analysisBasis": "local_source",
+          "analysisTarget": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|1"
+        },
+        "3": {
+          "status": "source_content_conflict",
+          "extractedSourceId": null,
+          "analysisBasis": "unique_server_id",
+          "analysisTarget": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|1"
+        },
+        "4": {
+          "status": "source_chat_conflict",
+          "extractedSourceId": null,
+          "analysisBasis": "unique_server_id",
+          "analysisTarget": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|1"
+        },
+        "6": {
+          "status": "ambiguous_source",
+          "extractedSourceId": null,
+          "analysisBasis": "unique_server_id",
+          "analysisTarget": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|5"
+        },
+        "8": {
+          "status": "matched_local_source",
+          "extractedSourceId": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|9",
+          "analysisBasis": null,
+          "analysisTarget": null
+        },
+        "10": {
+          "status": "source_sender_conflict",
+          "extractedSourceId": null,
+          "analysisBasis": "unique_server_id",
+          "analysisTarget": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|1"
+        }
+      },
+      "spuriousLinks": 4,
+      "links": {
+        "replyLinked": 5,
+        "replyUnlinked": 1
+      },
+      "participants": [
+        {
+          "senderId": "12",
+          "repliesSent": 5,
+          "repliesReceived": 0
+        },
+        {
+          "senderId": "11",
+          "repliesSent": 0,
+          "repliesReceived": 5
+        }
+      ]
+    },
+    "94": {
+      "caseCount": 6,
+      "quoteEvidence": {
+        "2": {
+          "status": "matched_local_source",
+          "extractedSourceId": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|1",
+          "analysisBasis": "local_source",
+          "analysisTarget": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|1"
+        },
+        "3": {
+          "status": "source_content_conflict",
+          "extractedSourceId": null,
+          "analysisBasis": null,
+          "analysisTarget": null
+        },
+        "4": {
+          "status": "source_chat_conflict",
+          "extractedSourceId": null,
+          "analysisBasis": null,
+          "analysisTarget": null
+        },
+        "6": {
+          "status": "ambiguous_source",
+          "extractedSourceId": null,
+          "analysisBasis": null,
+          "analysisTarget": null
+        },
+        "8": {
+          "status": "matched_local_source",
+          "extractedSourceId": "message_0.db|Msg_22d8caa823ebf3ba68bafa519430d204|9",
+          "analysisBasis": null,
+          "analysisTarget": null
+        },
+        "10": {
+          "status": "source_sender_conflict",
+          "extractedSourceId": null,
+          "analysisBasis": null,
+          "analysisTarget": null
+        }
+      },
+      "spuriousLinks": 0,
+      "links": {
+        "replyLinked": 1,
+        "replyUnlinked": 5
+      },
+      "participants": [
+        {
+          "senderId": "12",
+          "repliesSent": 1,
+          "repliesReceived": 0
+        },
+        {
+          "senderId": "11",
+          "repliesSent": 0,
+          "repliesReceived": 1
+        }
+      ]
+    }
+  },
+  "verifiedRepeatedQuotes": 512,
+  "candidateDecodes": {
+    "93": 512,
+    "94": 1
+  },
+  "timedPrepareSeconds": {
+    "93": [
+      0.42630190029740334,
+      0.3765977001748979,
+      0.8373288000002503,
+      0.4774418002925813,
+      0.3566568000242114,
+      0.3093761997297406,
+      0.3315268000587821
+    ],
+    "94": [
+      0.39824149990454316,
+      0.3995793997310102,
+      0.3030920000746846,
+      0.4039838998578489,
+      0.3276128997094929,
+      0.3136485000140965,
+      0.39657899970188737
+    ]
+  },
+  "candidateDecodeSeconds": {
+    "93": [
+      0.02107789507135749,
+      0.016723299864679575,
+      0.022581898141652346,
+      0.021829599514603615,
+      0.028593909461051226
+    ],
+    "94": [
+      4.859967157244682e-05,
+      6.640003994107246e-05,
+      8.080014958977699e-05,
+      4.4899992644786835e-05,
+      0.00012669991701841354
+    ]
+  },
+  "candidateDecodeMedianSeconds": {
+    "93": 0.021829599514603615,
+    "94": 6.640003994107246e-05
+  },
+  "medianSeconds": {
+    "93": 0.3765977001748979,
+    "94": 0.39657899970188737
+  },
+  "matchingHashes": {
+    "messages.jsonl": "e61449d54f8452c9f80309e9f5ed529de1aff2cff1ebf507d82e554ceba9836e",
+    "analysis/corpus.jsonl": "468c867d0bb8f0bfd4beca94ffc686ab368acb9d46d1aa69d3e045d87373ec6d",
+    "analysis/participants.json": "c41709add6b54e928e2e89c50bd5e874957e04f34ece9c281ca2ba80601695af",
+    "messages.md": "80962975327beec52ccbcb54d634e854b60ccc4c09309686834e8f481ccc3955"
+  }
+}
