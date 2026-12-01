@@ -1,0 +1,86 @@
+{
+  "release": "v87",
+  "scope": "Windows x64，合成明文 SQLite 与 XLSX，逐包独立启动 EXE。",
+  "baseline": {
+    "brokenAfterMove": 8,
+    "speakerOnlyUndatedAccepted": true,
+    "profileChatLinks": 0,
+    "ocrEnabledWithDisabledText": true
+  },
+  "previousFormalInputLinks": 4,
+  "xlsx": {
+    "location": "工作表 报价 行 2",
+    "expected": "B2=1,234.57元/柜 [原值: 1234.565]"
+  },
+  "cases": [
+    {
+      "name": "WeChat-Group-Offline",
+      "zip": "WeChat-Group-Offline-v87-Windows-x64.zip",
+      "bytes": 28403791,
+      "sha256": "bd46f0f74327d852bae6c77a2bfc4f745c959917db00dac3f1de304eaefecee5",
+      "reviewLinksAfterMove": 8,
+      "formalLinksAfterMove": 8,
+      "formalRows": 4,
+      "profileDated": 2,
+      "profileUndated": 1,
+      "attributed": 1,
+      "messageLinksAfterMove": 3,
+      "xlsxQuotesChecked": 2,
+      "supplierFiles": 1,
+      "unknownDateOnlySpeakerRejected": true,
+      "chatImageOcrRequested": true
+    },
+    {
+      "name": "WeCom-Group-Offline",
+      "zip": "WeCom-Group-Offline-v87-Windows-x64.zip",
+      "bytes": 28403788,
+      "sha256": "7f6e22b0ef3649fe9c520d598f1949d428ffa2797c3b38553b8e2408aa76cdbc",
+      "reviewLinksAfterMove": 8,
+      "formalLinksAfterMove": 8,
+      "formalRows": 4,
+      "profileDated": 2,
+      "profileUndated": 1,
+      "attributed": 1,
+      "messageLinksAfterMove": 3,
+      "xlsxQuotesChecked": 2,
+      "supplierFiles": 1,
+      "unknownDateOnlySpeakerRejected": true,
+      "chatImageOcrRequested": true
+    },
+    {
+      "name": "WeChat-Direct-Offline",
+      "zip": "WeChat-Direct-Offline-v87-Windows-x64.zip",
+      "bytes": 28403793,
+      "sha256": "c04febc5f06648a3ea97ae10969bc44cae90736ab3645131a3a22c1e815a9018",
+      "reviewLinksAfterMove": 8,
+      "formalLinksAfterMove": 8,
+      "formalRows": 4,
+      "profileDated": 2,
+      "profileUndated": 1,
+      "attributed": 1,
+      "messageLinksAfterMove": 3,
+      "xlsxQuotesChecked": 2,
+      "supplierFiles": 1,
+      "unknownDateOnlySpeakerRejected": null,
+      "chatImageOcrRequested": false
+    },
+    {
+      "name": "WeCom-Direct-Offline",
+      "zip": "WeCom-Direct-Offline-v87-Windows-x64.zip",
+      "bytes": 28403790,
+      "sha256": "d2ec0b3853880f541d0639ed7e7a6ba7289d02604ac1f204ef3f24e5d08c6890",
+      "reviewLinksAfterMove": 8,
+      "formalLinksAfterMove": 8,
+      "formalRows": 4,
+      "profileDated": 2,
+      "profileUndated": 1,
+      "attributed": 1,
+      "messageLinksAfterMove": 3,
+      "xlsxQuotesChecked": 2,
+      "supplierFiles": 1,
+      "unknownDateOnlySpeakerRejected": null,
+      "chatImageOcrRequested": false
+    }
+  ],
+  "crossVolumePreviousFormalLinks": 4
+}

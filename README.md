@@ -1,6 +1,6 @@
 # WXData-Analysis-Beta
 
-使用已有明文 SQLite 副本和本地附件解析个微、企微群聊或私聊，请从 [v86 离线版交接与下载](deliverables/offline-chat-v86/README.md) 进入。四个 Windows 包支持 复核预览、XLSX 附件解析和按消息来源生成供应商画像。
+使用已有明文 SQLite 副本和本地附件解析个微、企微群聊或私聊，请从 [v87 离线版交接与下载](deliverables/offline-chat-v87/README.md) 进入。四个 Windows 包支持 复核预览、XLSX 附件解析和从画像跳转到原消息。
 
 Windows 本地个微／企微聊天分析助手，提供群聊和私聊四类采集入口，以及两个消息日报脚本。读取用户选择的数据库副本，解析消息和附件，生成带出处的阅读材料，人工复核后导出 JSON、JSONL 和 Markdown。日报脚本将同一账号的已复核导出整理成每日概览、待跟进线索和可交互的 HTML；私聊还支持画像候选复核和版本管理。
 
