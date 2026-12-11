@@ -32,6 +32,7 @@ class ConversationView:
         self.image_counts = Counter()
         self.message_offsets = {}
         self.quote_offsets = set()
+        self.inline_kinds = {}
         self.search_cache = None
         self.page_cache = None
         self._cache_lock = RLock()
@@ -56,6 +57,8 @@ class ConversationView:
                         self.image_counts[image_state(asset)[0]] += 1
                         image_number += 1
                 self.index.append((offset, row['kind'], gap, image_gap))
+                if row.get('inlineMedia'):
+                    self.inline_kinds[offset] = {item['kind'] for item in row['inlineMedia']}
                 self.message_offsets[row['id']] = len(self.index) - 1
                 if has_quote:
                     self.quote_offsets.add(offset)
@@ -111,7 +114,8 @@ class ConversationView:
                         (matches is None or index in matches) and
                         (gap if kind == 'missing_media' else image_gap if kind == 'missing_images'
                          else value != 'emoji' if kind == 'business' else
-                         position in self.quote_offsets if kind == 'quote' else not kind or value == kind)]
+                         position in self.quote_offsets if kind == 'quote' else
+                         not kind or value == kind or kind in self.inline_kinds.get(position, ()))]
             with self._cache_lock:
                 self.page_cache = kind, query, selected
         else:

@@ -49,6 +49,27 @@ def fixture(root):
 
 
 class WeComArchiveTests(unittest.TestCase):
+    def test_room_title_falls_back_to_room_metadata_and_preserves_exact_id(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'source'
+            fixture(source)
+            with closing(sqlite3.connect(source / 'session.db')) as db, db:
+                db.execute('ALTER TABLE conversation_table ADD COLUMN room_info_pb BLOB')
+                db.executemany('INSERT INTO conversation_table VALUES(?,?,?,?,?)', [
+                    ('R:940000001', '', '   ', 1700000000, pb(1, 940000001) + pb(2, '夏季报价组')),
+                    ('R:940000002', '', '', 1700000000, pb(1, 940000002)),
+                    ('R:940000003', '公开名称', '我的群备注', 1700000000, pb(2, '群资料旧名')),
+                ])
+            session = DesktopSession(root / 'profile', client='wecom')
+            groups = {row['id']: row for row in session.open_source({'sourceRoot': str(source)})['groups']}
+            restored = groups['R:940000001']
+            unnamed = groups['R:940000002']
+            self.assertEqual((restored['name'], restored['nameBasis']), ('夏季报价组', 'room_info_pb'))
+            self.assertEqual((unnamed['name'], unnamed['nameBasis']), ('群名未同步 · 尾号 000002', 'unavailable'))
+            self.assertEqual(groups['R:940000003']['name'], '我的群备注')
+            self.assertEqual(session.select_chat(chat_id='R:940000002')['id'], 'R:940000002')
+
     def test_downloaded_converted_image_and_later_cache_are_visible_only_as_previews(self):
         from PIL import Image
         from offline_images import image_state
@@ -174,14 +195,24 @@ class WeComArchiveTests(unittest.TestCase):
             self.assertTrue(all(hashlib.sha256(path.read_bytes()).hexdigest() == digest for path, digest in before.items()))
 
     def test_mentions_and_nested_forward_use_wecom_fields(self):
-        body = pb(1, pb(1, 5) + pb(2, pb(1, 11) + pb(2, '合成成员')))
-        parsed = typed_message(body, 2)
-        self.assertEqual(parsed['text'], '@合成成员')
-        self.assertEqual(parsed['mentions']['ids'], ['11'])
+        url = 'https://prices.example.test/q'
+        mention_name = 'https://display.example.test'
+        body = (pb(1, pb(1, 0) + pb(2, pb(1, '报价 https://prices.example.test'))) +
+                pb(1, pb(1, 3) + pb(2, pb(1, '/q'))) +
+                pb(1, pb(1, 5) + pb(2, pb(1, 11) + pb(2, '合成成员'))) +
+                pb(1, pb(1, 10) + pb(2, pb(1, 12) + pb(2, mention_name))))
+        for kind in (0, 2):
+            with self.subTest(kind=kind):
+                parsed = typed_message(body, kind)
+                self.assertEqual(parsed['text'], '报价 ' + url + '@合成成员@' + mention_name)
+                self.assertEqual(parsed['mentions']['ids'], ['11', '12'])
+                self.assertEqual(parsed['links'], [url])
         entry = pb(1, 11) + pb(2, 1700000000) + pb(5, 2) + pb(101, body)
         nested = pb(1, pb(5, 4) + pb(107, pb(1, entry)))
         parsed = typed_message(nested, 4)
-        self.assertEqual(parsed['record']['items'][0]['record']['items'][0]['text'], '@合成成员')
+        item = parsed['record']['items'][0]['record']['items'][0]
+        self.assertEqual(item['text'], '报价 ' + url + '@合成成员@' + mention_name)
+        self.assertEqual(item['links'], [url])
 
     def test_selected_client_exports_preserved_messages_and_forward_tree(self):
         with tempfile.TemporaryDirectory() as folder:

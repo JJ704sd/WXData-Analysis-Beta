@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "release": "v82",
-  "groupSkillVersion": "1.51.16",
-  "privateVersion": "1.20.14",
+  "release": "v98",
+  "groupSkillVersion": "1.51.19",
+  "privateVersion": "1.20.17",
   "dailyReportVersion": "1.4.0",
   "scope": "four-assistants-full-source-with-supplier-profile",
   "upstreamSourceCommit": "c5682d73cc778fc9ae417d1c4bc1e3d41fa108a0",
@@ -22,8 +22,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 15749,
-      "sha256": "b7e4fc4a0d19c160cc6cb60c7580d1bf4c404496fda5bb804cad2e48717d57c3"
+      "bytes": 16166,
+      "sha256": "ebca8f5c96d6229fb0d264a8c47157c67eed3952ab66be6dc1691700c2c48c76"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -82,8 +82,8 @@
     },
     {
       "path": "WeBridge/docs/local-chat/供应商画像材料-v81.md",
-      "bytes": 5443,
-      "sha256": "830ab278dd0487d0922b9b51a622689c3c61b7e0ad0e6721be0f11f52557fa5e"
+      "bytes": 6576,
+      "sha256": "ec50e74f1d06b6ce54f734534efb1d50520588d6c00610d4e494ea10edaaa66f"
     },
     {
       "path": "WeBridge/docs/local-chat/信息解析范围与准确性-v55.md",
@@ -117,8 +117,8 @@
     },
     {
       "path": "WeBridge/docs/local-chat/操作指南.md",
-      "bytes": 33906,
-      "sha256": "9cc7ff9f20a3bc568adbd4a1c1f5da748f6f244652d00c65335a8bbe0daad678"
+      "bytes": 37481,
+      "sha256": "3a2282c166f7adfeefaf76cc4ceff25eb8bced98a9b5426bdcf55cd84dfd011c"
     },
     {
       "path": "WeBridge/docs/local-chat/正文解析准确性修复-v72.md",
@@ -162,8 +162,8 @@
     },
     {
       "path": "WeBridge/docs/local-chat/聊天记录查看器-v79.md",
-      "bytes": 1740,
-      "sha256": "08e0185c650e2827c4637f2985766d4252e34e9f90ee13244b772c899806e1d2"
+      "bytes": 3257,
+      "sha256": "b065e9efa9198691cda0646c75876d7fe06649ba6248dd9a61d4febf3e413253"
     },
     {
       "path": "WeBridge/docs/local-chat/解析缺口与链接完整性修复-v74.md",
@@ -182,8 +182,8 @@
     },
     {
       "path": "WeBridge/docs/local-chat/附件正文解析说明.md",
-      "bytes": 7984,
-      "sha256": "2fb318c5283f2d77e56323655846914621b5fe85f7f40b3799823b9025daced6"
+      "bytes": 8367,
+      "sha256": "3051f7e34373a8d9534679d7c19f16cc0453e668d24b2e146893004b1ecb8163"
     },
     {
       "path": "WeBridge/requirements-source.txt",
@@ -217,8 +217,8 @@
     },
     {
       "path": "WeBridge/scripts/build_chat_viewer.py",
-      "bytes": 1997,
-      "sha256": "545a6358df02d4d628ea9a7fc3e46ba92e72dbf8cf522aabedd2d1bca547dbd7"
+      "bytes": 1950,
+      "sha256": "c866c00c9f0353e1732423eaddd1d52e28dbd68d193bca3cc4720448e96d6bb9"
     },
     {
       "path": "WeBridge/scripts/build_daily_reports.ps1",
@@ -243,7 +243,7 @@
     {
       "path": "WeBridge/scripts/chat_release.py",
       "bytes": 640,
-      "sha256": "d857d7cd541fd85e74e222a207b0c690820c8d77f71e8fa6468a0a464f4e1e12"
+      "sha256": "ecd8332e30b5244e22ef561508d0ae788ca55ddf1d21e81c11ac5e08b5a02ac3"
     },
     {
       "path": "WeBridge/scripts/check_assistants.py",
@@ -257,8 +257,8 @@
     },
     {
       "path": "WeBridge/scripts/check_supplier_desktop_packages.py",
-      "bytes": 8976,
-      "sha256": "b6457de72f81b4a4755f8b940541a54bd79d5759b35ec8ad6b4da5f8eba4ce3e"
+      "bytes": 9196,
+      "sha256": "4be714349a28eb55673df2b5ca75861874f217d1973150aba710fecb803eda74"
     },
     {
       "path": "WeBridge/scripts/check_supplier_packages.py",
@@ -287,8 +287,8 @@
     },
     {
       "path": "WeBridge/scripts/local_chat_app.py",
-      "bytes": 200358,
-      "sha256": "976c342fa7c09216227265b16da84453779d7ffb4b00dfb1271426b614da7bd3"
+      "bytes": 200960,
+      "sha256": "3fd6704679cbfcc6abb0779c1aa7c7799ffb78d4dbbfb60822a5cc7c07eaf660"
     },
     {
       "path": "WeBridge/scripts/local_chat_bootstrap.py",
@@ -383,7 +383,7 @@
     {
       "path": "WeBridge/skills/local-wechat-archive/SKILL.md",
       "bytes": 35637,
-      "sha256": "8c8d15b8d255bc0efc17f78a81909132c809bd76fc2addf260cb226da5ce19a3"
+      "sha256": "946691d14649f38cc7d1ab71695d0563b48574f16abf7b9bd24fcbffba1bdd94"
     },
     {
       "path": "WeBridge/skills/local-wechat-archive/Start-WeCom.cmd",
@@ -417,8 +417,8 @@
     },
     {
       "path": "WeBridge/skills/local-wechat-private-analysis/SKILL.md",
-      "bytes": 19664,
-      "sha256": "56a64f64f13055d58a84dd6a258afba7819a848eb2e726bb83c4b264400b27cd"
+      "bytes": 21002,
+      "sha256": "34f5dddbadbf7fd4410f63793fff2220d4f6852784dfd4eecece364526b3fd0f"
     },
     {
       "path": "WeBridge/skills/local-wechat-private-analysis/Start.cmd",
@@ -437,8 +437,8 @@
     },
     {
       "path": "WeBridge/skills/local-wecom-private-analysis/SKILL.md",
-      "bytes": 19656,
-      "sha256": "586175f1385cf7068a8463cc2b500eccd3bf2d759ff3abbc00e8df596bff43a0"
+      "bytes": 20994,
+      "sha256": "e57a6dffb34c46e3934415c10a448359fffa223ae62fac38d8cd897c90374776"
     },
     {
       "path": "WeBridge/skills/local-wecom-private-analysis/Start.cmd",
@@ -482,33 +482,33 @@
     },
     {
       "path": "WeBridge/web_mvp/chat_viewer.py",
-      "bytes": 161023,
-      "sha256": "1fdcd8c510d282e04374e148c6ed2aaa87bf062874f90881895437cbc8400172"
+      "bytes": 171536,
+      "sha256": "39262b94e618a9fcd7ac8d3604afbc0da7e6e51701e04f94863d0e001a72aa85"
     },
     {
       "path": "WeBridge/web_mvp/chat_viewer_src/app.js",
-      "bytes": 50081,
-      "sha256": "5065aaf01a4d753919138df717cf8956b7470e9b2134dfa10f77fba0716e70ca"
+      "bytes": 53989,
+      "sha256": "d457430dca63f095544260d5e729c8b31ebb9b58590bd8bc1035db12b3f8e296"
     },
     {
       "path": "WeBridge/web_mvp/chat_viewer_src/app.py",
-      "bytes": 37789,
-      "sha256": "11b7602601bb8583854634fa2be8f564dd80fa02354de25babadc1ae6fb59d22"
+      "bytes": 38598,
+      "sha256": "14b7c7103c65f297f29d2fbb14e9b6adc3e279c382c3f9d4417362ff3ced757c"
     },
     {
       "path": "WeBridge/web_mvp/chat_viewer_src/global_search.py",
-      "bytes": 26022,
-      "sha256": "15383a6ae642eb8a280ced3e27a923913abcc007b117456eafe0f05a422a0cd2"
+      "bytes": 30941,
+      "sha256": "fd2b27bddd70cf327a023fe02495484a336160cd8ab1a4800ea3796d2d5cf3d8"
     },
     {
       "path": "WeBridge/web_mvp/chat_viewer_src/index.html",
-      "bytes": 14939,
-      "sha256": "19eba5dcb630f91195f2621ed2d52172fd1427f307452098a306216f105d6cd9"
+      "bytes": 15266,
+      "sha256": "e2041e3743013112a7acff1b748b442690f1ae3e02f5ce4b709ec39f7a374855"
     },
     {
       "path": "WeBridge/web_mvp/chat_viewer_src/style.css",
-      "bytes": 31263,
-      "sha256": "b252569e59642216e71ab9ffa8b2b3583b9001a287b740e0f4ac45701751392f"
+      "bytes": 31791,
+      "sha256": "61bc825b702b1c22602f62453e667bcb5c6caea3777c4b0cbe7d993475f8260a"
     },
     {
       "path": "WeBridge/web_mvp/container_bridge.py",
@@ -577,8 +577,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_analysis.py",
-      "bytes": 32055,
-      "sha256": "bd34878b7a2cd9b253c6fa99fdbdfce0d5d0668c62564ee5e37305c78d7d7ec2"
+      "bytes": 31973,
+      "sha256": "e58ab26a6ac3726946c95b2c92b0068bf1b19d5998433d087a4654b6a11649ee"
     },
     {
       "path": "WeBridge/web_mvp/offline_batch.py",
@@ -592,8 +592,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_chat.py",
-      "bytes": 54758,
-      "sha256": "e48bcdb3f5eba14aef83066095d150997b7d871e50e8a13c87690ebbfed90c90"
+      "bytes": 65899,
+      "sha256": "641be44f827d8198319c1437dccf7d16d88781261b2cb19c5a12437c5a524267"
     },
     {
       "path": "WeBridge/web_mvp/offline_chat_viewer.py",
@@ -607,13 +607,13 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_content.py",
-      "bytes": 9150,
-      "sha256": "61fa0e9c662afbc984a486f7a0e732b724f04a1708f89fedfa13622315f4558a"
+      "bytes": 15087,
+      "sha256": "16356c0d36dfda540a5b6849f35f792c328e73f38489abc762bfa5750578aaad"
     },
     {
       "path": "WeBridge/web_mvp/offline_content_status.py",
-      "bytes": 5838,
-      "sha256": "00808589f758627dfe63b16f4c30b1f97d2e6d6fff4689405a4bdc7a0c6364cf"
+      "bytes": 8764,
+      "sha256": "9cf7ea4d203b018cddd93be1e51e9aa98ec9891c2b19ad6cc0c1aaf235441614"
     },
     {
       "path": "WeBridge/web_mvp/offline_content_ui.py",
@@ -622,8 +622,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_daily.py",
-      "bytes": 32342,
-      "sha256": "91952c617f4dfb3eafa5eb4655ec34119752d959e2d50be9c0abecdaa2cea236"
+      "bytes": 32560,
+      "sha256": "a5a24b31353b9a184ccec12ef3e36e0bdcf8a5998c3e5514b10e8b27f2cba5e4"
     },
     {
       "path": "WeBridge/web_mvp/offline_daily_html.py",
@@ -642,8 +642,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_direct.py",
-      "bytes": 7895,
-      "sha256": "ea78df0ebf289d50d729064410984643333f2031d12122e990d3233d079c819d"
+      "bytes": 7924,
+      "sha256": "b87b32d5e56969243a72b514c177a786daf210fe31dbfc91e01630fdbfd17294"
     },
     {
       "path": "WeBridge/web_mvp/offline_document_images.py",
@@ -652,8 +652,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_documents.py",
-      "bytes": 51937,
-      "sha256": "aaa97cf57e716d7da7cdb3024033452606efd9eb8511f1e0583b0e90796fc013"
+      "bytes": 55390,
+      "sha256": "7ac62e3e1f4be826d89c1900199ed2ff159bf58b661b2723ac44007d0bf55ba6"
     },
     {
       "path": "WeBridge/web_mvp/offline_gallery.py",
@@ -667,8 +667,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_images.py",
-      "bytes": 2829,
-      "sha256": "47c807787890376e924d452bc6b1c37387c2f397e38448b5824fb872c1914030"
+      "bytes": 3750,
+      "sha256": "12c5f40c1437decec252078ba703b5c31782e614193b0891c1361a3dfbcb9f1d"
     },
     {
       "path": "WeBridge/web_mvp/offline_launcher.py",
@@ -682,18 +682,18 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_markdown.py",
-      "bytes": 7764,
-      "sha256": "a593e94cdb133349420606927d359697630f6a1b5ed314784d4f144e108d33d0"
+      "bytes": 8023,
+      "sha256": "5a96933a596652f06c2cc758bb47f0f1e54d7548270aefae58bbdf82d61f1863"
     },
     {
       "path": "WeBridge/web_mvp/offline_media_copy.py",
-      "bytes": 2458,
-      "sha256": "497f4d1b535fd363cfe7affe50290a01cd411523cbb2bfafd4fc5e798e7f042e"
+      "bytes": 3414,
+      "sha256": "3a057359592e4c3fe542559cf755a68a1426490ff0852903525aef573288863e"
     },
     {
       "path": "WeBridge/web_mvp/offline_media_search.py",
-      "bytes": 7849,
-      "sha256": "76849498296baec78966bd26e38d7e8b53fffc81b3c44b03a991bc6c03c021bd"
+      "bytes": 9257,
+      "sha256": "a863dfe72be6836e9616dc60b629368384ac75112b6b69f43390565251ed464d"
     },
     {
       "path": "WeBridge/web_mvp/offline_media_summary.py",
@@ -712,8 +712,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_period.py",
-      "bytes": 15100,
-      "sha256": "1c3c840033068fe22699aa5d65f050b602d77cb09cbad226a7d3d451fc5163ff"
+      "bytes": 15005,
+      "sha256": "8890c6fca8b65b8090bc313f6442fa2f22f02d3db0edca39c2197541a3f57f87"
     },
     {
       "path": "WeBridge/web_mvp/offline_period_html.py",
@@ -752,13 +752,13 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_quality.py",
-      "bytes": 6057,
-      "sha256": "bb2cfcb1cb90c5d53b7adcc78a2f9f5e13f0e4939520fdb106452bb14cbd2631"
+      "bytes": 6344,
+      "sha256": "8843e1dd762ee7d6d4229a9459c4e4d66c643b841cfbb697c57ebc7b1d148fd6"
     },
     {
       "path": "WeBridge/web_mvp/offline_recovery_queue.py",
-      "bytes": 3860,
-      "sha256": "b56aa5080c3da5b933464ad3bcbd5e0a8595bc961ecea39c34013c2a12e0e212"
+      "bytes": 3844,
+      "sha256": "043f662fa0d8386c5707335c0d222b4c3bf8d1b5685b0bd413f5e805c4110109"
     },
     {
       "path": "WeBridge/web_mvp/offline_reporting.py",
@@ -792,8 +792,8 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_supplier.py",
-      "bytes": 23006,
-      "sha256": "df8ac8cecb07c11c265161e02c65a3ca9406fd92f1953f1f99c7a4a7df766650"
+      "bytes": 26175,
+      "sha256": "bcd7d34e590a9105ec45289b430db79b46e70a5e504d9c3c670a0a1900944acf"
     },
     {
       "path": "WeBridge/web_mvp/offline_supplier_desktop_check.py",
@@ -812,13 +812,13 @@
     },
     {
       "path": "WeBridge/web_mvp/offline_view.py",
-      "bytes": 9478,
-      "sha256": "f685802c6c25fe44f0959e0c245945467775b4c3ac478ce9c4fd5dd0157b489c"
+      "bytes": 9718,
+      "sha256": "5d413b05ea74b0d6577444990246220bd388365f6648eae66abedcec4d6bbe22"
     },
     {
       "path": "WeBridge/web_mvp/offline_widgets.py",
-      "bytes": 16154,
-      "sha256": "36b175e4e609be6cd8005a6fc1a22f3af755a6662a14a9cb3f060cf41c8e899c"
+      "bytes": 16354,
+      "sha256": "9aaf9b7914c6a753f09d44fdcda1c79eba31e8c36e6c86a2c8cf8f8c1b734af9"
     },
     {
       "path": "WeBridge/web_mvp/offline_windows_ocr.py",
@@ -887,8 +887,8 @@
     },
     {
       "path": "WeBridge/web_mvp/rich_content.py",
-      "bytes": 7973,
-      "sha256": "535958b49641f9a610a3b5d05c9b7b05e8e84fab6450d4954a4ec93965531508"
+      "bytes": 9629,
+      "sha256": "dc64133a9ac1ee5b2c4f1e054efb27a596f04f01ede6151022cc504ec917ef1f"
     },
     {
       "path": "WeBridge/web_mvp/test_account_ownership67.py",
@@ -907,13 +907,13 @@
     },
     {
       "path": "WeBridge/web_mvp/test_chat_performance80.py",
-      "bytes": 9651,
-      "sha256": "a450a9962310734ce04dc8baa540f58ebbce2d8f3e278e9f6e64cad8412ba85d"
+      "bytes": 12139,
+      "sha256": "5c942b3d0b78e1ffc65913b8aaf3d923fcbb7fb46a6f31a4f71beba0d2da6c88"
     },
     {
       "path": "WeBridge/web_mvp/test_chat_viewer_integration.py",
-      "bytes": 13232,
-      "sha256": "45f5dacb12ce1b2d38ae8f801a532e91c3f50ad6f2cfc97b6a78ad047a4e4c51"
+      "bytes": 24520,
+      "sha256": "7f531a12fd0f74879a12f69d5965079e8a2ca3cd36cb2ed516582e80f1ff46bd"
     },
     {
       "path": "WeBridge/web_mvp/test_daily_business.py",
@@ -951,6 +951,11 @@
       "sha256": "89242f97d042c3fbc5f8afb353693fdadcd4ce680f1231cd3b4435fcad78b086"
     },
     {
+      "path": "WeBridge/web_mvp/test_desktop_parser_v96.py",
+      "bytes": 6510,
+      "sha256": "01a77e44a1fc87662e73bb4bb8f4ee5b0d806bd3327fd9e8c6c8d4a68ef9596f"
+    },
+    {
       "path": "WeBridge/web_mvp/test_discovery_flow68.py",
       "bytes": 3560,
       "sha256": "ba156dc4bf8c6dba6cb123b01e16ddd5ef7f4b88091353e936909d336e7ce08c"
@@ -982,8 +987,8 @@
     },
     {
       "path": "WeBridge/web_mvp/test_forward_semantics58.py",
-      "bytes": 7169,
-      "sha256": "55c5b35a00eb5c3f00aa6dddeaa9a59c193cd14a3394cc74e5681841ceff993b"
+      "bytes": 8243,
+      "sha256": "4b5366a7abddf102e7a1bec33a6895767c98cac931ed0b700796103b9075bb91"
     },
     {
       "path": "WeBridge/web_mvp/test_four_exports53.py",
@@ -1102,13 +1107,13 @@
     },
     {
       "path": "WeBridge/web_mvp/test_offline_chat.py",
-      "bytes": 30000,
-      "sha256": "7d4e8c8f183bde834863e5e5bc6ba7a1e1579d9f2060b3fd1781b545a48c6c22"
+      "bytes": 35170,
+      "sha256": "60ff9d6684a9f5810688d1c99bd216edc12760f7a93cb6551b3e44e7450b36d1"
     },
     {
       "path": "WeBridge/web_mvp/test_offline_documents.py",
-      "bytes": 12019,
-      "sha256": "83f42d9f55810819f83a045d89a80da21a454c2afec5fbd175ae47d499b06a90"
+      "bytes": 14320,
+      "sha256": "17868bebc581bbe4576bf54dbe888932b76d45d9324a5371afc35343be503e54"
     },
     {
       "path": "WeBridge/web_mvp/test_offline_multiselect.py",
@@ -1167,8 +1172,8 @@
     },
     {
       "path": "WeBridge/web_mvp/test_private_chat_integration.py",
-      "bytes": 12837,
-      "sha256": "67802415acb1d6d423333c20aa798d3eb4fe4d2553effdb23b12a1b6f5c6505f"
+      "bytes": 21024,
+      "sha256": "2d129a6ff73f9b82c5ecc966772e16d24ce00b8e18c3dfc68dad7c7d565e81f9"
     },
     {
       "path": "WeBridge/web_mvp/test_private_evidence_integrity.py",
@@ -1217,8 +1222,8 @@
     },
     {
       "path": "WeBridge/web_mvp/test_spreadsheet_semantics56.py",
-      "bytes": 6388,
-      "sha256": "215401d8c608037c6603b6c5a12d6bd869193671c970cfa68987e2fcc97ad426"
+      "bytes": 7139,
+      "sha256": "51f57de59edb657e8970bd4f6eb59bc7b049f484297340644cdc2c308397be69"
     },
     {
       "path": "WeBridge/web_mvp/test_spreadsheet_visibility61.py",
@@ -1226,14 +1231,19 @@
       "sha256": "7c238ce3bb67a51f14287b75a68bfded91aa214e4da2c3300dd9d3e0c488c5dd"
     },
     {
+      "path": "WeBridge/web_mvp/test_sticker_exports.py",
+      "bytes": 6567,
+      "sha256": "77ee3454e45fcd80398067d46382f41f95cfdf7faa2a49e9903656c76ce01878"
+    },
+    {
       "path": "WeBridge/web_mvp/test_supplier_profile.py",
-      "bytes": 21254,
-      "sha256": "db479966c3ac3eaef7817ae5d4f9aa95877eb5a35817164a909fc79c66f4a501"
+      "bytes": 23641,
+      "sha256": "8f7baecf86a633f1ea41aca5210bb5df961f0367d4efe6c0d931a2f3c89043d5"
     },
     {
       "path": "WeBridge/web_mvp/test_wecom_archive.py",
-      "bytes": 13007,
-      "sha256": "4f8b3035cbb47167403a1b29de2886b60b67833c172bd7b4f6166c48edd6e539"
+      "bytes": 15089,
+      "sha256": "928ee4eb98270aa621c0a3ef8be9ddabb3288e4e079f21deef862a3607d22734"
     },
     {
       "path": "WeBridge/web_mvp/test_wecom_discovery68.py",
@@ -1247,8 +1257,8 @@
     },
     {
       "path": "WeBridge/web_mvp/test_wecom_fields76.py",
-      "bytes": 9828,
-      "sha256": "ebcbd2ffb7c9de0e4d39a7cb63a6e93970c1ce94559b8e3fd73ec4bebb02acf7"
+      "bytes": 9933,
+      "sha256": "4238bc92b0b67938077da4547f07d3c0902a996d60941e4bbc86c2b6b0f85555"
     },
     {
       "path": "WeBridge/web_mvp/test_wecom_gap_delivery73.py",
@@ -1302,13 +1312,13 @@
     },
     {
       "path": "WeBridge/web_mvp/wecom_archive.py",
-      "bytes": 19512,
-      "sha256": "8615fed27afa56680915b9182742e537275506b35171c039a41adbe1550ab0cb"
+      "bytes": 24929,
+      "sha256": "152c3c186c0f95ae5753bca0ed3953f241fe5871ed0a365c42a23ce8b4b8f8c1"
     },
     {
       "path": "WeBridge/web_mvp/wecom_content.py",
-      "bytes": 12956,
-      "sha256": "9ca866f17cebeafefea3972c79d9f8b2fbed3a9322bcac9d1bbb330aaaa16479"
+      "bytes": 17054,
+      "sha256": "8c2be578528bcc1e7072e4af1d1405c5dfcf3dfb70a8ac369b168b5cffb9e200"
     },
     {
       "path": "WeBridge/web_mvp/wecom_crypto.py",
@@ -1322,8 +1332,8 @@
     },
     {
       "path": "WeBridge/web_mvp/wecom_media.py",
-      "bytes": 16555,
-      "sha256": "349644fccadf974e468ede65be406e74168e76ec34044d36064c7ebde3951f2b"
+      "bytes": 17957,
+      "sha256": "f17df50a27202d8130557f4a14ce81162def02224ec254dfd9cfc467f10251f1"
     },
     {
       "path": "WeBridge/web_mvp/wecom_snapshot.py",
@@ -1332,13 +1342,13 @@
     },
     {
       "path": "WeBridge/web_mvp/windows_data_paths.py",
-      "bytes": 1932,
-      "sha256": "ec15a1e6e00ade8ea12a10b9297b40b64c1fd5d60627d6b857f5ea29ff0eb772"
+      "bytes": 3119,
+      "sha256": "ae69737177f8e79fb07491a992460027c78fe13c099dede2c44f703a78753ee7"
     },
     {
       "path": "WeBridge/web_mvp/windows_media.py",
-      "bytes": 15527,
-      "sha256": "f142131ab91040487fb2637eff2049ed7a6f56eed695774d24756df06696eb08"
+      "bytes": 17588,
+      "sha256": "810e0f634530c063d08177e1fe89ebf254cbc7ce934c4681640ee2d2d2df081c"
     },
     {
       "path": "WeBridge/个微聊天记录解析工具说明.md",

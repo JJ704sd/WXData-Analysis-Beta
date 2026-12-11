@@ -92,12 +92,13 @@ class WeComKnownField76Tests(unittest.TestCase):
         parsed = typed_message(pb(3, '正常标题') + pb(1, b'\xff'), 13)
         self.assertEqual(parsed['text'], '正常标题')
         self.assertEqual(parsed['links'], [])
-        self.assertEqual(parsed['kind'], 'system')
+        self.assertEqual(parsed['kind'], 'card')
         self.assertEqual(parsed['parseStatus'], 'unsupported_text_fields')
 
-    def test_empty_known_card_fields_remain_optional(self):
-        self.assertEqual(typed_message(b'', 13)['parseStatus'], 'ok')
-        self.assertEqual(typed_message(pb(3, b'') + pb(4, b''), 13)['parseStatus'], 'ok')
+    def test_optional_card_fields_can_be_empty_but_a_blank_card_needs_review(self):
+        self.assertEqual(typed_message(pb(3, '标题') + pb(4, b''), 13)['parseStatus'], 'ok')
+        for data in (b'', pb(3, b'') + pb(4, b'')):
+            self.assertEqual(typed_message(data, 13)['parseStatus'], 'unsupported_card_fields')
 
     def test_media_filename_failure_keeps_md5_and_media_object(self):
         digest = 'a' * 32

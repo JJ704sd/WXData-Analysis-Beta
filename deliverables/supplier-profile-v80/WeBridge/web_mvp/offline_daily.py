@@ -117,7 +117,7 @@ def _roots(paths):
     return unique, limitations
 
 
-def _source(root, client):
+def _source(root, client, *, include_peer_id=False):
     files = {item['path']: item for item in inventory(root)}
     manifest, review = _read_json(root / 'manifest.json'), _read_json(root / 'review.json')
     if not isinstance(manifest, dict) or not isinstance(review, dict):
@@ -183,12 +183,16 @@ def _source(root, client):
             limitations.extend([values] if isinstance(values, str) else [v for v in values if isinstance(v, str)] if isinstance(values, list) else [])
     if not self_id:
         limitations.append('来源没有确认本人身份；不推断本人发言数量、个人待回复或内部外部关系。')
-    return {'root': root, 'sourceId': 'src-' + _hash([client, account, review['reviewId'], files['messages.jsonl']['sha256']])[:24],
-            'client': client, 'accountKey': account, 'selfId': self_id, 'chat': chat,
-            'reviewId': review['reviewId'], 'startDate': manifest.get('startDate'), 'endDate': manifest.get('endDate'),
-            'messagesSha256': files['messages.jsonl']['sha256'], 'exportedRows': manifest.get('exportedRows'),
-            'manifestSha256': files['manifest.json']['sha256'], 'reviewSha256': files['review.json']['sha256'],
-            'sourceRoot': manifest.get('sourceRoot', ''), 'limitations': limitations}
+    source = {'root': root, 'sourceId': 'src-' + _hash([client, account, review['reviewId'], files['messages.jsonl']['sha256']])[:24],
+              'client': client, 'accountKey': account, 'selfId': self_id, 'chat': chat,
+              'reviewId': review['reviewId'], 'startDate': manifest.get('startDate'), 'endDate': manifest.get('endDate'),
+              'messagesSha256': files['messages.jsonl']['sha256'], 'exportedRows': manifest.get('exportedRows'),
+              'manifestSha256': files['manifest.json']['sha256'], 'reviewSha256': files['review.json']['sha256'],
+              'sourceRoot': manifest.get('sourceRoot', ''), 'limitations': limitations}
+    if include_peer_id:
+        peer = review.get('peerId') or manifest.get('peerId')
+        source['peerId'] = peer if isinstance(peer, str) and peer else None
+    return source
 
 
 def _moment(value):

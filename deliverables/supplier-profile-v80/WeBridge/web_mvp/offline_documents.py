@@ -1,8 +1,9 @@
 """Local, bounded attachment text extraction shared by both client exports."""
 from collections import Counter, OrderedDict
 import codecs
+import csv
 from copy import deepcopy
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 import hashlib
 import json
 import io
@@ -24,7 +25,7 @@ S='{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 A='{http://schemas.openxmlformats.org/drawingml/2006/main}'
 R='{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
 P='{http://schemas.openxmlformats.org/presentationml/2006/main}'
-SUPPORTED={'.pdf','.docx','.doc','.xlsx','.xls','.pptx','.ppt','.txt','.csv','.md','.json','.log'}
+SUPPORTED={'.pdf','.docx','.doc','.xlsx','.xls','.pptx','.ppt','.txt','.csv','.tsv','.md','.json','.log'}
 IMAGE_FORMATS={'.png','.jpg','.jpeg','.bmp','.tif','.tiff','.webp','.gif'}
 FILE_LABELS={'ready':'原文件已取得','missing':'原文件未取得','not_loaded':'未加载原文件',
              'preview_only':'只有预览，原文件未取得','integrity_error':'原文件完整性校验失败'}
@@ -41,7 +42,7 @@ class ContentIssue(ValueError):
 
 class TextResult:
     def __init__(self):self.sections=[];self.characters=0;self.truncated=False;self.notices=[];self.encoding_issue=False
-    def add(self,label,text):
+    def add(self,label,text,*,preserve_spacing=False):
         text=str(text).replace('\r\n','\n').replace('\r','\n').replace('\x0b','\n').replace('\x0c','\n')
         # PDF character maps can emit UTF-16 surrogates instead of Unicode scalars.
         text=re.sub(r'[\ud800-\udbff][\udc00-\udfff]',
@@ -54,7 +55,7 @@ class TextResult:
                 self.notices.append('正文含异常 Unicode 代理字符或控制字符，已保留为 \\uXXXX 转义标记；请核对原件。')
             self.encoding_issue=True
             text=readable
-        text=text.strip()
+        text=text.rstrip('\n') if preserve_spacing else text.strip()
         if not text:return
         if len(self.sections)>=MAX_SECTIONS or self.characters>=MAX_TEXT:
             self.truncated=True;return
@@ -103,6 +104,7 @@ def _hyperlink_rels(z,name):
 
 
 _XLSX_BUILTIN_FORMATS={
+    1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',
     9:'0%',10:'0.00%',
     14:'m/d/yy',15:'d-mmm-yy',16:'d-mmm',17:'mmm-yy',18:'h:mm AM/PM',
     19:'h:mm:ss AM/PM',20:'h:mm',21:'h:mm:ss',22:'m/d/yy h:mm',
@@ -162,27 +164,40 @@ def _xlsx_date_kind(code):
     return 'datetime' if has_date and has_time else ('date' if has_date else 'time')
 
 
+_FIXED_NUMBER = re.compile(r'(?P<group>#,##)?0(?:\.(?P<places>0+))?(?:"(?P<unit>[^"]*)")?')
+
+
 def _excel_format_number(raw,code,datemode):
-    """Apply only unambiguous date, percentage, and zero-padding semantics."""
+    """Render familiar spreadsheet formats, retaining the source value when a price rounds."""
     if not code or code.lower()=='general':return raw
-    if ';' in code or _xlsx_has_unsupported_bracket(code):
+    body=code.strip()
+    fixed=_FIXED_NUMBER.fullmatch(body)
+    if not fixed and (';' in code or _xlsx_has_unsupported_bracket(code)):
         return raw+' [格式代码: '+code+'；复杂或未识别的数字格式，保留原值，未完整渲染。]'
-    try:number=float(raw)
-    except ValueError:return raw
     try:exact=Decimal(raw)
     except InvalidOperation:return raw
+    if not exact.is_finite() or exact.adjusted()>308:return raw
+    if fixed:
+        precision=len(fixed['places'] or '')
+        grouping=',' if fixed['group'] else ''
+        with localcontext() as context:
+            context.rounding=ROUND_HALF_UP
+            digits=format(exact, f'{grouping}.{precision}f')
+        result=digits+(fixed['unit'] or '')
+        if Decimal(digits.replace(',',''))!=exact:
+            result+=f' [原值: {raw}]'
+        return result
     kind=_xlsx_date_kind(code)
     if kind:
         if datemode==0 and Decimal('60')<=exact<Decimal('61'):
             return raw+' [格式代码: '+code+'；1900日期序列60无法真实表示，保留原值，未伪装成日期。]'
         import xlrd
-        try:value=xlrd.xldate.xldate_as_datetime(number,datemode)
+        try:value=xlrd.xldate.xldate_as_datetime(float(exact),datemode)
         except (ValueError,OverflowError,xlrd.xldate.XLDateError):
             return raw+' [格式代码: '+code+'；日期序列超出可转换范围，保留原值。]'
         if kind=='date':return value.date().isoformat()
         if kind=='time':return value.time().isoformat()
         return value.isoformat()
-    body=code.strip()
     if re.fullmatch(r'[#0,]+(?:\.[#0]+)?%',body):
         integer,_,fraction=body[:-1].partition('.')
         precision=len(fraction)
@@ -585,6 +600,40 @@ def _pdf_has_images(page):
     return bool(contents and any(operator==b'INLINE IMAGE' for _,operator in contents.operations))
 
 
+def _delimited_sections(out, text, ext):
+    # Use the CSV parser for record boundaries and the source for exact field text.
+    label = ext[1:].upper()
+    with io.StringIO(text, newline='') as stream:
+        first = stream.readline().rstrip('\r\n')
+        offset = 0
+        delimiter = '\t' if ext == '.tsv' else ','
+        if ext == '.csv' and len(first) == 5 and first[:4].lower() == 'sep=':
+            delimiter = first[4]
+            offset = 1
+            out.add('CSV 第 1 行', first, preserve_spacing=True)
+        else:
+            stream.seek(0)
+        rows = csv.reader(stream, delimiter=delimiter, strict=True)
+        while stream.tell() < len(text):
+            start = stream.tell()
+            first_line = offset + rows.line_num + 1
+            tail_label = f'{label} 自第 {first_line} 行起'
+            if len(out.sections) == MAX_SECTIONS - 1:
+                out.add(tail_label, text[start:], preserve_spacing=True)
+                break
+            try:
+                next(rows)
+            except csv.Error:
+                out.notices.append(f'部分 {label} 记录无法分行，后续内容按原文保留。')
+                out.add(tail_label, text[start:], preserve_spacing=True)
+                break
+            last_line = offset + rows.line_num
+            span = str(first_line) if first_line == last_line else f'{first_line} 至 {last_line}'
+            out.add(f'{label} 第 {span} 行', text[start:stream.tell()], preserve_spacing=True)
+            if out.truncated:
+                break
+
+
 def extract_document(path,ext, *, password=None, ocr=False):
     """Worker-side parser; does not launch Office, resolve links or run formulas."""
     out=TextResult()
@@ -623,7 +672,9 @@ def extract_document(path,ext, *, password=None, ocr=False):
         # Native text and OCR arrive in separate passes; preserve document page order.
         sort_pdf_sections(out.sections)
     elif ext in ('.docx','.xlsx','.pptx'):
-        if path.read_bytes()[:8]==bytes.fromhex('d0cf11e0a1b11ae1'):
+        with path.open('rb') as stream:
+            signature=stream.read(8)
+        if signature==bytes.fromhex('d0cf11e0a1b11ae1'):
             if password is None:raise ContentIssue('encrypted','Office文件需要打开密码；可按文件摘要提供已知密码。')
             import msoffcrypto
             from msoffcrypto.exceptions import InvalidKeyError, DecryptionError
@@ -705,7 +756,10 @@ def extract_document(path,ext, *, password=None, ocr=False):
             except UnicodeDecodeError:
                 try:text=data.decode('gb18030')
                 except UnicodeDecodeError:raise ContentIssue('failed','文本编码未识别。')
-        out.add('文件正文',text)
+        if ext in ('.csv','.tsv'):
+            _delimited_sections(out,text,ext)
+        else:
+            out.add('文件正文',text)
     result=out.result()
     if extra.get('ocr'):
         result['requiresReview']=True
@@ -765,13 +819,20 @@ def read_passwords(filename):
 
 
 
-def _worker(path,ext,connection,options=None):
-    try:
-        try:result=extract_document(Path(path),ext,**(options or {}))
-        except ContentIssue as issue:result={'extractionStatus':issue.status,'text':'','sections':[],'characters':0,'truncated':False,'notices':[issue.notice]}
-        except Exception:result={'extractionStatus':'failed','text':'','sections':[],'characters':0,'truncated':False,'notices':['文件结构损坏或此内容尚未支持，原文件仍保留。']}
-        connection.send(result)
-    finally:connection.close()
+def _worker(connection):
+    with connection:
+        while True:
+            try:
+                path, ext, options = connection.recv()
+            except EOFError:
+                return
+            try:
+                result = extract_document(Path(path), ext, **options)
+            except ContentIssue as issue:
+                result = {'extractionStatus':issue.status,'text':'','sections':[],'characters':0,'truncated':False,'notices':[issue.notice]}
+            except Exception:
+                result = {'extractionStatus':'failed','text':'','sections':[],'characters':0,'truncated':False,'notices':['文件结构损坏或此内容尚未支持，原文件仍保留。']}
+            connection.send(result)
 
 
 class ExtractionCache:
@@ -808,27 +869,62 @@ class AttachmentExtractor:
         except (OSError,ValueError):self.passwords={};self.password_issue=True
         self.passwords.update(self.config.get('_documentPasswords',{}))
         self.options={}
+        self._connection = None
+        self._process = None
+        self._in_export = False
+
+    def __enter__(self):
+        self._in_export = True
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self._in_export = False
+        self._stop_worker()
+
+    def _start_worker(self):
+        context = multiprocessing.get_context('spawn')
+        self._connection, child = context.Pipe()
+        self._process = context.Process(target=_worker, args=(child,), daemon=True)
+        try:
+            self._process.start()
+        finally:
+            child.close()
+
+    def _stop_worker(self):
+        if self._process is None:
+            return
+        self._connection.close()
+        if self._process.pid is not None:
+            self._process.join(.2)
+            if self._process.is_alive():
+                self._process.terminate()
+                self._process.join()
+        self._process.close()
+        self._process = self._connection = None
 
     def _run(self,path,ext):
-        context=multiprocessing.get_context('spawn');parent,child=context.Pipe(duplex=False)
-        process=context.Process(target=_worker,args=(str(path),ext,child,self.options),daemon=True)
+        received = False
         try:
-            process.start();child.close()
+            if self._process is not None and not self._process.is_alive():
+                self._stop_worker()
+            if self._process is None:
+                self._start_worker()
+            self._connection.send((str(path), ext, self.options))
             deadline=time.monotonic()+(90 if self.options.get('ocr') else 15)
             while time.monotonic()<deadline:
-                if parent.poll(.25):return parent.recv()
+                if self._connection.poll(.25):
+                    result = self._connection.recv()
+                    received = True
+                    return result
                 if self.progress:self.progress({'stage':'attachment_text','processedFiles':self.total,'imageFiles':self.image_total})
             return {'extractionStatus':'timeout','notices':['单个文件正文提取超时，原文件保留；后续文件继续。']}
         except (EOFError,OSError):return {'extractionStatus':'failed','notices':['附件提取进程未正常完成，原文件保留。']}
         finally:
-            parent.close();child.close()
-            if process.pid:
-                process.join(.2)
-                if process.is_alive():process.terminate();process.join(2)
-                process.close()
+            if not (received and self._in_export):
+                self._stop_worker()
     def attach(self,row,destination,copy_media):
-        from offline_images import message_nodes
-        for node,trail,_ in message_nodes(row):
+        from offline_images import message_nodes, message_origin
+        for node,trail,node_path in message_nodes(row):
             is_image=node.get('kind')=='image'
             if node.get('kind')!='file' and not (is_image and self.config.get('ocrImages')):continue
             asset=node.get('asset') or {};filename=asset.get('filename') or node.get('media',{}).get('filename') or ''
@@ -840,9 +936,7 @@ class AttachmentExtractor:
                    'source':{'chatId':row['chatId'],'chatName':row['chatName'],'rootMessageId':row['id'],
                              'rootSenderName':row.get('senderName',''),'rootSenderId':row.get('senderId',''),
                              'rootTime':row.get('time',''),'serverId':row.get('serverId',''),
-                             'senderName':node.get('senderName') or row.get('senderName',''),
-                             'senderId':node.get('senderId') or row.get('senderId',''),
-                             'time':node.get('time') or row.get('time',''),'part':node.get('part',''),
+                             **message_origin(row, node, node_path), 'part':node.get('part',''),
                              'context':list(trail),'provenance':deepcopy(row.get('provenance',{}))}}
             preview_ocr=is_image and file_status=='preview_only' and status=='ready' and self.config.get('ocrImages')
             if copy_media and (file_status=='ready' or preview_ocr):

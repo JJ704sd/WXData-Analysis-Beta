@@ -6,6 +6,8 @@ _FORWARD_REASONS = {
     'depth_limit': '转发记录嵌套层数超过上限，未完整读取',
     'invalid_xml': '转发记录 XML 无法解析，未完整读取',
     'partially_supported': '转发记录仅部分字段适配，未完整读取',
+    'declared_count_mismatch': '转发记录声明的条数与实际条目不符',
+    'incomplete_forward_record': '转发数据未完整读取，已保留可读取的条目',
 }
 
 
@@ -32,11 +34,24 @@ def forward_notice(record):
     details = '当前保留 ' + str(len(items)) + ' 条'
     reason = _FORWARD_REASONS.get(status)
     if reason is not None:
-        if 'count' in record and record['count'] is not None:
+        if 'declaredCount' in record:
+            details += '，原文声明 ' + str(record['declaredCount']) + ' 条，实际列出 ' + str(record['count']) + ' 条'
+        elif status == 'incomplete_forward_record':
+            details += '，总条数待核'
+        elif 'count' in record and record['count'] is not None:
             details += '，源记录共 ' + str(record['count']) + ' 条'
     else:
         reason = '转发记录未完整读取，原状态：' + str(status)
     return reason + '；' + details + '；请在原客户端核对完整记录。'
+
+
+def revoke_notice(status):
+    return {'matched_local_source': '已定位这条撤回通知对应的原消息。',
+            'source_chat_conflict': '撤回通知指向其他会话，原消息待核。',
+            'source_id_unavailable': '撤回通知缺少可用的原消息编号。',
+            'source_not_found': '在本会话副本中未找到被撤回的原消息。',
+            'self_reference': '撤回编号指向通知自身，原消息待核。',
+            'ambiguous_source': '同一编号对应多条消息，无法确认撤回的是哪一条。'}.get(status, '被撤回的原消息待核。')
 
 
 def content_issues(node):
@@ -47,6 +62,15 @@ def content_issues(node):
     classification.
     """
     codes, reasons, actions = [], [], []
+    revoke_status = node.get('revokeLinkStatus')
+    if revoke_status and revoke_status != 'matched_local_source':
+        codes.append('revoke_unlinked')
+        reasons.append(revoke_notice(revoke_status))
+        actions.append('核对撤回通知的会话和原消息编号。')
+    if node.get('senderConflict'):
+        codes.append('sender_conflict')
+        reasons.append('发送人映射与消息前缀冲突，发言人待核。')
+        actions.append('核对原消息中的发送人，再归属供应商发言。')
     asset = node.get('asset') or {}
     if node.get('kind') in ('image', 'file', 'video', 'voice'):
         if not asset or asset.get('status') != 'ready' or asset.get('previewOnly'):
@@ -73,6 +97,9 @@ def content_issues(node):
         actions.append('按消息 ID 在原客户端打开并核对转发记录；当前已保留正文，不能视为转发全文。')
 
     parse_status = node.get('parseStatus', 'ok')
+    if parse_status == 'partial_quote' and (node.get('quote') or {}).get('sourceLinkStatus') == 'matched_local_source':
+        codes.append('message_partial')
+        reasons.append('已定位引用原消息，但引用内容未完整解析。')
     if parse_status not in ('ok', 'plain_system', 'partial_quote'):
         codes.append('message_partial')
         reasons.append(parse_status)
@@ -93,14 +120,30 @@ def content_issues(node):
         linked = quote.get('sourceLinkStatus') == 'matched_local_source'
         if not linked:
             codes.append('quote_unlinked')
-            reasons.append(quote.get('sourceLinkStatus') or 'source_id_unavailable')
+            reasons.append(quote.get('sourceLinkStatus') or quote.get('resolutionStatus') or 'source_id_unavailable')
             actions.append('可阅读已保留的引用正文；来源未关联不能解释为无人回复，需核对同群原消息和历史范围。')
     return codes, reasons, actions
 
 
 def message_parse_notice(node):
     """Return one reader-friendly notice for an incomplete message parse."""
-    codes, _, _ = content_issues(node or {})
+    if not node or (node.get('parseStatus', 'ok') in ('ok', 'plain_system')
+                    and node.get('decodeStatus') in (None, '', 'ok')
+                    and not node.get('decodeError') and not node.get('decode_error')):
+        return ''
+    status = node.get('parseStatus')
+    if status == 'unsupported_text_blocks':
+        return '解析提醒：文字含有未读出的片段，金额和链接请结合原消息核对。'
+    if status == 'unsupported_link_fields':
+        return '解析提醒：这张转发网页卡片缺少可读的标题、说明和正文链接。'
+    if status == 'transfer_amount_unavailable':
+        return '解析提醒：转账卡片缺少金额字段，请核对原卡片。'
+    if status == 'invalid_metadata':
+        labels = {'sender_id': '发言人账号', 'send_time': '发送时间', 'sender_name': '发言人名称'}
+        affected = [labels[key] for key in node.get('metadataIssues', ()) if key in labels]
+        if affected:
+            return '解析提醒：' + '、'.join(affected) + '待核。'
+    codes, _, _ = content_issues(node)
     if 'message_partial' in codes or 'message_decode_partial' in codes:
         return '解析提醒：这条消息含有未完整解析的内容，请结合原记录核对。'
     return ''

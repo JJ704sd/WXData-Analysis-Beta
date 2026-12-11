@@ -18,7 +18,7 @@ from threading import RLock, Timer
 from urllib.parse import parse_qs, urlparse
 from zipfile import ZipFile, BadZipFile
 import webbrowser
-from global_search import GlobalSearchIndex, searchable_fields, source_fingerprint
+from global_search import GlobalSearchIndex, excerpt, forward_fields, forward_match, quote_sender_id, search_filters, searchable_fields, source_fingerprint
 
 
 BASE = Path(__file__).resolve().parent
@@ -375,28 +375,55 @@ def read_previous_lines(stream, size, cursor, limit):
     return list(reversed(lines)), older
 
 
-def present_message(row, start, end):
-    quote = row.get("quote") if isinstance(row.get("quote"), dict) else {}
-    quoted = quote.get("message") if isinstance(quote.get("message"), dict) else {}
+def present_asset(row):
     asset = row.get("asset") if isinstance(row.get("asset"), dict) else {}
     media = row.get("media") if isinstance(row.get("media"), dict) else {}
-    links = [str(link) for link in row.get("links", []) if isinstance(link, str)] if isinstance(row.get("links"), list) else []
     asset_path = asset.get("path") or ""
-    try:
-        asset_path = relative_path(asset_path) if asset_path and relative_path(asset_path).startswith("assets/") else ""
-    except ValueError:
-        asset_path = ""
-    return {"id": str(row.get("id") or ""), "time": str(row.get("time") or ""),
+    if asset_path:
+        try:
+            asset_path = relative_path(asset_path)
+        except ValueError:
+            asset_path = ""
+    return {"path": asset_path if asset_path.startswith("assets/") else "",
+            "status": str(asset.get("status") or ""), "reason": str(asset.get("reason") or ""),
+            "filename": str(media.get("filename") or asset.get("filename") or ""),
+            "previewOnly": bool(asset.get("previewOnly")), "animated": bool(asset.get("animated"))}
+
+
+def present_content(row):
+    quote = row.get("quote") if isinstance(row.get("quote"), dict) else {}
+    quoted = quote.get("message") if isinstance(quote.get("message"), dict) else {}
+    quote_view = {"sender": str(quote.get("senderName") or quoted.get("senderName") or ""),
+                  "senderId": quote_sender_id(quote, quoted),
+                  "text": str(quoted.get("text") or ""), "status": str(quote.get("resolutionStatus") or ""),
+                  "kind": str(quoted.get("kind") or "")}
+    if quote_view["kind"] in ("image", "file", "emoji", "video", "voice"):
+        quote_view["asset"] = present_asset(quoted)
+    links = [str(link) for link in row.get("links", []) if isinstance(link, str)] if isinstance(row.get("links"), list) else []
+    return {"kind": str(row.get("kind") or "unknown"), "text": str(row.get("text") or ""),
+            "description": str(row.get("description") or ""), "links": links,
+            "quote": quote_view, "asset": present_asset(row),
+            "parseStatus": str(row.get("parseStatus") or "")}
+
+
+def present_message(row, start, end):
+    record = row.get("record") or {}
+    return {**present_content(row), "id": str(row.get("id") or ""), "time": str(row.get("time") or ""),
             "sender": str(row.get("senderName") or "发言人未知"), "senderId": str(row.get("senderId") or ""),
             "direction": row.get("direction") if row.get("direction") in ("incoming", "outgoing") else "unknown",
-            "kind": str(row.get("kind") or "unknown"), "text": str(row.get("text") or ""),
-            "links": links,
-            "quote": {"sender": str(quote.get("senderName") or ""), "text": str(quoted.get("text") or ""),
-                      "status": str(quote.get("resolutionStatus") or "")},
-            "asset": {"path": asset_path, "status": str(asset.get("status") or ""),
-                      "reason": str(asset.get("reason") or ""), "filename": str(media.get("filename") or asset.get("filename") or ""),
-                      "previewOnly": bool(asset.get("previewOnly"))},
-            "parseStatus": str(row.get("parseStatus") or ""), "start": start, "end": end}
+            "forwardCount": len(record.get("items") or []), "start": start, "end": end}
+
+
+def present_forward(record):
+    items = []
+    for row in record.get("items") or []:
+        item = {**present_content(row), "part": row.get("part"), "sender": row.get("senderName") or "",
+                "senderId": str(row.get("senderId") or ""), "time": str(row.get("time") or ""),
+                "title": row.get("title") or ""}
+        if row.get("record"):
+            item["forward"] = present_forward(row["record"])
+        items.append(item)
+    return {"title": record.get("title") or "", "description": record.get("description") or "", "items": items}
 
 
 def parse_line(chat, start, end, raw):
@@ -464,21 +491,9 @@ def search_messages(chat, parameters, limit=40):
     query = parameters.get("q", "").strip()
     sender = parameters.get("sender", "").strip()
     sender_id = parameters.get("senderId", "").strip()
-    category = parameters.get("category", "all")
-    start_date, end_date = parameters.get("from", ""), parameters.get("to", "")
+    category, start_date, end_date = search_filters(parameters)
     if len(query) > 200 or len(sender) > 200 or len(sender_id) > 512:
         raise ValueError("搜索内容过长")
-    if category not in ("all", "file", "media", "link", "miniprogram"):
-        raise ValueError("未知的消息类型")
-    for value in (start_date, end_date):
-        if value:
-            try:
-                if date.fromisoformat(value).isoformat() != value:
-                    raise ValueError()
-            except ValueError:
-                raise ValueError("日期格式无效") from None
-    if start_date and end_date and start_date > end_date:
-        raise ValueError("开始日期不能晚于结束日期")
     before = int(parameters["before"]) if parameters.get("before") else None
     simple = not (query or sender or sender_id or start_date or end_date) and category == "all"
     if simple:
@@ -487,10 +502,10 @@ def search_messages(chat, parameters, limit=40):
                 "older": page["older"], "total": None, "skipped": 0}
     wanted, sender_wanted = query.casefold(), sender.casefold()
 
-    def matches(row):
+    def in_scope(row):
         kind = row.get("kind") or "unknown"
         links = row.get("links") if isinstance(row.get("links"), list) else []
-        if category == "file" and kind != "file": return False
+        if category in ("file", "emoji", "record") and kind != category: return False
         if category == "media" and kind not in ("image", "video"): return False
         if category == "link" and kind != "link" and not links: return False
         if category == "miniprogram" and kind != "miniprogram" and not row.get("miniProgram"): return False
@@ -504,7 +519,20 @@ def search_messages(chat, parameters, limit=40):
                 return False
             if start_date and day < start_date: return False
             if end_date and day > end_date: return False
-        return not wanted or any(wanted in value.casefold() for value in searchable_fields(row))
+        return True
+
+    def matched_message(row, start, end):
+        if not in_scope(row):
+            return None
+        match = None
+        if wanted:
+            match = forward_match(forward_fields(row.get("record")), query)
+            if not match and not any(wanted in value.casefold() for value in searchable_fields(row)):
+                return None
+        message = present_message(row, start, end)
+        if match:
+            message["forwardMatch"] = match
+        return message
 
     def decoded(raw):
         try:
@@ -535,8 +563,8 @@ def search_messages(chat, parameters, limit=40):
                     row = decoded(raw)
                     if row is None:
                         skipped += 1
-                    elif matches(row):
-                        found.append(search_result(present_message(row, start, end), query))
+                    elif hit := matched_message(row, start, end):
+                        found.append(search_result(hit, query))
                         if len(found) > limit:
                             break
             return {"items": found[:limit], "older": found[limit - 1]["start"] if len(found) > limit else None,
@@ -554,33 +582,25 @@ def search_messages(chat, parameters, limit=40):
             if row is None:
                 skipped += 1
                 continue
-            if not matches(row): continue
             clean = raw.rstrip(b"\r\n")
-            hits.append(present_message(row, pos, pos + len(clean)))
-            count += 1
+            if hit := matched_message(row, pos, pos + len(clean)):
+                hits.append(hit)
+                count += 1
     values = list(hits)
     return {"items": list(reversed([search_result(row, query) for row in values])),
             "older": values[0]["start"] if count > limit else None, "total": count, "skipped": skipped}
 
 
-def search_excerpt(value, query, limit):
-    value = str(value or "")
-    if len(value) <= limit:
-        return value
-    position = value.casefold().find(query.casefold()) if query else -1
-    start = max(0, position - limit // 3) if position >= 0 else 0
-    return ("…" if start else "") + value[start:start + limit] + ("…" if start + limit < len(value) else "")
-
-
 def search_result(row, query=""):
     value = dict(row)
-    value["text"] = search_excerpt(value.get("text"), query, 500)
+    value["text"] = excerpt(value.get("text"), query, 500)
+    value["description"] = excerpt(value.get("description"), query, 240)
     value["quote"] = dict(value.get("quote") or {})
     if "text" in value["quote"]:
-        value["quote"]["text"] = search_excerpt(value["quote"]["text"], query, 240)
+        value["quote"]["text"] = excerpt(value["quote"]["text"], query, 240)
     links = value.get("links") or []
     matching_links = [link for link in links if query and query.casefold() in link.casefold()]
-    value["links"] = [search_excerpt(link, query, 300) for link in (matching_links or links)[:3]]
+    value["links"] = [excerpt(link, query, 300) for link in (matching_links or links)[:3]]
     return value
 
 
@@ -673,7 +693,7 @@ class Handler(BaseHTTPRequestHandler):
                     row = json.loads(stream.read(end - start).decode("utf-8-sig"))
                 if str(row.get("chatId") or "") != chat.chat_id:
                     raise ValueError("记录不属于当前会话")
-                self.send_json(row)
+                self.send_json(present_forward(row.get("record") or {}) if params.get("view") == "forward" else row)
             elif url.path == "/api/asset":
                 chat = self.server.catalog.get(params.get("chat", ""))
                 path = relative_path(params.get("path", ""))

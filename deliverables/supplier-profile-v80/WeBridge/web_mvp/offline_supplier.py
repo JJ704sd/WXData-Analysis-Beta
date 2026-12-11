@@ -1,5 +1,5 @@
 """Evidence-bounded supplier profiling materials from reviewed local exports."""
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime
 import hashlib
 import html
@@ -8,6 +8,8 @@ import shutil
 import tempfile
 
 from offline_chat import ArchiveError, BEIJING, publish_directory
+from offline_documents import TEXT_LABELS
+from offline_images import message_nodes
 from offline_daily import (DailyReportError, _checkpoint, _primary, _progress,
                            _read_json, _records, _roots, _source, display_text,
                            json_text)
@@ -50,18 +52,7 @@ def load_materials(export_roots, *, client, chat_ids, start, end, cancel=None, p
             if not isinstance(manifest, dict) or not isinstance(manifest.get('chat'), dict):
                 raise ArchiveError('正式导出缺少有效会话信息。')
             if manifest['chat'].get('id') in selected:
-                source = _source(root, client)
-                # The daily reader validates this field but does not expose it.
-                # Read it from reviewed metadata so unrelated senders in a direct
-                # conversation cannot be promoted to the selected peer.
-                manifest = _read_json(root / 'manifest.json')
-                review = _read_json(root / 'review.json')
-                for filename, key in (('manifest.json', 'manifestSha256'), ('review.json', 'reviewSha256')):
-                    if hashlib.sha256((root / filename).read_bytes()).hexdigest() != source[key]:
-                        raise ArchiveError('读取期间导出元数据发生变化。')
-                peer = review.get('peerId') or manifest.get('peerId')
-                source['peerId'] = peer if isinstance(peer, str) and peer else None
-                sources.append(source)
+                sources.append(_source(root, client, include_peer_id=True))
         if set(selected) != {source['chat']['id'] for source in sources}:
             raise ArchiveError('所选会话缺少正式导出，请先复核并导出。')
         if len({source['accountKey'] for source in sources}) != 1:
@@ -118,7 +109,9 @@ def speaker_choices(materials):
 def _bindings(materials, bindings):
     if not isinstance(bindings, dict):
         raise ArchiveError('群成员指定格式无效。')
-    choices = {(item['chatId'], item['senderId']) for item in speaker_choices(materials)}
+    choices = set()
+    if any(bindings.values()):
+        choices = {(item['chatId'], item['senderId']) for item in speaker_choices(materials)}
     normalized = {}
     for chat, sender_ids in bindings.items():
         if (not isinstance(chat, str) or not isinstance(sender_ids, list)
@@ -161,8 +154,26 @@ def _e(value):
     return html.escape(display_text(str(value)), quote=True)
 
 
+def _quote_links(row, anchors):
+    links = []
+    for node, trail, _ in message_nodes(row['originalMessage']):
+        quote = node.get('quote') or {}
+        matched = (quote['sourceLinkStatus'] == 'matched_local_source' if 'sourceLinkStatus' in quote
+                   else quote.get('resolutionStatus') == 'linked_local_source')
+        source_id = quote.get('sourceMessageId')
+        if not matched or source_id in (None, ''):
+            continue
+        target = anchors.get((row['chatId'], str(source_id)))
+        location = _e(' / '.join(trail)) + ' · ' if trail else ''
+        link = ('<a href="#' + _e(target) + '">查看被引用的原消息</a>' if target
+                else '本报告未收录被引用的原消息')
+        links.append('<p>' + location + link + '</p>')
+    return ''.join(links)
+
+
 def _html(report, records):
     by_id = {row['evidenceId']: row for row in records}
+    anchors = {(row['chatId'], row['messageId']): row['evidenceId'] for row in records}
     out = ['<!doctype html><html lang="zh-CN"><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width,initial-scale=1">',
            '<title>供应商画像材料</title><style>body{font:16px/1.65 system-ui,sans-serif;max-width:1050px;margin:2em auto;padding:0 1em;color:#243447}h1,h2{color:#164e63}a{color:#075985}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd5e1;padding:.5em;text-align:left;vertical-align:top}details{border:1px solid #cbd5e1;border-radius:.4em;margin:.7em 0;padding:.7em}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.note{background:#eff6ff;padding:1em;border-radius:.5em}</style>',
@@ -175,33 +186,92 @@ def _html(report, records):
            '<h2>资料范围与缺口</h2><ul>']
     for item in report['notices'] + report['limitations']:
         out.append('<li>' + _e(item) + '</li>')
-    out.append('</ul><h2>对象发言中的业务线索</h2><p>每项展示最近 20 条命中及原文；完整命中编号保存在 report.json。</p><table><tr><th>维度</th><th>命中条数</th><th>原文依据</th></tr>')
+    out.append('</ul><h2>对象发言中的业务线索</h2><table><tr><th>维度</th><th>命中条数</th><th>最近的原文依据</th></tr>')
+    labels_by_id = defaultdict(list)
     for item in report['dimensions']:
+        label = item['label']
+        for ref in item['evidenceIds']:
+            labels_by_id[ref].append(label)
         refs = list(reversed(item['evidenceIds'][-20:]))
         links = '<br>'.join('<a href="#' + _e(ref) + '">' + _e(by_id[ref]['time']) + ' · '
                             + _e(by_id[ref]['chatName']) + ' · ' + _e(_primary(by_id[ref])[:180])
                             + '</a>' for ref in refs)
-        out.append('<tr><td>' + _e(item['label']) + '</td><td>' + str(len(item['evidenceIds']))
-                   + '</td><td>' + (links or '无命中') + '</td></tr>')
-    out.append('</table><h2>消息依据与会话上下文</h2><label for="evidence-search">搜索当前报告的消息和上下文：</label> '
-               '<input id="evidence-search" type="search"><div id="evidence-list">')
+        count = len(item['evidenceIds'])
+        if count > len(refs):
+            links += '<br><a href="#evidence-filters" data-dimension="' + _e(label) + '">查看全部 ' + str(count) + ' 条</a>'
+        out.append('<tr><td>' + _e(label) + '</td><td>' + str(count) + '</td><td>' + (links or '无命中') + '</td></tr>')
+    out.append('</table>')
+    if report['supplierFiles']:
+        out.append('<h2>供应商直接发送的文件</h2><table><tr><th>文件</th><th>正文提取状态</th><th>发送时间与会话</th></tr>')
+        for item in reversed(report['supplierFiles']):
+            row = by_id[item['evidenceId']]
+            status = item['extractionStatus']
+            out.append('<tr><td><a href="#' + _e(row['evidenceId']) + '">' + _e(item['filename'] or '文件名未记录')
+                       + '</a></td><td>' + _e(TEXT_LABELS.get(status, status or '状态未记录')) + '</td><td>'
+                       + _e(row['time']) + ' · ' + _e(row['chatName']) + '</td></tr>')
+        out.append('</table>')
+    out.append('<h2>消息依据与会话上下文</h2><div id="evidence-filters"><label>业务维度 '
+               '<select id="dimension"><option value="">全部消息与上下文</option>')
+    for item in report['dimensions']:
+        if item['evidenceIds']:
+            out.append('<option>' + _e(item['label']) + '</option>')
+    out.append('</select></label> <label>搜索原文 <input id="evidence-search" type="search"></label> '
+               '<span id="count" role="status"></span></div><div id="evidence-list">')
     relation_names = {'selected_group_speaker': '用户指定的群成员', 'selected_direct_peer': '所选私聊对方',
                       'group_context': '群聊上下文', 'direct_context': '本人发言／私聊上下文',
                       'identity_unknown': '身份待确认'}
     for row in records:
         label = relation_names[row['supplierRelation']]
-        out.append('<details id="' + _e(row['evidenceId']) + '"><summary>' + _e(row['time'] or '时间待确认')
+        tags = ' '.join(labels_by_id.get(row['evidenceId'], ()))
+        out.append('<details id="' + _e(row['evidenceId']) + '" data-dimensions="' + _e(tags) + '"><summary>' + _e(row['time'] or '时间待确认')
                    + ' · ' + _e(row['chatName']) + ' · ' + _e(row['senderName']) + ' · '
                    + _e(label) + ' · ' + _e(row['evidenceId']) + '</summary><pre>'
-                   + _e(readable_message(row)) + '</pre><p>来源：'
+                   + _e(readable_message(row)) + '</pre>' + _quote_links(row, anchors) + '<p>来源：'
                    + _e('；'.join(item['sourceId'] + ' / ' + item['reviewId'] + ' / 第 '
                                   + str(item['line']) + ' 行' for item in row['sources'])) + '</p></details>')
-    out.append('</div><script>document.getElementById("evidence-search").addEventListener("input",function(){'
-               'const q=this.value.toLocaleLowerCase();document.querySelectorAll("#evidence-list details")'
-               '.forEach(function(e){e.hidden=!e.textContent.toLocaleLowerCase().includes(q)})});'
-               'document.querySelectorAll("a[href^=\"#m-\"]").forEach(function(a){a.addEventListener("click",function(){'
-               'const e=document.getElementById(this.getAttribute("href").slice(1));if(e){e.hidden=false;e.open=true}})});'
-               '</script></html>')
+    out.append('''</div><script>
+const search = document.getElementById('evidence-search');
+const dimension = document.getElementById('dimension');
+const rows = document.querySelectorAll('#evidence-list details');
+const count = document.getElementById('count');
+function filter() {
+    const query = search.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    for (const row of rows) {
+        const inDimension = !dimension.value || row.dataset.dimensions.split(' ').includes(dimension.value);
+        row.hidden = !(inDimension && (!query || row.textContent.toLocaleLowerCase().includes(query)));
+        if (!row.hidden) visible++;
+    }
+    count.textContent = '显示 ' + visible + ' 条';
+}
+function showEvidence(hash) {
+    const row = document.getElementById(hash.slice(1));
+    if (!row || row.tagName !== 'DETAILS') return;
+    if (row.hidden) {
+        dimension.value = '';
+        search.value = '';
+        filter();
+    }
+    row.open = true;
+    row.scrollIntoView();
+}
+search.addEventListener('input', filter);
+dimension.addEventListener('change', filter);
+document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    if (link.dataset.dimension) {
+        dimension.value = link.dataset.dimension;
+        search.value = '';
+        filter();
+    } else if (link.hash === location.hash) {
+        showEvidence(link.hash);
+    }
+});
+window.addEventListener('hashchange', () => showEvidence(location.hash));
+filter();
+showEvidence(location.hash);
+</script></html>''')
     return ''.join(out)
 
 
@@ -219,6 +289,15 @@ def build_supplier_report(export_roots, *, client, chat_ids, start, end, output,
         row['supplierRelation'] = _relation(row, selected_speakers, data['peers'])
     dated = [row for row in data['records'] if row['time']]
     attributed = [row for row in dated if row['supplierRelation'] in {'selected_direct_peer', 'selected_group_speaker'}]
+    supplier_files = []
+    for row in attributed:
+        if row['kind'] == 'file':
+            original = row['originalMessage']
+            document = original.get('attachmentContent') or {}
+            filename = (document.get('filename') or (original.get('media') or {}).get('filename')
+                        or (original.get('asset') or {}).get('filename'))
+            supplier_files.append({'evidenceId': row['evidenceId'], 'filename': filename or None,
+                                   'extractionStatus': document.get('extractionStatus')})
     dimensions = [{'label': label,
                    'evidenceIds': [row['evidenceId'] for row in attributed
                                    if any(term in _primary(row).casefold() for term in terms)]}
@@ -246,7 +325,8 @@ def build_supplier_report(export_roots, *, client, chat_ids, start, end, output,
                            'undatedMessages': data['undated'], 'duplicateOccurrences': data['duplicates'],
                            'attributedByDay': dict(sorted(Counter(row['time'][:10] for row in attributed).items())),
                            'messagesWithGaps': sum(bool(row['issues']) for row in dated)},
-              'conversations': conversations, 'dimensions': dimensions, 'notices': data['notices'],
+              'conversations': conversations, 'dimensions': dimensions, 'supplierFiles': supplier_files,
+              'notices': data['notices'],
               'limitations': limitations, 'humanReviewRequired': True,
               'sources': [{key: str(value) if key == 'root' else value for key, value in source.items()}
                           for source in data['sources']], 'evidenceFile': 'evidence.jsonl'}

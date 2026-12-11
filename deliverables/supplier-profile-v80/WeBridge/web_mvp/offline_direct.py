@@ -93,7 +93,7 @@ def decorate(row, archive=None):
             other = set(members) - {own}
             if own and own in members and len(members) == 2 and len(other) == 1:
                 value.update(peerId=next(iter(other)), identityStatus='verified_participant_mapping',
-                             directEvidence='conversation_user_table')
+                             directEvidence=row.get('directEvidence') or 'conversation_user_table')
             elif cid != own and cid in (state.get('contacts') or {}):
                 value.update(peerId=cid, identityStatus='contact_mapping', directEvidence='contact_index')
     return value

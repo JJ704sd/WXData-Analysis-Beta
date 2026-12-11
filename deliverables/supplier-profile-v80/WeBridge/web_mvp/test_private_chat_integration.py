@@ -15,7 +15,7 @@ from offline_desktop import DesktopSession
 from offline_direct import system_account_reason
 from offline_review import REVIEW_CHECKS
 from test_database_adapter import create_metadata, create_shard, SELF, PEER, GROUP
-from test_wecom_archive import fixture
+from test_wecom_archive import fixture, pb
 
 
 def direct_source(base, client):
@@ -40,11 +40,117 @@ def direct_source(base, client):
     return source, 'D:synthetic', '11'
 
 
+def paired_wecom_source(base):
+    """Windows single chats store the two IDs in the session, without room members."""
+    source = base / '11' / 'Data'
+    source.parent.mkdir()
+    fixture(source)
+    chat = 'S:22_11'
+    with contextlib.closing(sqlite3.connect(source / 'user.db')) as db, db:
+        db.execute('insert into user_table values(22,?,?)', ('合成客户', '合成客户'))
+    with contextlib.closing(sqlite3.connect(source / 'session.db')) as db, db:
+        db.execute('insert into conversation_table values(?,?,?,?)', (chat, '', '', 1700000000))
+    with contextlib.closing(sqlite3.connect(source / 'message.db')) as db, db:
+        db.execute('update message_table set conversation_id=?,sender_id=case message_id when 1 then 22 else 11 end', (chat,))
+    return source, chat
+
+
 class PrivateIntegrationTests(unittest.TestCase):
     def tearDown(self):
         # Dispose Tcl cycles on the owning thread before later worker tests.
         import gc
         gc.collect()
+
+    def test_wecom_pair_without_member_rows(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            source, chat = paired_wecom_source(base)
+            with contextlib.closing(sqlite3.connect(source / 'user.db')) as db, db:
+                db.execute('insert into user_table values(33,?,?)', ('另一位联系人', '另一位联系人'))
+            with contextlib.closing(sqlite3.connect(source / 'session.db')) as db, db:
+                db.executemany('insert into conversation_table values(?,?,?,?)',
+                               [(cid, '', '', 0) for cid in ('S:11_33', 'S:11_11', 'S:22_33', 'S:11_44', 'T:22')])
+            session = DesktopSession(base / 'profile', client='wecom', conversation_mode='direct')
+            with patch.object(session, 'scan', return_value={'accounts': [{'sourceRoot': str(source)}]}):
+                ready = session.automatic_setup({'includeMedia': False})
+            self.assertEqual({row['id']: row['peerId'] for row in ready['groups']}, {chat: '22', 'S:11_33': '33'})
+            selected = session.select_chat(chat_name='合成客户')
+            self.assertEqual((selected['id'], selected['localMessageCount']), (chat, 2))
+            self.assertEqual(selected['directEvidence'], 'conversation_id+user_table')
+            parsed = session.prepare_review(chat, copy_media=False)
+            self.assertEqual(parsed['review']['peerId'], '22')
+            result = session.confirm_export(parsed['review']['reviewId'], {key: True for key in REVIEW_CHECKS}, chat=chat)
+            output = Path(result['output'])
+            members = json.loads((output / 'members.json').read_bytes())['members']
+            self.assertEqual({m['id'] for m in members}, {'11', '22'})
+            rows = [json.loads(line) for line in (output / 'messages.jsonl').read_bytes().splitlines()]
+            self.assertEqual([(r['chatName'], r['senderId'], r['direction']) for r in rows],
+                             [('合成客户', '22', 'incoming'), ('合成客户', '11', 'outgoing')])
+
+    def test_wecom_system_notice_is_not_a_third_participant(self):
+        from private_profiles import ProfileStore
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            source, chat = paired_wecom_source(base)
+            with contextlib.closing(sqlite3.connect(source / 'message.db')) as db, db:
+                db.execute('insert into message_table values(?,?,?,?,?,?,?,?,?,?,?)',
+                           (3, 13, 3, 0, chat, 1011, 1700000003, 0, b'', b'', b''))
+            session = DesktopSession(base / 'profile', client='wecom', conversation_mode='direct')
+            session.open_source({'sourceRoot': str(source)})
+            parsed = session.prepare_review(chat, copy_media=False)
+            result = session.confirm_export(parsed['review']['reviewId'], {key: True for key in REVIEW_CHECKS}, chat=chat)
+            output = Path(result['output'])
+            notice = json.loads((output / 'messages.jsonl').read_bytes().splitlines()[-1])
+            self.assertEqual((notice['kind'], notice['direction'], notice['rawColumns']['sender_id']),
+                             ('system', 'unknown', 0))
+            self.assertFalse(notice['senderId'])
+            request = ProfileStore(base / 'portraits').prepare(output)
+            self.assertEqual((request['status'], request['peerId']), ('ready', '22'))
+
+    def test_wecom_inline_picture_text_and_emoji_keep_one_source(self):
+        import hashlib
+        from PIL import Image
+        from offline_images import image_references
+        from wecom_content import typed_message
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            source, chat = paired_wecom_source(base)
+            image = source.parent / 'Cache' / 'Image' / 'sample.png'
+            image.parent.mkdir(parents=True)
+            Image.new('RGB', (24, 24), '#123456').save(image)
+            digest = hashlib.md5(image.read_bytes()).hexdigest()
+            def part(kind, field, payload, author=0):
+                return pb(1, pb(1, author) + pb(2, 0) + pb(5, kind) + pb(field, payload))
+            picture = part(14, 103, pb(10, digest) + pb(4, image.stat().st_size))
+            quote = pb(1, pb(1, 0) + pb(2, pb(1, '报价 980 元')))
+            body = picture + part(2, 101, quote) + part(29, 106, pb(6, 'a' * 32))
+            with contextlib.closing(sqlite3.connect(source / 'message.db')) as db, db:
+                db.execute('update message_table set content_type=123, content=? where message_id=1', (body,))
+            session = DesktopSession(base / 'profile', client='wecom', conversation_mode='direct')
+            session.open_source({'sourceRoot': str(source), 'includeMedia': True})
+            result = session.export(chat)
+            output = Path(result['output'])
+            rows = json.loads((output / 'messages.json').read_bytes())
+            self.assertEqual(len(rows), 2)
+            row = rows[0]
+            self.assertEqual((row['text'], row['senderId'], row['parseStatus']), ('[图片]报价 980 元[表情]', '22', 'ok'))
+            self.assertEqual([(item['kind'], item['inlineIndex']) for item in row['inlineMedia']], [('image', 0), ('emoji', 2)])
+            ref, = image_references(row)
+            self.assertEqual((ref['rootMessageId'], ref['senderName']), (row['id'], '合成客户'))
+            self.assertEqual((output / ref['asset']['path']).read_bytes(), image.read_bytes())
+            from offline_view import ConversationView
+            view = ConversationView(output)
+            for kind in ('image', 'emoji', 'business'):
+                matches = view.page(kind=kind, query='报价 980')['messages']
+                self.assertEqual([m['id'] for m in matches], [row['id']])
+            for name in ('messages.md', 'chat.html', 'analysis/corpus.jsonl'):
+                rendered = (output / name).read_text(encoding='utf8')
+                self.assertIn('报价 980 元', rendered)
+                self.assertNotIn('未适配的企微消息类型 123', rendered)
+            damaged = typed_message(body + b'\x0a\x10x', 123)
+            self.assertIn('报价 980 元', damaged['text'])
+            self.assertNotEqual(damaged['parseStatus'], 'ok')
+            self.assertNotIn('报价 980 元', typed_message(part(2, 101, quote, author=33), 123)['text'])
 
     def test_both_clients_parse_review_export_and_restore_mode_isolation(self):
         for client in ('wechat', 'wecom'):
@@ -142,6 +248,27 @@ class PrivateIntegrationTests(unittest.TestCase):
                 self.assertEqual(resolve_packaged_mode(), 'direct')
                 with self.assertRaises(ArchiveError):
                     resolve_packaged_mode('group')
+
+    def test_loaded_wecom_without_private_contacts_explains_empty_list(self):
+        import tkinter as tk
+        from local_chat_app import ChatApp
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            fixture(base / 'source')
+            session = DesktopSession(base / 'profile', client='wecom', conversation_mode='direct')
+            ready = session.open_source({'sourceRoot': str(base / 'source'), 'selfId': '11'})
+            root = tk.Tk()
+            root.withdraw()
+            try:
+                app = ChatApp(root, session)
+                app.ready(ready)
+                self.assertIn('未找到', app.status.get())
+                self.assertIn('账号设置', app.group_hint.get())
+                self.assertNotIn('清除搜索', app.group_hint.get())
+            finally:
+                for token in root.tk.call('after', 'info'):
+                    root.tk.call('after', 'cancel', token)
+                root.destroy()
 
     def test_gui_labels_preserve_contact_name_and_do_not_load_data(self):
         import tkinter as tk

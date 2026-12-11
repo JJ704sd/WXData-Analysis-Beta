@@ -21,14 +21,18 @@ class LocalMediaSearch:
     def begin_export(self):
         recovered = self.recovered
         cache=self._digest_cache
-        self.__init__(self.config, max_files=self.max_files, max_bytes=self.max_bytes)
+        self.__init__(self.config, max_files=self.max_files, max_bytes=self.max_bytes, sticker_client=self.sticker_client)
         self._digest_cache=cache
         self.recovered = recovered
 
-    def __init__(self, config, *, max_files=MAX_FILES, max_bytes=MAX_BYTES):
+    def __init__(self, config, *, max_files=MAX_FILES, max_bytes=MAX_BYTES, sticker_client=None):
         self.config = config
+        self.sticker_client = sticker_client
+        self._stickers = None
         source = Path(config.get('sourceRoot') or '').resolve()
         self.account = source.parent if source.name == 'db_storage' else source if (source / 'db_storage').is_dir() else None
+        if sticker_client == 'wecom':
+            self.account = source.parent if source.name == 'Data' else source
         self.max_files, self.max_bytes = max_files, max_bytes
         self.built = False
         self.image_keys = ImageKeys(config)
@@ -39,6 +43,8 @@ class LocalMediaSearch:
         self.stats = {'scope': 'selected_account_media_directories', 'filesScanned': 0, 'bytesScanned': 0,
                       'decodedContainers': 0, 'unreadableFiles': 0, 'unsupportedContainers': 0,
                       'oversizeFiles': 0, 'limitReached': False, 'elapsedMs': 0,'hashCacheReused':0}
+        if sticker_client:
+            self.stats['scope'] = 'selected_account_sticker_directories'
 
     def _safe(self, path):
         value = path.lstat()
@@ -46,13 +52,20 @@ class LocalMediaSearch:
                 and path.resolve().is_relative_to(self.account))
 
     def _roots(self):
-        for relative in ('msg/attach', 'msg/file', 'msg/video', 'business/emoticon', 'resource', 'temp'):
+        if self.sticker_client == 'wecom':
+            yield self.account / 'Emotion'
+            yield self.account / 'Cache' / 'Emotion'
+            yield self.account / 'Cache' / 'Emoticon'
+            return
+        folders = ('business/emoticon',) if self.sticker_client else (
+            'msg/attach', 'msg/file', 'msg/video', 'business/emoticon', 'resource', 'temp')
+        for relative in folders:
             yield self.account / relative
         cache = self.account / 'cache'
         if cache.is_dir() and self._safe(cache):
             for month in sorted(cache.iterdir()):
                 if re.fullmatch(r'\d{4}-\d{2}', month.name) and month.is_dir() and self._safe(month):
-                    for category in ('Emoticon', 'Message', 'HttpResource'):
+                    for category in (('Emoticon',) if self.sticker_client else ('Emoticon', 'Message', 'HttpResource')):
                         yield month / category
 
     def _files(self):
@@ -77,6 +90,8 @@ class LocalMediaSearch:
                             failed(None)
                     directories[:] = safe_directories
                     for name in sorted(names):
+                        if self.sticker_client and name.lower().endswith(('.db', '.db-shm', '.db-wal', '.db-journal')):
+                            continue
                         path = Path(directory) / name
                         try:
                             if path.is_file() and self._safe(path):
@@ -113,7 +128,7 @@ class LocalMediaSearch:
                 else:
                     with path.open('rb') as stream:
                         head=stream.read(6);stream.seek(0)
-                        if head==b'\x07\x08V2\x08\x07':
+                        if self.sticker_client != 'wecom' and head==b'\x07\x08V2\x08\x07':
                             if before.st_size>MAX_FILE_BYTES:
                                 self.stats['oversizeFiles']+=1;continue
                             data=stream.read(MAX_FILE_BYTES+1)
@@ -144,6 +159,13 @@ class LocalMediaSearch:
         self._digest_cache=current
         self.stats['elapsedMs'] = round((time.monotonic() - started) * 1000)
 
+    def for_wechat_stickers(self):
+        if self._stickers is None:
+            self._stickers = LocalMediaSearch(self.config, max_files=self.max_files, max_bytes=self.max_bytes,
+                                             sticker_client='wechat')
+        self._stickers.progress = self.progress
+        return self._stickers
+
     def paths_for(self, expected):
         if not self.built:
             self._build()
@@ -163,5 +185,7 @@ class LocalMediaSearch:
                 'checked': self.built, 'scope': self.stats['scope']}
 
     def report(self, recovered_since=0):
-        return {**self.stats, 'status': 'checked' if self.built else 'not_needed',
+        sticker_stats = self._stickers.stats if self._stickers and self._stickers.built else {}
+        return {**self.stats, **({'stickerSearch': sticker_stats} if sticker_stats else {}),
+                'status': 'checked' if self.built or sticker_stats else 'not_needed',
                 'recoveredReferences': self.recovered - recovered_since}

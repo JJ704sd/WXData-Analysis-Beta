@@ -130,6 +130,9 @@ def content(node):
         if not ocr_sections:
             ocr_sections = list(document.get('ocrSections') or [])
         if ocr_sections:result['attachment']['ocrSections']=ocr_sections
+    if node.get('inlineMedia'):
+        result['inlineMedia'] = [{'inlineIndex': item['inlineIndex'], **content(item)}
+                                 for item in node['inlineMedia']]
     record = node.get('record')
     if record:
         result['forward'] = {'title': record.get('title', ''), 'count': record.get('count'),
@@ -271,7 +274,7 @@ class AnalysisWriter:
         self.contacts = contacts or {}
         self.members = {member['id']: member for member in members if member.get('id')}
         self.corpus = (self.root / 'corpus.jsonl').open('x', encoding='utf-8')
-        self.refs, self.servers, self.senders = {}, {}, []
+        self.refs, self.senders = {}, []
         self.people, self.daily = {}, Counter()
         self.links = Counter()
         self.chunks, self.buffer, self.size = [], [], 0
@@ -307,12 +310,10 @@ class AnalysisWriter:
         quote = row.get('quote') or {}
         if not quote:
             return None
+        # The archive resolver has already checked the whole chat, including
+        # other shards and dates. A server ID seen in this range can collide.
         target = self.refs.get(quote.get('sourceMessageId'))
-        if target:
-            return {'ref': target, 'basis': 'local_source'}
-        server = str(quote.get('serverId') or '')
-        target = self.servers.get(server) if server not in ('', '0') else None
-        return {'ref': target, 'basis': 'unique_server_id'} if target else None
+        return {'ref': target, 'basis': 'local_source'} if target else None
 
     def add(self, row):
         if row['kind'] == 'emoji':
@@ -320,11 +321,8 @@ class AnalysisWriter:
         self.count += 1
         ref = self.count
         reply = self._reply(row)
-        revoked = self.servers.get(str(row.get('revokedServerId'))) if row['kind'] == 'revoke' else None
+        revoked = self.refs.get(row.get('revokedMessageId')) if row['kind'] == 'revoke' else None
         self.refs[row['id']] = ref
-        server = row.get('serverId') or ''
-        if server not in ('', '0'):
-            self.servers[server] = None if server in self.servers else ref
         sender_id = row.get('senderId')
         user = sender_id or ''
         system = row['kind'] in ('system', 'revoke') and user in ('', self.chat['id'])
@@ -342,7 +340,7 @@ class AnalysisWriter:
         ids = row.get('mentions', {}).get('ids', [])
         if ids:
             record['mentions'] = [self.name(value) for value in ids]
-        if row['kind'] == 'revoke' and row.get('revokedServerId'):
+        if row['kind'] == 'revoke':
             record['revokes'] = revoked
             self.links['revokeLinked' if record['revokes'] else 'revokeUnlinked'] += 1
         date, clock = _date(row.get('time'))

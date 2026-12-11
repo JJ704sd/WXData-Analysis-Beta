@@ -56,14 +56,16 @@ def descriptor(row, part):
     filename = row.get('media', {}).get('filename') or '附件'
     expected = ''
     if part:
+        from offline_content import MAX_DEPTH, MAX_RECORD_ITEMS
         indexes = part.split('.')
-        if len(indexes) > 5 or any(not re.fullmatch(r'\d{1,3}', value) for value in indexes):
+        width = len(str(MAX_RECORD_ITEMS - 1))
+        if len(indexes) > MAX_DEPTH or any(len(value) > width or not re.fullmatch('[0-9]+', value) for value in indexes):
             raise ValueError('记录附件编号无效。')
         app = xml if xml.tag == 'appmsg' else xml.find('appmsg')
         record = xml_root(xml_text(app, 'recorditem')) if app is not None else None
         for value in indexes:
             nodes = record.findall('./datalist/dataitem') if record is not None else []
-            if int(value) >= min(len(nodes), 200):
+            if int(value) >= min(len(nodes), MAX_RECORD_ITEMS):
                 raise ValueError('记录附件不存在。')
             node = nodes[int(value)]
             record = xml_root(xml_text(node, 'recordxml') or xml_text(node, 'recorditem'))
@@ -73,9 +75,14 @@ def descriptor(row, part):
     elif kind == 'file':
         expected = xml.findtext('.//appmsg/md5') or xml.findtext('.//appattach/md5') or ''
     else:
-        node = xml.find({'image': 'img', 'video': 'videomsg', 'emoji': 'emoji'}.get(kind, 'none'))
+        tag = {'image': 'img', 'video': 'videomsg', 'emoji': 'emoji'}.get(kind, 'none')
+        node = xml if xml.tag == tag else xml.find('.//emoji' if kind == 'emoji' else tag)
         if node is not None:
             expected = node.get('md5', '')
+    return _media_descriptor(kind, filename, expected)
+
+
+def _media_descriptor(kind, filename, expected):
     if kind not in ('image', 'video', 'file', 'emoji'):
         raise ValueError('这条消息没有可读取的媒体附件。')
     expected = expected.lower() if HASH.fullmatch(expected) else ''
@@ -86,6 +93,16 @@ def descriptor(row, part):
 
 def candidates(snapshot, account_root, group, row, part, kind, filename, expected):
     result = []
+    if kind == 'emoji' and not part:
+        if not expected:
+            return []
+        store = 'business/emoticon'
+        result.append((child(account_root, store, 'Persist', expected[:2], expected), False))
+        if row.get('timestamp') is not None:
+            month = datetime.fromtimestamp(row['timestamp']).strftime('%Y-%m')
+            result.append((child(account_root, 'cache', month, 'Emoticon', expected[:2], expected), False))
+        result.append((child(account_root, store, 'Thumb', expected[:2], expected + '.thumb'), True))
+        return result
     month = datetime.fromtimestamp(row['timestamp']).strftime('%Y-%m')
     group_hash = hashlib.md5(group.encode()).hexdigest()
     if not part and kind in ('image', 'video'):
@@ -128,8 +145,6 @@ def candidates(snapshot, account_root, group, row, part, kind, filename, expecte
                                 result.append((child(account_root, str(path.relative_to(account_root))), False))
                                 if len(result) >= 512:
                                     return sorted(dict.fromkeys(result), key=lambda item: item[1])
-    if kind == 'emoji' and expected:
-        result.append((child(account_root, 'cache', month, 'Emoticon', expected[:2], expected), False))
     if not part and kind in ('image', 'video'):
         result.append((child(account_root, 'cache', month, 'Message', group_hash, 'Thumb', f'{row["localId"]}_{row["timestamp"]}_thumb.jpg'), True))
     return sorted(dict.fromkeys(result), key=lambda item: item[1])
@@ -152,10 +167,20 @@ def image_key(config):
     raise ValueError('图片密钥文件无效或不属于当前账号。')
 
 
-def resolve_local(snapshot, config, group, row, part='', *, recovery=None, destination=None):
+def resolve_local(snapshot, config, group, row, part='', *, recovery=None, destination=None, quoted_sticker_md5=None,
+                  record_item=None):
     from media_container import media_type
     from local_image_keys import ImageKeys
-    kind, filename, expected = descriptor(row, part)
+    if record_item is not None:
+        media = record_item['media']
+        kind, filename, expected = _media_descriptor(record_item['kind'], media['filename'], media['md5'])
+    elif quoted_sticker_md5 is None:
+        kind, filename, expected = descriptor(row, part)
+    else:
+        kind, filename = 'emoji', '表情'
+        expected = quoted_sticker_md5.lower() if HASH.fullmatch(quoted_sticker_md5) else ''
+    if kind == 'emoji' and not expected:
+        return {'status': 'unavailable', 'reason': '表情消息缺少原图摘要，无法匹配本地文件。'}, None
     source = Path(config['sourceRoot']).resolve()
     if source.name == 'db_storage':
         account_root = source.parent
@@ -211,6 +236,18 @@ def resolve_local(snapshot, config, group, row, part='', *, recovery=None, desti
         preview = preview or kind == 'video' and mime.startswith('image/')
         if not preview and expected and hashlib.md5(data).hexdigest() != expected:
             issue = '附件完整性校验不一致，未返回该文件。'; continue
+        details = {}
+        if kind == 'emoji':
+            from io import BytesIO
+            from offline_media_copy import sticker_properties
+            thumb_digest = row.get('media', {}).get('attributes', {}).get('thumbmd5')
+            if preview and thumb_digest and hashlib.md5(data).hexdigest() != thumb_digest.lower():
+                continue
+            try:
+                extension, mime, details = sticker_properties(BytesIO(data))
+            except ValueError as error:
+                issue = str(error)
+                continue
         if kind == 'file' and mime == 'application/octet-stream' and Path(filename).suffix.lower() in ('.txt', '.md', '.csv', '.json', '.log'):
             try:
                 data.decode('utf-8'); mime = 'text/plain'
@@ -219,9 +256,11 @@ def resolve_local(snapshot, config, group, row, part='', *, recovery=None, desti
         if kind != 'file':
             filename = f'{kind}_{row["localId"]}.{extension}'
         result = {'status': 'ready', 'size': len(data), 'mime': mime, 'filename': filename,
-                'kind': kind, 'previewOnly': preview, 'digest': hashlib.sha256(data).hexdigest(),
+                'kind': kind, 'previewOnly': preview, 'digest': hashlib.sha256(data).hexdigest(), **details,
                 **({'reason': '当前仅有缩略图或视频封面，尚未取得完整附件。'} if preview else {})}
         if preview:
+            if kind == 'emoji':
+                result.update(reason='已按表情摘要定位到本机缩略图，原图未取得。', matchBasis='sticker_thumbnail_path')
             if best_preview is None:
                 best_preview = (result, data)
             continue
@@ -237,7 +276,7 @@ def resolve_local(snapshot, config, group, row, part='', *, recovery=None, desti
         result, data = best_preview
         if diagnosis:
             result['localCheck'] = diagnosis
-            result['reason'] = '当前仅有缩略图或视频封面。' + reasons.get(diagnosis['result'], '')
+            result['reason'] = result['reason'] + reasons.get(diagnosis['result'], '')
         return result, data
     return {'status': 'pending', 'reason': reasons.get(diagnosis['result'], issue) if diagnosis else issue,
             **({'localCheck': diagnosis} if diagnosis else {})}, None

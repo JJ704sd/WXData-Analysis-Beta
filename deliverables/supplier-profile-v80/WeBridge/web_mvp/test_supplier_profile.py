@@ -62,15 +62,15 @@ class SupplierProfileTests(unittest.TestCase):
         direct = direct_export(self.base, 'direct', [
             message('d1', '报价是 30 元 <script>alert(1)</script>'),
             message('d2', '我来确认', own=True),
-            message('d3', '第三方报价', senderId='third-party'),
-            message('d4', '时间未知的订单', time=None)])
+            message('d3', '第三方报价.pdf', kind='file', senderId='third-party'),
+            message('d4', '时间未知的订单.pdf', kind='file', time=None)])
         group = formal_export(self.base, 'group', [
             message('g1', '产品报价待确认'),
-            message('g2', '其他人的物流问题', senderId='other-supplier'),
-            message('g3', '我方要求交期', own=True),
-            message('g4', '收到', kind='quote', quote={'message': {'text': '第三方售后投诉',
+            message('g2', '其他人的物流问题.pdf', kind='file', senderId='other-supplier'),
+            message('g3', '我方要求交期.pdf', kind='file', own=True),
+            message('g4', '收到', kind='quote', quote={'message': {'kind': 'file', 'text': '第三方售后投诉',
                                                                     'senderId': 'third-party'}}),
-            message('g5', '附件', kind='file', attachmentContent={'text': '第三方工厂',
+            message('g5', '附件', kind='file', attachmentContent={'filename': '工厂规格书.pdf', 'text': '第三方工厂',
                     'extractionStatus': 'partial', 'requiresReview': True})], mode='group')
         folder, report, rows = self.generate([direct, group], ['direct-conversation', 'group-conversation'],
                                               group_speakers={'group-conversation': ['synthetic-peer']})
@@ -89,15 +89,43 @@ class SupplierProfileTests(unittest.TestCase):
         self.assertEqual(set(dimensions['报价与费用']), {by_id['d1']['evidenceId'], by_id['g1']['evidenceId']})
         self.assertEqual(dimensions['售后与异常'], [])  # third-party quote is context, not a root statement
         self.assertEqual(dimensions['能力与资源'], [])  # attachment author is unknown
+        self.assertEqual(report['supplierFiles'], [{'evidenceId': by_id['g5']['evidenceId'],
+                         'filename': '工厂规格书.pdf', 'extractionStatus': 'partial'}])
         self.assertTrue(report['overview']['messagesWithGaps'])
         page = (folder / 'report.html').read_text(encoding='utf-8')
         self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', page)
         self.assertNotIn('<script>alert(1)</script>', page)
         self.assertIn('id="' + by_id['g1']['evidenceId'] + '"', page)
         self.assertIn('第三方售后投诉', page)
+        self.assertIn('href="#' + by_id['g5']['evidenceId'] + '">工厂规格书.pdf</a>', page)
         self.assertTrue(all(row['sources'][0]['reviewId'] and row['sources'][0]['line'] for row in rows))
         for item in json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))['files']:
             self.assertEqual(item['sha256'], hashlib.sha256((folder / item['path']).read_bytes()).hexdigest())
+
+    def test_confirmed_quote_links_point_to_evidence_in_the_same_chat(self):
+        for client, marker in [('wechat', {'resolutionStatus': 'linked_local_source'}),
+                               ('wecom', {'sourceLinkStatus': 'matched_local_source', 'resolutionStatus': 'embedded'})]:
+            with self.subTest(client=client):
+                def reply(source, status):
+                    return {'kind': 'quote', 'text': '收到', 'quote': {
+                        'sourceMessageId': source, **status, 'message': {'kind': 'text', 'text': '引用正文'}}}
+                current = formal_export(self.base, client + '-a', [
+                    message('s', '供货记录'), message('r', **reply('s', marker)),
+                    message('f', '往来记录', kind='record', record={'items': [
+                        reply('s', marker), reply('other', marker),
+                        reply('s', {'resolutionStatus': 'ambiguous_source'})]})],
+                    client=client, mode='group', chat_id='a')
+                other = formal_export(self.base, client + '-b', [message('s', '同号消息'), message('other', '异群原文')],
+                                      client=client, mode='group', chat_id='b')
+                folder, _, rows = self.generate([current, other], ['a', 'b'], client=client, name=client + '-report')
+                source = next(row for row in rows if row['chatId'] == 'a' and row['messageId'] == 's')
+                link = '<a href="#' + source['evidenceId'] + '">查看被引用的原消息</a>'
+                page = (folder / 'report.html').read_text(encoding='utf-8')
+                self.assertEqual(page.count(link), 2)
+                self.assertEqual(page.count('查看被引用的原消息</a>'), 2)
+                self.assertIn('转发第 1 条 · ' + link, page)
+                self.assertIn('转发第 2 条 · 本报告未收录被引用的原消息', page)
+                self.assertIn('引用正文', page)
 
     def test_no_implicit_group_or_unverified_private_attribution(self):
         direct = direct_export(self.base, 'unknown', [message('d', '报价')], peer=None)
@@ -275,9 +303,9 @@ class SupplierDialogTests(unittest.TestCase):
                             labels = [menu.entrycget(i, 'label') for i in range(menu.index('end') + 1)
                                       if menu.type(i) != 'separator']
                             self.assertIn('供应商画像材料…', labels)
-                            for token in root.tk.call('after', 'info'):
-                                root.after_cancel(token)
                         finally:
+                            for token in root.tk.call('after', 'info'):
+                                root.tk.call('after', 'cancel', token)
                             root.destroy()
 
     def test_group_member_choice_preserves_conversation_boundary(self):

@@ -11,6 +11,7 @@ import time
 import weakref
 
 from wecom_content import leaves
+from offline_media_search import LocalMediaSearch
 
 LIMIT = 100 * 1024 * 1024
 
@@ -19,6 +20,7 @@ class WeComMedia:
     def __init__(self, config):
         source = Path(config['sourceRoot']).resolve()
         self.account = source.parent if source.name == 'Data' else source
+        self.stickers = LocalMediaSearch(config, sticker_client='wecom')
         self.files, self.sizes, self.names = [], defaultdict(list), defaultdict(list)
         self.recovered = 0
         self.indexed = False
@@ -35,6 +37,7 @@ class WeComMedia:
         self.indexed = False
         self.hashes = None
         self.diagnostics.clear()
+        self.stickers.begin_export()
         self.content_search_complete = None
 
     def _cache_files(self):
@@ -163,15 +166,13 @@ class WeComMedia:
                 'recoveredReferences': self.recovered - before, 'networkFetched': False,
                 'contentSearchComplete': self.content_search_complete, 'singleFileLimitBytes': None,
                 'previewDecodeLimitBytes': LIMIT,
+                **({'stickerSearch': self.stickers.stats} if self.stickers.built else {}),
                 'refreshedForExport': True, 'diagnostics': dict(self.diagnostics)}
 
     def attach(self, node, destination, local_extra=b''):
         media, kind = node.get('media', {}), node['kind']
         unavailable = {'status': 'unavailable', 'reasonCode': 'local_cache_not_matched',
                        'reason': '所选企微账号中未找到可验证的本地图片或附件；这不代表客户端从未下载。打开原消息的图片或下载附件后，重新解析此群即可检查新缓存。'}
-        if kind == 'emoji':
-            return {**unavailable, 'reason': '表情为可选内容，未匹配时不影响业务消息保留。'}
-        self._index()
         candidates, linked = [], set()
         for value in leaves(local_extra):
             # Old absolute paths are remapped only at known account subtrees.
@@ -183,6 +184,28 @@ class WeComMedia:
                     if candidate.resolve().is_relative_to(self.account):
                         candidates.append(candidate)
                         linked.add(candidate)
+        if kind == 'emoji':
+            from offline_media_copy import copy_original
+            digest = media.get('md5', '')
+            if not re.fullmatch('[a-fA-F0-9]{32}', digest):
+                return {**unavailable, 'reasonCode': 'missing_sticker_digest', 'reason': '表情消息缺少原图摘要，无法匹配本地文件。'}
+            self.stickers.progress = self.progress
+            def sticker_candidates():
+                yield from candidates
+                yield from self.stickers.paths_for(digest.lower())
+            for path in sticker_candidates():
+                try:
+                    if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(self.account):
+                        continue
+                    asset = copy_original(path, destination, digest, '表情', kind)
+                except (OSError, ValueError):
+                    continue
+                if asset:
+                    self.recovered += 1
+                    return {**asset, 'sourceRelativePath': path.relative_to(self.account).as_posix()}
+            return {**unavailable, 'localCheck': self.stickers.diagnosis(digest.lower()),
+                    'reason': '未在消息指向的缓存或当前账号的表情目录匹配到可读取的表情原图。'}
+        self._index()
         filename = media.get('filename', '')
         for name in (filename, filename + '.temp'):
             candidates.extend(self.names.get(name.casefold(), []))

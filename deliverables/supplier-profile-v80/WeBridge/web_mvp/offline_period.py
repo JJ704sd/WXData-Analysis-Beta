@@ -16,7 +16,7 @@ from offline_chat import ArchiveError, BEIJING, publish_directory
 from offline_daily import (DailyReportError, TOPICS, URGENCY, _checkpoint, _followups,
                            _moment, _primary, _progress, _read_json, _records, _roots,
                            _source, display_text, json_text)
-from offline_images import message_nodes
+from offline_images import message_nodes, message_origin
 
 
 def period_range(start, end):
@@ -43,18 +43,16 @@ def readable_message(row):
     parts = []
     for node, trail, path in message_nodes(row['originalMessage']):
         if trail:
-            parent, envelope = row['originalMessage'], {}
-            for field, index in path:
-                envelope = parent[field]
-                parent = envelope['items'][index] if field == 'record' else envelope['message']
-            parts.append(' / '.join(trail) + ' · ' + (node.get('senderName') or envelope.get('senderName') or '来源身份未知')
-                         + ' · ' + (node.get('time') or envelope.get('time') or '来源时间未知'))
+            origin = message_origin(row['originalMessage'], node, path)
+            sender = origin['senderName'] or ('发送人 ID ' + str(origin['senderId']) if origin['senderId'] else '来源身份未知')
+            parts.append(f"{' / '.join(trail)} · {sender} · {origin['time'] or '来源时间未知'}")
         values = [node.get(field) for field in ('title', 'text', 'description')]
         values += [(node.get('record') or {}).get(field) for field in ('title', 'description')]
-        values += [(node.get('media') or {}).get('filename'), (node.get('asset') or {}).get('filename')]
+        document = node.get('attachmentContent') or {}
+        values += [(node.get('media') or {}).get('filename'), (node.get('asset') or {}).get('filename'),
+                   document.get('filename')]
         values += node.get('links') or []
         parts.extend(dict.fromkeys(str(value) for value in values if value))
-        document = node.get('attachmentContent') or {}
         if document.get('text'):
             parts.append('附件正文（材料内容，保留原作者）：\n' + document['text'])
         for field in ('location', 'contact', 'miniProgram'):

@@ -57,9 +57,22 @@ def compound_file(path, streams):
 
 
 class DocumentExportTests(unittest.TestCase):
+    def test_forwarded_and_quoted_file_provenance(self):
+        unknown = {'kind': 'file'}
+        quoted = {'kind': 'file'}
+        row = {'id': 'm1', 'chatId': 'room', 'chatName': 'Sample', 'senderId': 'forwarder',
+               'senderName': 'Forwarder', 'time': '2026-10-27T12:00:00+08:00',
+               'record': {'items': [unknown, {'kind': 'quote', 'quote': {'senderId': 'author', 'message': quoted}}]}}
+        AttachmentExtractor().attach(row, Path.cwd(), copy_media=False)
+        for node, author in ((unknown, ''), (quoted, 'author')):
+            source = node['attachmentContent']['source']
+            self.assertEqual((source['senderId'], source['senderName'], source['time']), (author, '', ''))
+            self.assertEqual((source['rootSenderId'], source['rootTime']), ('forwarder', row['time']))
+
     def test_encrypted_image_only_and_corrupt_files_keep_separate_states(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder);(root/'assets').mkdir();extractor=AttachmentExtractor()
+        with tempfile.TemporaryDirectory() as folder, AttachmentExtractor() as extractor:
+            root=Path(folder);(root/'assets').mkdir()
+            workers=set()
             for filename,expected in (('encrypted.pdf','encrypted'),('image-only.pdf','no_text'),('broken.docx','failed')):
                 path=root/'assets'/filename
                 if filename=='broken.docx':path.write_bytes(b'not-an-office-file')
@@ -67,9 +80,24 @@ class DocumentExportTests(unittest.TestCase):
                 data=path.read_bytes();row={'id':'synthetic-message','chatId':'R:synthetic','chatName':'合成群','kind':'file',
                     'asset':{'status':'ready','filename':filename,'path':'assets/'+filename,'digest':hashlib.sha256(data).hexdigest(),'size':len(data)}}
                 extractor.attach(row,root,True)
+                workers.add(extractor._process.pid)
                 self.assertEqual(row['attachmentContent']['fileStatus'],'ready')
                 self.assertEqual(row['attachmentContent']['extractionStatus'],expected)
                 self.assertEqual(row['attachmentContent']['text'],'')
+            # A damaged file and two PDFs precede this valid price sheet in the same export.
+            path=root/'assets'/'报价.tsv'
+            data='航线\t备注\r\nSZX\t"周五\r\n截单"\r\nHKG\t'.encode('utf-16')
+            path.write_bytes(data)
+            row={'id':'price','chatId':'R:synthetic','chatName':'合成群','kind':'file',
+                 'asset':{'status':'ready','filename':path.name,'path':'assets/'+path.name,
+                          'digest':hashlib.sha256(data).hexdigest(),'size':len(data)}}
+            extractor.attach(row,root,True)
+            self.assertEqual(workers, {extractor._process.pid})
+            self.assertEqual(row['attachmentContent']['sections'],[
+                {'location':'TSV 第 1 行','text':'航线\t备注'},
+                {'location':'TSV 第 2 至 3 行','text':'SZX\t"周五\n截单"'},
+                {'location':'TSV 第 4 行','text':'HKG\t'},
+            ])
 
     def test_legacy_doc_and_ppt_extract_only_current_structured_text(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -112,7 +140,8 @@ class DocumentExportTests(unittest.TestCase):
             office_file(cache/'requirement.pptx',{'ppt/presentation.xml':'<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst><p:sldId id="1" r:id="r1"/></p:sldIdLst></p:presentation>',
                 'ppt/_rels/presentation.xml.rels':'<Relationships><Relationship Id="r1" Target="slides/slide1.xml"/></Relationships>',
                 'ppt/slides/slide1.xml':'<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><a:p><a:r><a:t>PPT业务需求</a:t></a:r></a:p></p:cSld></p:sld>'})
-            (cache/'requirement.csv').write_bytes('CSV业务需求,交期\r\n订单,周五'.encode('utf8'))
+            (cache/'requirement.csv').write_bytes(
+                'CSV业务需求,报价,备注\r\n"配件,A",001.50,"周五\r\n交付"\r\n尾单,,待定 '.encode('utf-16'))
             files=sorted(cache.iterdir())
             def payload(path):
                 data=path.read_bytes()
@@ -140,6 +169,12 @@ class DocumentExportTests(unittest.TestCase):
             self.assertEqual(len(docs),7)
             ready=[d for d in docs if d['fileStatus']=='ready']
             self.assertEqual(len(ready),6)
+            csv_doc=next(d for d in ready if d['filename']=='requirement.csv')
+            self.assertEqual(csv_doc['sections'],[
+                {'location':'CSV 第 1 行','text':'CSV业务需求,报价,备注'},
+                {'location':'CSV 第 2 至 3 行','text':'"配件,A",001.50,"周五\n交付"'},
+                {'location':'CSV 第 4 行','text':'尾单,,待定 '},
+            ])
             self.assertTrue(all(d['extractionStatus']=='extracted' for d in ready))
             for document in ready:
                 self.assertIn(document['text'],(root/'messages.md').read_text(encoding='utf8'))

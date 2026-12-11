@@ -16,6 +16,7 @@ class ContentQuality:
         self.root = destination
         self.counts = Counter()
         self.quotes = Counter()
+        self.affected_messages = 0
         from offline_recovery_queue import RecoveryQueue
         self.recovery_queue=RecoveryQueue()
 
@@ -35,8 +36,9 @@ class ContentQuality:
         self.csv_stream.close()
 
     def add(self, row):
-        self.recovery_queue.add(row)
+        affected = False
         for node, trail, path in message_nodes(row):
+            self.recovery_queue.add_node(row, node, trail, path)
             codes, reasons, actions = content_issues(node)
             media, asset = node.get('media', {}), node.get('asset') or {}
             document = node.get('attachmentContent') or {}
@@ -47,6 +49,7 @@ class ContentQuality:
                 self.quotes['linked' if linked else 'unlinked'] += 1
             if not codes:
                 continue
+            affected = True
             self.counts.update(codes)
             self.counts['occurrences'] += 1
             entry = {'schemaVersion': 1, 'messageId': row['id'], 'chatId': row['chatId'],
@@ -65,6 +68,8 @@ class ContentQuality:
             self.csv.writerow(map(safe, [entry['messageId'], entry['time'], ' / '.join(trail) or '主消息',
                 entry['kind'], '、'.join(codes), entry['filename'], '；'.join(reasons),
                 '；'.join(entry['actions']), entry['textContext'], entry['sha256']]))
+        self.affected_messages += affected
+        return affected
 
     def finish(self):
         queue=self.recovery_queue.write(self.root)
@@ -72,6 +77,7 @@ class ContentQuality:
                    'quoteLinks': {'linked': self.quotes['linked'], 'unlinked': self.quotes['unlinked'],
                                  'observed': sum(self.quotes.values()),
                                  'meaning': '来源关联覆盖，不是回复率；未关联不代表没有回复。'},
+                   'affectedMessages': self.affected_messages,
                    'jsonlFile': JSONL_FILE, 'csvFile': CSV_FILE, 'readmeFile': README_FILE}
         lines = ['# 内容补齐清单', '',
                  '记录已导出、原件已取得、正文已提取、引用已关联是分别核查的结果。'
@@ -79,7 +85,7 @@ class ContentQuality:
                  '[用表格筛选补齐清单](补齐清单.csv) · [完整证据与节点位置](content-gaps.jsonl)', '',
                  f"[按原件归并的优先清单]({queue['csvFile']})：待补 {queue['uniqueItems']} 项，共 {queue['references']} 处引用；其中 {queue['withoutDigest']} 项无摘要，不按同名合并。", '',
                  '| 缺口 | 处数 |', '| --- | ---: |']
-        labels = {'original_unavailable': '原件未取得（含仅有预览）', 'media_not_checked': '未核查媒体',
+        labels = {'revoke_unlinked': '撤回来源待核', 'original_unavailable': '原件未取得（含仅有预览）', 'media_not_checked': '未核查媒体',
                   'message_partial': '消息结构未完整适配', 'quote_unlinked': '引用来源未关联',
                   'forward_partial': '转发记录未完整读取', 'document_not_checked': '附件正文提取状态未核验',
                   'message_decode_partial': '消息解码未完整'}

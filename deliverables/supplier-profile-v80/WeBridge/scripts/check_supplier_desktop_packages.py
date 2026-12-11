@@ -20,6 +20,7 @@ from offline_desktop import DesktopSession
 from offline_review import REVIEW_CHECKS
 from test_database_adapter import create_shard
 from test_four_exports53 import source_fixture
+from test_private_chat_integration import paired_wecom_source
 from test_wecom_archive import pb
 
 QUOTE = '供应商产品报价30元（合成）'
@@ -30,8 +31,12 @@ def digest(path):
 
 
 def fixture(base, client, mode):
-    config, chat, _ = source_fixture(base, client, mode, count=0)
-    source = Path(config['sourceRoot'])
+    if (client, mode) == ('wecom', 'direct'):
+        source, chat = paired_wecom_source(base)
+        config = {'sourceRoot': str(source)}
+    else:
+        config, chat, _ = source_fixture(base, client, mode, count=0)
+        source = Path(config['sourceRoot'])
     if client == 'wechat':
         create_shard(source, relative='message/message_2.db', group=chat,
                      rows=[{'local': 1000, 'sender': 2, 'time': 1700000020, 'text': QUOTE}])

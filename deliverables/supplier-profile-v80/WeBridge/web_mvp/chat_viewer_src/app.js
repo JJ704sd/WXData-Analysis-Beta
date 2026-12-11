@@ -9,6 +9,9 @@ const state = {chats: [], mode: "all", source: "", client: "", selected: null, m
 const globalSearch = {serial:0, jumpSerial:0, panelSerial:0, controller:null, timer:null, params:null,
   result:null, status:null, autoSignature:"", lastRecover:0, loading:false};
 const colors = ["#6f9bc7", "#78ad9d", "#d7a16f", "#9a8ec4", "#8babc5", "#c28f98", "#87a98b"];
+const attachmentLabels = {image:"图片", file:"文件", emoji:"表情", video:"视频", voice:"语音"};
+const mediaLabels = {...attachmentLabels, unknown:"未识别内容", miniprogram:"小程序"};
+const resultLabels = {...mediaLabels, record:"合并转发", link:"链接", system:"系统消息", invalid:"无法读取", card:"卡片"};
 let toastTimer;
 
 function node(tag, className = "", value = null) {
@@ -210,7 +213,15 @@ async function loadNewer() {
   } catch (error) { if (error.name !== "AbortError" && serial === state.serial && timelineSerial === state.timelineSerial) toast(error.message); }
   finally { if (serial === state.serial && timelineSerial === state.timelineSerial) state.loading = false; }
 }
-async function replaceTimeline(path, target = null) {
+function showTimeline(data, target = null, forwardMatch = null) {
+  state.messages = data.messages; state.older = data.older; state.newer = data.newer ?? null;
+  state.highlighted = target;
+  renderMessages(forwardMatch?.path);
+  const scroll = $("#chat-scroll");
+  if (target !== null) scroll.querySelector(`[data-start="${target}"]`)?.scrollIntoView({block:"center"});
+  else scroll.scrollTop = scroll.scrollHeight;
+}
+async function replaceTimeline(path, target = null, forwardMatch = null) {
   if (!state.selected) return;
   if (state.timelineController) state.timelineController.abort();
   state.timelineController = new AbortController();
@@ -219,13 +230,7 @@ async function replaceTimeline(path, target = null) {
   try {
     const data = await api(path, {signal: state.timelineController.signal});
     if (serial !== state.serial || timelineSerial !== state.timelineSerial) return;
-    state.messages = data.messages; state.older = data.older; state.newer = data.newer ?? null;
-    state.highlighted = target; renderMessages();
-    const scroll = $("#chat-scroll");
-    if (target !== null) {
-      const found = scroll.querySelector(`[data-start="${target}"]`);
-      if (found) found.scrollIntoView({block:"center"});
-    } else scroll.scrollTop = scroll.scrollHeight;
+    showTimeline(data, target, forwardMatch);
   } catch (error) { if (error.name !== "AbortError" && serial === state.serial && timelineSerial === state.timelineSerial) toast(error.message); }
   finally { if (serial === state.serial && timelineSerial === state.timelineSerial) state.loading = false; }
 }
@@ -238,9 +243,9 @@ function jumpToResult(message) {
   if (!state.selected || message.kind === "invalid") return;
   const params = new URLSearchParams({chat:state.selected.key,start:String(message.start),end:String(message.end)});
   if (window.innerWidth <= 760) closeHistorySearch();
-  replaceTimeline(`/api/message-context?${params}`, message.start);
+  return replaceTimeline(`/api/message-context?${params}`, message.start, message.forwardMatch);
 }
-function renderMessages() {
+function renderMessages(forwardPath) {
   const scroll = $("#chat-scroll"); scroll.replaceChildren();
   const intro = node("div", "chat-intro", "按记录顺序展示"); scroll.append(intro);
   if (state.newer !== null) {
@@ -271,16 +276,7 @@ function renderMessages() {
     meta.append(node("span", "sender", message.sender || "发言人未知"), node("time", "", formatTime(message.time)));
     content.append(meta);
     const bubble = node("div", `message-bubble${message.kind === "invalid" ? " invalid-message" : ""}`);
-    if (message.text) bubble.append(node("span", "", message.text));
-    const mediaKinds = {image:"图片", file:"文件", emoji:"表情", video:"视频", voice:"语音", record:"聊天记录", unknown:"未识别内容", miniprogram:"小程序"};
-    if (mediaKinds[message.kind]) appendMedia(bubble, message, mediaKinds[message.kind]);
-    if (message.kind === "link" && message.links?.length) {
-      const linkText = node("div", "message-link-text", message.links[0]); bubble.append(linkText);
-    }
-    if (message.kind === "quote") {
-      const quote = node("div", "message-quote");
-      quote.append(node("strong", "", message.quote?.sender || "引用"), node("span", "", `：${message.quote?.text || "引用内容未完整解析"}`)); bubble.append(quote);
-    }
+    appendMessageContent(bubble, message, message.start === state.highlighted ? forwardPath : null);
     if (!bubble.childNodes.length) bubble.append(node("span", "", "此条消息没有可显示的正文"));
     content.append(bubble);
     if (message.kind !== "invalid") {
@@ -294,11 +290,87 @@ function renderMessages() {
     button.type = "button"; button.addEventListener("click", loadNewer); wrap.append(button); scroll.append(wrap);
   }
 }
+function appendMessageContent(bubble, message, forwardPath) {
+  if (message.title && message.title !== message.text) bubble.append(node("strong", "", message.title));
+  if (message.text && !(message.kind === "emoji" && ["emoji", "表情"].includes(message.text))) bubble.append(node("span", "", message.text));
+  if (message.description && !message.text?.includes(message.description)) {
+    bubble.append(node("div", "message-description", message.description));
+  }
+  if (mediaLabels[message.kind]) appendMedia(bubble, message, mediaLabels[message.kind]);
+  if (message.kind === "link" && message.links?.length) {
+    bubble.append(node("div", "message-link-text", message.links[0]));
+  }
+  const quoted = message.quote;
+  if (message.kind === "quote" || quoted?.kind) {
+    const quote = node("div", "message-quote");
+    const label = attachmentLabels[quoted?.kind];
+    const summary = label && (!quoted.text || quoted.text === quoted.kind) ? label : quoted?.text || "引用内容未完整解析";
+    const sender = quoted?.sender || (quoted?.senderId ? `ID ${quoted.senderId}` : "引用");
+    quote.append(node("strong", "", sender), node("span", "", `：${summary}`));
+    if (label) appendMedia(quote, quoted, label);
+    bubble.append(quote);
+  }
+  if (message.forwardCount || message.forward?.items.length) appendForward(bubble, message, forwardPath);
+  else if (message.kind === "record") bubble.append(node("div", "media-state", "导出中没有可展开的转发条目"));
+}
+function appendForward(host, message, forwardPath) {
+  const details = node("details", "forward-record");
+  const count = message.forward?.items.length ?? message.forwardCount;
+  details.append(node("summary", "", `查看合并转发（${count} 条）`));
+  const content = node("div", "forward-content");
+  details.append(content); host.append(details);
+  const chatKey = state.selected.key;
+  let loaded = false;
+  details.addEventListener("toggle", async () => {
+    if (!details.open || loaded) return;
+    loaded = true;
+    content.textContent = "正在读取转发记录…";
+    try {
+      const record = message.forward || await api(`/api/record?${new URLSearchParams({
+        chat: chatKey, start: message.start, end: message.end, view:"forward"
+      })}`);
+      if (!details.isConnected) return;
+      content.replaceChildren();
+      if (record.title && record.title !== message.text) content.append(node("strong", "", record.title));
+      if (record.description && record.description !== message.description) content.append(node("div", "message-description", record.description));
+      const list = node("ol", "forward-items");
+      for (const [index, item] of record.items.entries()) {
+        const entry = node("li", "forward-item");
+        const sender = item.sender || (item.senderId ? `ID ${item.senderId}` : "原发送人未知");
+        entry.append(node("div", "forward-origin", [sender, item.time].filter(Boolean).join(" · ")));
+        const nextPath = index === forwardPath?.[0] ? forwardPath.slice(1) : null;
+        appendMessageContent(entry, item, nextPath);
+        if (nextPath?.length === 0) entry.classList.add("forward-hit");
+        list.append(entry);
+      }
+      content.append(list);
+      if (forwardPath?.length === 1 && !details.closest("details:not([open])")) {
+        list.children[forwardPath[0]]?.scrollIntoView({block:"center"});
+      }
+    } catch (error) {
+      loaded = false;
+      content.textContent = `读取失败：${error.message}。收起后可重新展开。`;
+    }
+  });
+  if (forwardPath?.length) details.open = true;
+}
 function appendMedia(bubble, message, label) {
   const asset = message.asset || {};
+  if (message.kind === "emoji" && asset.path) {
+    const params = new URLSearchParams({chat: state.selected.key, path: asset.path});
+    const link = node("a", "sticker-preview");
+    link.href = `/api/asset?${params}`; link.target = "_blank"; link.rel = "noopener";
+    const image = node("img", "message-image");
+    image.alt = asset.previewOnly ? "表情缩略图" : asset.animated ? "动态表情" : "表情原图";
+    image.src = link.href; image.loading = "lazy";
+    image.addEventListener("error", () => link.replaceChildren(document.createTextNode("打开表情文件")));
+    link.append(image); bubble.append(link);
+    if (asset.previewOnly) bubble.append(node("div", "media-state", "仅有缩略图"));
+    return;
+  }
   const block = node("div", "message-media"), mediaIcon = node("span", "media-icon"); mediaIcon.append(icon(message.kind === "image" ? "image" : "file"));
   const copy = node("div", "media-copy"); copy.append(node("div", "media-title", asset.filename || label));
-  let status = message.kind === "miniprogram" ? "小程序记录" : asset.path ? (asset.previewOnly ? "本地预览图" : "本地附件") : (asset.reason || "原文件未随导出提供");
+  const status = message.kind === "miniprogram" ? "小程序记录" : asset.path ? (asset.previewOnly ? "本地预览图" : "本地附件") : (asset.reason || (message.kind === "emoji" ? "导出中没有这张表情图片" : "原文件未随导出提供"));
   copy.append(node("div", "media-state", status));
   let url = "";
   if (asset.path) {
@@ -429,23 +501,13 @@ function renderHistoryResults() {
     results.append(node("div", "history-empty", search.total === null ? "当前会话没有聊天记录。" : "没有找到匹配的聊天记录。"));
     return;
   }
-  const labels = {image:"图片", video:"视频", file:"文件", link:"链接", miniprogram:"小程序", emoji:"表情", record:"聊天记录", system:"系统消息", unknown:"未识别内容", invalid:"无法读取"};
   for (const message of search.items) {
     const item = node("button", "history-result"); item.type = "button";
     const meta = node("div", "history-result-meta");
     meta.append(node("span", "history-result-sender", message.kind === "system" ? "系统消息" : message.sender || "发言人未知"), node("span", "history-result-time", `${formatDate(message.time)} ${formatTime(message.time)}`));
-    const preview = message.text || message.asset?.filename || message.quote?.text || message.links?.[0] || `[${labels[message.kind] || "消息"}]`;
-    const body = node("div", "history-result-text"); appendHighlightedText(body, preview, search.parameters?.q || "");
-    item.append(meta, body);
-    const term = (search.parameters?.q || "").toLocaleLowerCase();
-    const quoted = message.quote?.text || "";
-    if (term && !String(preview).toLocaleLowerCase().includes(term) && quoted.toLocaleLowerCase().includes(term)) {
-      const quote = node("div", "history-result-quote"); appendHighlightedText(quote, `引用：${quoted}`, search.parameters.q); item.append(quote);
-    } else if (term && !String(preview).toLocaleLowerCase().includes(term)) {
-      const link = (message.links || []).find((value) => value.toLocaleLowerCase().includes(term));
-      if (link) { const extra = node("div", "history-result-quote"); appendHighlightedText(extra, `链接：${link}`, search.parameters.q); item.append(extra); }
-    }
-    if (labels[message.kind] && !["system","invalid"].includes(message.kind)) item.append(node("span", "history-result-kind", labels[message.kind]));
+    item.append(meta);
+    appendSearchPreview(item, message, search.parameters?.q || "", "history-result-text", "history-result-quote");
+    if (resultLabels[message.kind] && !["system","invalid"].includes(message.kind)) item.append(node("span", "history-result-kind", resultLabels[message.kind]));
     if (message.kind === "invalid") item.disabled = true;
     else item.addEventListener("click", () => jumpToResult(message));
     results.append(item);
@@ -455,11 +517,36 @@ function renderHistoryResults() {
     more.addEventListener("click", () => runHistorySearch(true)); results.append(more);
   }
 }
-function appendHighlightedText(host, text, query) {
-  const value = String(text || ""), needle = String(query || "").toLocaleLowerCase();
+function appendSearchPreview(host, message, query, textClass, matchClass) {
+  const preview = message.text || message.description || message.asset?.filename || message.quote?.text || message.links?.[0] || `[${resultLabels[message.kind] || "消息"}]`;
+  const text = node("div", textClass);
+  appendHighlightedText(text, preview, query);
+  host.append(text);
+  if (message.forwardMatch) {
+    const {path, sender, text: snippet, matchedText} = message.forwardMatch;
+    const position = path.map(index => `第 ${index + 1} 条`).join(" / ");
+    const origin = ["合并转发", position, sender].filter(Boolean).join(" · ");
+    const extra = node("div", matchClass);
+    appendHighlightedText(extra, snippet && snippet !== sender ? `${origin}：${snippet}` : origin, matchedText || query, Boolean(matchedText));
+    host.append(extra);
+    return;
+  }
+  const needle = query.toLocaleLowerCase();
+  if (!needle || preview.toLocaleLowerCase().includes(needle)) return;
+  const fields = [["说明", message.description], ["引用", message.quote?.text], ["文件", message.asset?.filename],
+    ...(message.links || []).map((link) => ["链接", link])];
+  const match = fields.find(([, value]) => value?.toLocaleLowerCase().includes(needle));
+  if (match) {
+    const extra = node("div", matchClass);
+    appendHighlightedText(extra, `${match[0]}：${match[1]}`, query);
+    host.append(extra);
+  }
+}
+function appendHighlightedText(host, text, query, exact = false) {
+  const value = String(text || ""), needle = exact ? query : String(query || "").toLocaleLowerCase();
   if (!needle) { host.textContent = value; return; }
-  const lower = value.toLocaleLowerCase(); let index = 0, match;
-  while ((match = lower.indexOf(needle, index)) !== -1) {
+  const searchable = exact ? value : value.toLocaleLowerCase(); let index = 0, match;
+  while ((match = searchable.indexOf(needle, index)) !== -1) {
     host.append(document.createTextNode(value.slice(index, match)), node("mark", "", value.slice(match, match + needle.length)));
     index = match + needle.length;
   }
@@ -483,6 +570,16 @@ function globalParameters() {
   return {q:$("#global-query").value.trim(),scope:$("#global-scope").value,client:$("#global-client").value,source:$("#global-source").value,
     category:$("#global-category").value,sender:$("#global-sender").value.trim(),
     from:$("#global-from").value,to:$("#global-to").value};
+}
+function globalSearchEnabled(parameters) {
+  return Boolean(parameters.q || parameters.category !== "all");
+}
+function showGlobalPrompt() {
+  if (globalSearch.controller) globalSearch.controller.abort();
+  globalSearch.serial++; globalSearch.loading = false; globalSearch.params = null; globalSearch.result = null; globalSearch.autoSignature = "";
+  $("#global-caption").textContent = "搜索已接入的群聊和私聊";
+  $("#global-results").replaceChildren(node("div", "global-empty", "输入关键词，或在“更多筛选”中选择记录类型。"));
+  $("#global-pagination").hidden = true;
 }
 function closeGlobalSearch() {
   if (globalSearch.controller) globalSearch.controller.abort();
@@ -544,7 +641,7 @@ async function pollGlobalIndex(panelSerial) {
 }
 async function runGlobalSearch(page = 1) {
   const parameters = globalParameters();
-  if (!parameters.q) { $("#global-caption").textContent = "请输入要搜索的内容"; $("#global-query").focus(); return; }
+  if (!globalSearchEnabled(parameters)) { showGlobalPrompt(); $("#global-query").focus(); return; }
   if (globalSearch.controller) globalSearch.controller.abort();
   globalSearch.controller = new AbortController(); const serial = ++globalSearch.serial;
   globalSearch.params = parameters; globalSearch.autoSignature = ""; globalSearch.loading = true;
@@ -576,22 +673,16 @@ function renderGlobalResults() {
     host.append(node("div", "global-empty", incomplete ? "已准备的会话中没有匹配记录，索引完成后会更新结果。" : "没有找到匹配的聊天记录。"));
     renderGlobalPagination(); return;
   }
-  const labels = {image:"图片",video:"视频",file:"文件",link:"链接",miniprogram:"小程序",emoji:"表情",record:"聊天记录",system:"系统消息",unknown:"未识别内容"};
-  const query = globalSearch.params?.q || "", needle = query.toLocaleLowerCase();
+  const query = globalSearch.params?.q || "";
   for (const item of data.items) {
     const button = node("button", "global-result"); button.type = "button";
     const top = node("div", "global-result-top");
     top.append(node("span", "global-result-chat", item.chatName),node("span", "global-result-source", clientLabel(item.client)));
     const meta = node("div", "global-result-meta");
     meta.append(node("span", "", `${item.chatKind === "group" ? "群聊" : "私聊"} · ${item.sender}`),node("span", "", `${formatDate(item.time)} ${formatTime(item.time)}`));
-    const preview = item.text || item.asset?.filename || item.quote?.text || item.links?.[0] || `[${labels[item.kind] || "消息"}]`;
-    const text = node("div", "global-result-text"); appendHighlightedText(text, preview, query); button.append(top,meta,text);
+    button.append(top, meta);
+    appendSearchPreview(button, item, query, "global-result-text", "global-result-extra");
     button.append(node("div", "global-result-origin", [item.source, item.origin].filter(Boolean).join(" · ")));
-    if (needle && !String(preview).toLocaleLowerCase().includes(needle)) {
-      const candidates = [["引用",item.quote?.text],["文件",item.asset?.filename],["链接",...(item.links || [])],["说明",item.description]];
-      const match = candidates.flatMap(([label,...values]) => values.map((value) => [label,value])).find(([,value]) => String(value || "").toLocaleLowerCase().includes(needle));
-      if (match) { const extra = node("div", "global-result-extra"); appendHighlightedText(extra, `${match[0]}：${match[1]}`, query); button.append(extra); }
-    }
     button.addEventListener("click", () => jumpGlobalResult(item)); host.append(button);
   }
   renderGlobalPagination();
@@ -623,11 +714,8 @@ async function jumpGlobalResult(item) {
     const expected = state.serial + 1; await selectChat(chat,true);
     if (jumpSerial !== globalSearch.jumpSerial || state.serial !== expected) return;
     if (state.timelineController) state.timelineController.abort();
-    state.timelineSerial++; state.loading = false; state.messages = context.messages;
-    state.older = context.older; state.newer = context.newer; state.highlighted = context.target;
-    renderMessages();
-    const match = $("#chat-scroll").querySelector(`[data-start="${context.target}"]`);
-    if (match) match.scrollIntoView({block:"center"});
+    state.timelineSerial++; state.loading = false;
+    showTimeline(context, context.target, item.forwardMatch);
     if (window.innerWidth <= 760) closeGlobalSearch();
     else renderGlobalResults();
   } catch (error) {
@@ -639,11 +727,11 @@ document.querySelectorAll("[data-mode]").forEach((button) => button.addEventList
 $("#open-global-search").addEventListener("click", () => { if ($("#global-panel").hidden) openGlobalSearch(); else closeGlobalSearch(); });
 $("#close-global-search").addEventListener("click", closeGlobalSearch);
 $("#global-search-form").addEventListener("submit", (event) => { event.preventDefault(); runGlobalSearch(1); });
-for (const selector of ["#global-scope","#global-client","#global-source"]) $(selector).addEventListener("change", () => { if ($("#global-query").value.trim()) runGlobalSearch(1); });
-$("#global-apply-filters").addEventListener("click", () => { $("#global-more").open = false; if ($("#global-query").value.trim()) runGlobalSearch(1); });
+for (const selector of ["#global-scope","#global-client","#global-source"]) $(selector).addEventListener("change", () => { if (globalSearchEnabled(globalParameters())) runGlobalSearch(1); });
+$("#global-apply-filters").addEventListener("click", () => { $("#global-more").open = false; runGlobalSearch(1); });
 $("#global-clear-filters").addEventListener("click", () => {
   $("#global-category").value = "all"; $("#global-sender").value = ""; $("#global-from").value = ""; $("#global-to").value = "";
-  $("#global-more").open = false; if ($("#global-query").value.trim()) runGlobalSearch(1);
+  $("#global-more").open = false; runGlobalSearch(1);
 });
 $("#global-retry").addEventListener("click", async () => {
   $("#global-retry").disabled = true;

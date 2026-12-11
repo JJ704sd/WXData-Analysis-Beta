@@ -2,7 +2,7 @@
 name: local-wecom-private-analysis
 description: 使用本地企业微信私聊解析入口，按用户选择的内部同事或外部联系人和日期范围生成可复核材料，并在宿主分析后管理带证据的个人画像候选；不用于群聊、公众号或系统通知。
 metadata:
-  version: "1.20.14"
+  version: "1.20.17"
   description_zh: "企微私聊解析、人工复核、宿主分析和画像候选管理。"
   description_en: "Analyze selected local WeCom direct conversations and review evidence-backed profile candidates."
   client: "wecom"
@@ -21,9 +21,17 @@ metadata:
 
 只有含人工复核记录的正式私聊导出才能进入画像材料准备。`parsed`、`awaiting_review`、窗口启动、文件生成和结构校验通过都不等于用户已确认。
 
+指定联系人时只发起一次 `Parse`。宿主工具转为后台任务后，先用其任务结果接口等待；脚本已经返回时，保存原回执的完整 `resultFile`，后续查进度读取该路径，不猜文件名或再次解析。
+
+- `waiting`：原请求仍在处理，继续查同一回执；一次等待结束不代表解析失败。
+- `awaiting_review`：预览已就绪，交由用户复核；`ok=false` 不表示失败。即使 `reviewConfirmed=true`，也只说明复核已保存，仍须用户完成正式导出；此时不运行 `ProfilePrepare`。
+- `needs_source` / `needs_chat`：在已打开窗口补齐配置或明确联系人，沿用原请求；不新建重复请求或改读其他账号。
+- `completed`：核对本次回执的 `humanReview.status=confirmed` 及 `exportFiles`，并确认文件存在，才能报告正式导出完成。进入宿主分析还需符合下节的材料读取范围。
+- `failed`：报告本次错误，保留已有结果；普通解析失败不自动取钥、切换客户端或清空缓存。
+
 ## 宿主分析与画像
 
-复核后的导出由用户指定给宿主模型读取。脚本不调用新的模型 API，也不替宿主模型解释聊天。先运行 `ProfilePrepare` 生成请求包，只读取返回的 `materialFiles` 中全部必要分段；若 `currentProfileFile` 非空，同时读取已确认的基线画像。`sourceFiles` 为程序维护的来源索引，不应代替指定分段阅读。宿主生成候选 JSON 后，可在对应材料窗口点击“导入候选并复核”，或继续运行 `ProfileStage`；候选必须包含 `coveredChunks`，并按 spec 使用 `observations`、`subject`、`category`、`basis` 和真实 `evidence` 引用。没有引用、跨账号/联系人引用、漏读必要分段或基线过期时应让校验失败并修正候选。
+复核后的导出由用户指定给宿主模型读取。脚本不调用新的模型 API，也不替宿主模型解释聊天。先运行 `ProfilePrepare` 生成请求包，只读取返回的 `materialFiles` 中全部必要分段；若 `currentProfileFile` 非空，同时读取已确认的基线画像。`sourceFiles` 为程序维护的来源索引，不应代替指定分段阅读。宿主生成候选 JSON 后，可在对应材料窗口点击“导入候选并复核”，或继续运行 `ProfileStage`；候选必须包含 `coveredChunks`，并按 spec 使用 `observations`、`subject`、`category`、`basis` 和真实 `evidence` 引用。没有引用、跨账号/联系人引用或漏读必要分段时，应依据实际材料修正候选。若候选基线与请求不一致，核对是否选错请求；若当前正式画像已更新，重新运行 `ProfilePrepare`，读取新请求、全部必要分段及新基线后重新分析。不要只改 `baseRevision` 来重交旧结论，也不要改写请求或源材料以通过校验。
 
 候选至少要把请求中的基线和材料定位原样带回，不能凭记忆重命名文件：
 

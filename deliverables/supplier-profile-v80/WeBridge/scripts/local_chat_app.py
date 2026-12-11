@@ -1591,7 +1591,12 @@ class ChatApp:
         stamp = datetime.fromisoformat(value['snapshotTime']).astimezone(BEIJING).strftime('%Y-%m-%d %H:%M:%S')
         self.resumed_snapshot = stamp if restored else ''
         self.subtitle.set(value['message'] + ' · 副本时间 ' + stamp + '（北京时间）')
-        self.status.set(self.ui_text('已列出全部本地群聊；选择群 ID 后解析，人工确认后导出。') + (' ' + value['notice'] if value.get('notice') else ''))
+        if self.session.conversation_mode == 'direct':
+            message = (f'已识别 {len(self.groups)} 个私聊会话，勾选联系人后点击解析。' if self.groups else
+                       '已读取本地数据，未找到能确认联系人的私聊会话。')
+        else:
+            message = '已列出全部本地群聊；选择群 ID 后解析，人工确认后导出。'
+        self.status.set(message + (' ' + value['notice'] if value.get('notice') else ''))
         if self.restored_selection_pending:
             self.status.set(f'已恢复 {len(self.selected_chats)} 个勾选，尚未开始解析；请调整范围，点击解析后确认本次数量。')
         self.result_text.set(('已保存文件：' + str(self.batch_output)) if self.batch_output
@@ -1652,9 +1657,15 @@ class ChatApp:
             choices = [group for group in choices if self.review_label(group['id']) == label]
         self.group_title.set(f'{scope} · {len(choices)} 个' if scope != self.ui_text('全部群聊') else
                              f"{self.ui_text('匹配群聊 · ')}{len(choices)} 个" if query else f"{self.ui_text('全部本地群聊 · ')}{len(choices)} 个")
-        self.group_hint.set((self.ui_text('已完成群可立即阅读；本次队列固定。\n勾选用于下次解析或导出。') if self.batch_running else
-                            '表头勾选可全选/取消；更多中可反选。\n搜索保留隐藏勾选，回车只定位。') if choices else
-                            self.ui_text('没有匹配群聊；切换“全部群聊”或清除搜索。已有勾选保留。'))
+        if not self.groups and self.session.conversation_mode == 'direct' and self.session.archive:
+            hint = '请在“账号设置”核对账号，确认客户端已有私聊记录后刷新。'
+        elif not choices:
+            hint = self.ui_text('没有匹配群聊；切换“全部群聊”或清除搜索。已有勾选保留。')
+        elif self.batch_running:
+            hint = self.ui_text('已完成群可立即阅读；本次队列固定。\n勾选用于下次解析或导出。')
+        else:
+            hint = '表头勾选可全选/取消；更多中可反选。\n搜索保留隐藏勾选，回车只定位。'
+        self.group_hint.set(hint)
         name_font = tkfont.Font(font=ttk.Style(self.root).lookup('Treeview', 'font'))
         name_width, id_width = 220, 150
         for group in choices:
@@ -2197,8 +2208,8 @@ class ChatApp:
         selection = self.browser.tree.selection()
         row = self.browser.rows.get(selection[0], {}) if selection else {}
         asset = row.get('asset', {})
-        if asset.get('status') != 'ready' and row.get('record'):
-            pending = list(reversed(row['record']['items']))
+        if asset.get('status') != 'ready' and (row.get('record') or row.get('inlineMedia')):
+            pending = list(reversed(row.get('inlineMedia') or row['record']['items']))
             while pending:
                 child = pending.pop()
                 candidate = child.get('asset', {})

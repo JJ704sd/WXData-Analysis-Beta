@@ -9,6 +9,7 @@ import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
+from xml.sax.saxutils import escape
 
 from database_snapshot import prepare_snapshot
 from offline_chat import BEIJING, LocalArchive, date_range, discover, workbench_source
@@ -88,6 +89,43 @@ class OfflineChatTests(unittest.TestCase):
             self.assertIn(row['id'], markdown)
         self.assertEqual(report['messageExports'], {'jsonl': 'messages.jsonl', 'json': 'messages.json', 'md': 'messages.md'})
         self.assertTrue({'messages.json', 'messages.md'} <= {item['path'] for item in report['artifacts']})
+
+    def test_embedded_quote_emoji_uses_its_own_digest_and_marks_thumbnail(self):
+        from io import BytesIO
+        from PIL import Image
+        account = self.base / 'quoted-sticker-account'
+        source = account / 'db_storage'
+        source.mkdir(parents=True)
+        create_metadata(source)
+        with BytesIO() as stream:
+            Image.new('RGB', (3, 2), 'green').save(stream, 'PNG')
+            image = stream.getvalue()
+        original_md5 = hashlib.md5(image).hexdigest()
+        thumbnail_md5 = hashlib.md5(b'quoted-sticker-preview').hexdigest()
+        original = account / 'business/emoticon/Persist' / original_md5[:2] / original_md5
+        thumbnail = account / 'business/emoticon/Thumb' / thumbnail_md5[:2] / (thumbnail_md5 + '.thumb')
+        original.parent.mkdir(parents=True)
+        thumbnail.parent.mkdir(parents=True)
+        original.write_bytes(image)
+        thumbnail.write_bytes(image)
+
+        def quote(digest):
+            emoji = '<msg><emoji md5="' + digest + '" meaning="引用表情"/></msg>'
+            return ('<msg><appmsg><type>57</type><title>引用</title><refermsg><type>47</type>'
+                    '<content>' + escape(emoji) + '</content></refermsg></appmsg></msg>')
+
+        create_shard(source, rows=[{'local': 1, 'type': 49, 'text': quote(original_md5)},
+                                   {'local': 2, 'type': 49, 'text': quote(thumbnail_md5)}])
+        destination = self.base / 'quoted-sticker-export'
+        report = LocalArchive(source, SELF, {'sourceRoot': str(source)}).export(
+            destination, chat_id=GROUP, copy_media=True)
+        rows = [json.loads(line) for line in (destination / 'messages.jsonl').read_text(encoding='utf8').splitlines()]
+        original_quote, thumbnail_quote = [row['quote']['message'] for row in rows]
+        self.assertEqual((destination / original_quote['asset']['path']).read_bytes(), image)
+        self.assertFalse(original_quote['asset']['previewOnly'])
+        self.assertEqual((destination / thumbnail_quote['asset']['path']).read_bytes(), image)
+        self.assertTrue(thumbnail_quote['asset']['previewOnly'])
+        self.assertEqual(report['mediaStatuses'], {'ready': 1, 'preview_only': 1})
 
     def test_empty_date_range_is_valid_in_all_message_formats(self):
         archive = self.archive([{'text': 'old record'}])
@@ -181,9 +219,14 @@ class OfflineChatTests(unittest.TestCase):
         self.assertTrue(all(row['rawColumns'] for row in data))
 
     def test_sender_and_structured_mentions_distinct_from_text(self):
+        embedded = '<msgsource><atuserlist>notify@all</atuserlist></msgsource>'
+        quote = ('<msg><appmsg><type>57</type><refermsg><type>47</type>'
+                 '<content><msg><emoji/>' + embedded + '</msg></content></refermsg></appmsg></msg>')
         archive = self.archive([
             {'local': 1, 'sender': 1, 'text': '@合成联系人 纯文本', 'source': '<msgsource/>'},
-            {'local': 2, 'sender': 2, 'text': 'hello', 'source': f'<msgsource><atuserlist>{SELF},notify@all</atuserlist></msgsource>'}])
+            {'local': 2, 'sender': 2, 'text': 'hello', 'source': f'<msgsource><atuserlist>{SELF},notify@all</atuserlist></msgsource>'},
+            {'local': 3, 'type': 47, 'text': '<msg><emoji/><wrapper>' + embedded + '</wrapper></msg>'},
+            {'local': 4, 'type': 49, 'text': quote}])
         archive.export(self.destination, chat_id=GROUP)
         data = self.read()
         self.assertEqual(data[0]['direction'], 'outgoing')
@@ -193,6 +236,9 @@ class OfflineChatTests(unittest.TestCase):
         self.assertEqual(data[1]['direction'], 'incoming')
         self.assertTrue(data[1]['mentions']['self'])
         self.assertTrue(data[1]['mentions']['everyone'])
+        self.assertEqual(data[2]['mentions']['ids'], ['notify@all'])
+        self.assertEqual(data[3]['mentions']['ids'], [])
+        self.assertEqual(data[3]['quote']['message']['kind'], 'emoji')
 
     def test_local_media_search_recovers_exact_image_from_other_cache_location(self):
         from test_windows_media import PNG
@@ -303,6 +349,41 @@ class OfflineChatTests(unittest.TestCase):
         self.assertEqual(report['mediaStatuses'], {'ready': 1})
         self.assertEqual(report['localMediaSearch']['recoveredReferences'], 1)
 
+    def test_empty_emoji_quote_links_only_matching_unique_source(self):
+        from test_windows_media import PNG
+        account = self.base / 'empty-emoji-quote-account'
+        source = account / 'db_storage'
+        source.mkdir(parents=True)
+        digest = hashlib.md5(PNG).hexdigest()
+        sticker = account / 'business/emoticon/Persist' / digest[:2] / digest
+        sticker.parent.mkdir(parents=True)
+        sticker.write_bytes(PNG)
+
+        def quote(server, sender=PEER, source_type=47):
+            return ('<msg><appmsg><type>57</type><title>引用表情</title><refermsg><type>' +
+                    str(source_type) + '</type><svrid>' + str(server) + '</svrid><fromusr>' +
+                    sender + '</fromusr><content/></refermsg></appmsg></msg>')
+
+        archive = self.archive([
+            {'local': 1, 'server': 10, 'sender': 2, 'type': (57 << 32) | 47,
+             'text': '<msg><emoji md5="' + digest + '"/></msg>'},
+            {'local': 2, 'server': 20, 'sender': 1, 'type': 49, 'text': quote(10)},
+            {'local': 3, 'server': 30, 'sender': 1, 'type': 49, 'text': quote(99)},
+            {'local': 4, 'server': 40, 'sender': 1, 'type': 49, 'text': quote(10, SELF)},
+            {'local': 5, 'server': 11, 'sender': 2, 'type': 1, 'text': '非表情来源'},
+            {'local': 6, 'server': 50, 'sender': 1, 'type': 49, 'text': quote(11)}],
+            config={'sourceRoot': str(source)})
+        report = archive.export(self.destination, chat_id=GROUP, copy_media=True)
+        original, linked, missing, sender_conflict, _, type_conflict = self.read()
+        self.assertEqual(linked['quote']['resolutionStatus'], 'linked_local_source')
+        self.assertEqual(linked['quote']['message']['kind'], 'emoji')
+        self.assertEqual(linked['quote']['message'].get('asset'), original['asset'])
+        self.assertEqual(missing['quote']['resolutionStatus'], 'source_not_found')
+        self.assertEqual(sender_conflict['quote']['resolutionStatus'], 'source_sender_conflict')
+        self.assertEqual(type_conflict['quote']['resolutionStatus'], 'source_type_conflict')
+        self.assertNotIn('asset', missing['quote']['message'])
+        self.assertEqual(sum(report['mediaStatuses'].values()), 1)
+
     def test_quote_source_rejects_conflicts_duplicates_absent_and_cyclic_ids(self):
         def quote(server, sender=SELF):
             return '<msg><appmsg><type>57</type><title>合成回复</title><refermsg><type>0</type><svrid>' + str(server) + '</svrid><fromusr>' + sender + '</fromusr><content/></refermsg></appmsg></msg>'
@@ -383,7 +464,8 @@ class OfflineChatTests(unittest.TestCase):
                                 {'local': 2, 'text': '=HYPERLINK("evil")'}])
         archive.export(self.destination, chat_id=GROUP)
         page = (self.destination / 'chat.html').read_text(encoding='utf-8')
-        self.assertNotIn('<script>', page)
+        self.assertNotIn('<script>alert(1)</script>', page)
+        self.assertEqual(page.count('<script>'), 1)
         self.assertIn('&lt;script&gt;', page)
         self.assertIn("default-src 'none'", page)
         self.assertIn("'=HYPERLINK", (self.destination / 'messages.csv').read_text(encoding='utf-8-sig'))

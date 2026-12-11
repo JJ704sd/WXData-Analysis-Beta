@@ -1,6 +1,7 @@
 """Build or check the standard-library viewer bundled in the desktop executable."""
 import argparse
 from pathlib import Path
+import re
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -12,8 +13,8 @@ def content():
     index = (SOURCE / 'global_search.py').read_text(encoding='utf-8')
     app = (SOURCE / 'app.py').read_text(encoding='utf-8')
     future = 'from __future__ import annotations\n'
-    module_import = 'from global_search import GlobalSearchIndex, searchable_fields, source_fingerprint\n'
-    if index.count(future) != 1 or app.count(future) != 1 or app.count(module_import) != 1:
+    app, imports = re.subn(r'^from global_search import [\w, ]+\n', '', app, flags=re.MULTILINE)
+    if index.count(future) != 1 or app.count(future) != 1 or imports != 1:
         raise ValueError('Viewer sources no longer match the bundler contract')
     assets = {name: (SOURCE / name).read_text(encoding='utf-8')
               for name in ('index.html', 'app.js', 'style.css')}
@@ -22,7 +23,7 @@ def content():
             'from __future__ import annotations\n\n'
             f'_BUNDLED_ASSETS = {assets!r}\n\n'
             + index.replace(future, '', 1) + '\n\n'
-            + app.replace(future, '', 1).replace(module_import, '', 1))
+            + app.replace(future, '', 1))
 
 
 def main():

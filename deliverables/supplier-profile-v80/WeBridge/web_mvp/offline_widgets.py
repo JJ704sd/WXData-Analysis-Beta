@@ -133,6 +133,8 @@ class MessageBrowser(ttk.Frame):
             if row.get('quote'):
                 quote = row['quote']
                 insert({**quote['message'], 'senderName': quote['message'].get('senderName') or quote.get('senderName') or '引用来源'}, item, depth + 1)
+            for child in row.get('inlineMedia', []):
+                insert(child, item, depth + 1)
             for child in row.get('record', {}).get('items', []):
                 insert(child, item, depth + 1)
             return item
@@ -219,6 +221,8 @@ class MessageBrowser(ttk.Frame):
                         self.detail.insert('end', '图片未能显示：' + str(error) + '\n', 'notice')
                 self._button('打开附件' if row['kind'] == 'file' else '打开本地文件', lambda a=asset: self.open_attachment(a))
                 self.detail.insert('end', '\n')
+        for child in row.get('inlineMedia', []):
+            self._render(child, depth + 1, budget)
         record = row.get('record')
         document = row.get('attachmentContent')
         if document:

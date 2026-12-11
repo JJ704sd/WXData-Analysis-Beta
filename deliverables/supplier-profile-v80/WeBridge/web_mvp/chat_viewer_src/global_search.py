@@ -18,27 +18,118 @@ from zipfile import BadZipFile
 
 MAX_ROW = 32 * 1024 * 1024
 SEPARATOR = "\x1f"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 PAGE_SIZE = 40
+
+
+def search_filters(parameters):
+    category = parameters.get("category", "all")
+    if category not in ("all", "file", "media", "emoji", "record", "link", "miniprogram"):
+        raise ValueError("未知的消息类型")
+    start, end = parameters.get("from", ""), parameters.get("to", "")
+    for value in (start, end):
+        if value:
+            try:
+                if date.fromisoformat(value).isoformat() != value:
+                    raise ValueError()
+            except ValueError:
+                raise ValueError("日期格式无效") from None
+    if start and end and start > end:
+        raise ValueError("开始日期不能晚于结束日期")
+    return category, start, end
+
+
+def _file_names(row):
+    media = row.get("media") if isinstance(row.get("media"), dict) else {}
+    asset = row.get("asset") if isinstance(row.get("asset"), dict) else {}
+    return media.get("filename"), asset.get("filename")
 
 
 def searchable_fields(row):
     quote = row.get("quote") if isinstance(row.get("quote"), dict) else {}
     quoted = quote.get("message") if isinstance(quote.get("message"), dict) else {}
-    media = row.get("media") if isinstance(row.get("media"), dict) else {}
-    asset = row.get("asset") if isinstance(row.get("asset"), dict) else {}
     links = row.get("links") if isinstance(row.get("links"), list) else []
     return [str(value or "") for value in (row.get("text"), row.get("description"),
-            quoted.get("text"), media.get("filename"), asset.get("filename"), *links)]
+            quoted.get("text"), *_file_names(row), *links)]
 
 
-def excerpt(value, query, limit):
+def forward_fields(record, parent=()):
+    """Index each visible forward entry and its quote with their own author and position."""
+    if not isinstance(record, dict) or not isinstance(record.get("items"), list):
+        return
+    for index, item in enumerate(record["items"]):
+        if not isinstance(item, dict):
+            continue
+        path = (*parent, index)
+        sender = item.get("senderName") or item.get("senderId") or ""
+        nested = item.get("record")
+        values = [item.get(key) for key in ("title", "text", "description", "senderName", "senderId")]
+        values.extend(_file_names(item))
+        if isinstance(nested, dict):
+            values.extend((nested.get("title"), nested.get("description")))
+        if item.get("kind") == "link" and isinstance(item.get("links"), list):
+            values.extend(item["links"][:1])
+        if any(values):
+            yield {"path": path, "sender": str(sender), "values": list(dict.fromkeys(str(v) for v in values if v))}
+        quote = item.get("quote")
+        if isinstance(quote, dict) and isinstance(quote.get("message"), dict):
+            quoted = quote["message"]
+            name = quote.get("senderName") or quoted.get("senderName")
+            sender_id = quote_sender_id(quote, quoted)
+            values = [quoted.get("text"), name, sender_id, *_file_names(quoted)]
+            if any(values):
+                yield {"path": path, "sender": str(name or sender_id), "values": list(dict.fromkeys(str(v) for v in values if v))}
+        yield from forward_fields(nested, path)
+
+
+def quote_sender_id(quote, quoted):
+    ids = (str(sender) for sender in (quoted.get("senderId"), quote.get("senderId")) if sender)
+    return next((sender for sender in ids if not sender.endswith("@chatroom")), "")
+
+
+def forward_match(entries, query):
+    wanted = query.casefold()
+    for entry in entries:
+        for value in entry["values"]:
+            span = match_span(value, wanted)
+            if span:
+                start, end = span
+                return {"path": entry["path"], "sender": entry["sender"],
+                        "text": excerpt(value, query, 240, span), "matchedText": value[start:end]}
+    return None
+
+
+def match_span(value, wanted):
+    """Map a case-folded match back to the original text, including expansions like ß → ss."""
+    folded = value.casefold()
+    offset = folded.find(wanted)
+    if offset < 0:
+        return None
+    stop = offset + len(wanted)
+    if len(folded) == len(value):
+        return offset, stop
+    pos = 0
+    for index, char in enumerate(value):
+        after = pos + len(char.casefold())
+        if pos <= offset < after:
+            start = index
+        if after >= stop:
+            return start, index + 1
+        pos = after
+
+
+def excerpt(value, query, limit, span=None):
     value = str(value or "")
     if len(value) <= limit:
         return value
-    position = value.casefold().find(query.casefold()) if query else -1
-    start = max(0, position - limit // 3) if position >= 0 else 0
-    return ("…" if start else "") + value[start:start + limit] + ("…" if start + limit < len(value) else "")
+    span = span or (match_span(value, query.casefold()) if query else None)
+    start, end = 0, limit
+    if span:
+        match_start, match_end = span
+        padding = min(limit // 3, max(0, limit - (match_end - match_start)))
+        start = max(0, match_start - padding)
+        end = max(start + limit, match_end)
+    return ("…" if start else "") + value[start:end] + ("…" if end < len(value) else "")
 
 
 def source_fingerprint(chat):
@@ -144,8 +235,14 @@ class GlobalSearchIndex:
         with self._connection() as con:
             existing = con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='index_meta'").fetchone()
             if existing:
-                row = con.execute("SELECT version FROM index_meta LIMIT 1").fetchone()
-                if row is None or row["version"] != SCHEMA_VERSION:
+                version = self._version(con)
+                if version == 2:
+                    # Hide the old projection atomically. The worker already replaces
+                    # each chat's records when rebuilding it from the source export.
+                    con.execute("UPDATE sources SET status='pending',active=0,processed=0,indexed=0,skipped=0,error=''")
+                    con.execute("UPDATE index_meta SET version=?", (SCHEMA_VERSION,))
+                    con.commit()
+                elif version != SCHEMA_VERSION:
                     raise ValueError("本地搜索索引版本不兼容，请使用独立的数据目录")
             con.execute("PRAGMA journal_mode=WAL")
             con.executescript("""
@@ -169,11 +266,18 @@ class GlobalSearchIndex:
                 con.execute("INSERT INTO index_meta VALUES(?)", (SCHEMA_VERSION,))
             create_search_acceleration(con)
 
+    @staticmethod
+    def _version(con):
+        row = con.execute("SELECT version FROM index_meta LIMIT 1").fetchone()
+        return row[0] if row else None
+
     def _sync(self, recover=False, retry_errors=False):
         self.catalog.refresh()
         with self.catalog.lock:
             chats = list(self.catalog.chats.values())
         with self._connection() as con:
+            if self._version(con) != SCHEMA_VERSION:
+                return
             con.execute("UPDATE sources SET active=0")
             for chat in chats:
                 try:
@@ -298,6 +402,10 @@ class GlobalSearchIndex:
                         skipped += 1
                         continue
                     fields = searchable_fields(row)
+                    forwarded = list(forward_fields(row.get("record")))
+                    searchable = SEPARATOR.join(value.casefold() for value in fields)
+                    if forwarded:
+                        searchable += SEPARATOR + SEPARATOR.join(value.casefold() for entry in forwarded for value in entry["values"])
                     when = str(row.get("time") or "")
                     day = when[:10]
                     try:
@@ -310,8 +418,8 @@ class GlobalSearchIndex:
                     batch.append((chatkey, start, start + len(raw.rstrip(b"\r\n")), str(row.get("id") or ""),
                                   when, day, sender, sender.casefold(), str(row.get("kind") or "unknown"),
                                   int(bool(links)), int(bool(row.get("miniProgram"))),
-                                  json.dumps(fields, ensure_ascii=False, separators=(",", ":")),
-                                  SEPARATOR.join(value.casefold() for value in fields)))
+                                  json.dumps({"root": fields, "forward": forwarded}, ensure_ascii=False, separators=(",", ":")),
+                                  searchable))
                     indexed += 1
                     if len(batch) >= 1200:
                         if not self._write_batch(chatkey, fingerprint, batch, processed, indexed, skipped):
@@ -365,12 +473,21 @@ class GlobalSearchIndex:
                 "skipped": sum(row["skipped"] for row in rows if row["status"] == "ready"),
                 "current": current, "error": self.fatal_error}
 
+    def _empty_status(self, state, error=""):
+        return {"state":state, "total":len(self.catalog.snapshot()["chats"]), "ready":0,
+                "building":0, "pending":0, "failed":0, "indexedMessages":0, "skipped":0,
+                "current":"", "localWorker":False, "error":error}
+
     def status(self):
         if not self.database.is_file():
-            return {"state":"idle", "total":len(self.catalog.snapshot()["chats"]), "ready":0,
-                    "building":0, "pending":0, "failed":0, "indexedMessages":0, "skipped":0, "current":"", "error":""}
+            return self._empty_status("idle")
         try:
             with self._connection() as con:
+                version = self._version(con)
+                if version == 2:
+                    return self._empty_status("building")
+                if version != SCHEMA_VERSION:
+                    return self._empty_status("partial", "本地搜索索引版本不兼容，请使用独立的数据目录")
                 coverage = self._coverage(con)
         except sqlite3.Error as exc:
             code = getattr(exc, "sqlite_errorcode", 0) & 0xff
@@ -382,10 +499,8 @@ class GlobalSearchIndex:
                     self._unlock(handle)
                 except OSError:
                     transient = False
-            return {"state":"building" if transient else "partial", "total":len(self.catalog.snapshot()["chats"]),
-                    "ready":0, "building":0, "pending":0, "failed":0, "indexedMessages":0,
-                    "skipped":0, "current":"", "localWorker":False,
-                    "error":"" if transient else "本地搜索索引无法读取，请关闭查看器后检查索引目录。"}
+            return self._empty_status("building" if transient else "partial",
+                                      "" if transient else "本地搜索索引无法读取，请关闭查看器后检查索引目录。")
         running = bool(self.thread and self.thread.is_alive())
         coverage["state"] = ("building" if running or coverage["building"] or coverage["pending"]
                              else "partial" if coverage["failed"] or coverage["error"] else "ready")
@@ -398,37 +513,31 @@ class GlobalSearchIndex:
         source = parameters.get("source", "")
         scope = parameters.get("scope", "all")
         client = parameters.get("client", "all")
-        category = parameters.get("category", "all")
-        start_date, end_date = parameters.get("from", ""), parameters.get("to", "")
-        if not query:
-            raise ValueError("请输入要搜索的内容")
+        category, start_date, end_date = search_filters(parameters)
         if len(query) > 200 or len(sender) > 200 or SEPARATOR in query or "\x00" in query:
             raise ValueError("搜索内容无效或过长")
-        if (scope not in ("all", "group", "direct") or client not in ("all", "wechat", "wecom", "unknown")
-                or category not in ("all", "file", "media", "link", "miniprogram")):
+        if scope not in ("all", "group", "direct") or client not in ("all", "wechat", "wecom", "unknown"):
             raise ValueError("搜索范围无效")
-        for value in (start_date, end_date):
-            if value:
-                try:
-                    if date.fromisoformat(value).isoformat() != value:
-                        raise ValueError()
-                except ValueError:
-                    raise ValueError("日期格式无效") from None
-        if start_date and end_date and start_date > end_date:
-            raise ValueError("开始日期不能晚于结束日期")
+        if not query and category == "all":
+            raise ValueError("请输入要搜索的内容")
         page = int(parameters.get("page", "1"))
         if page < 1 or page > 100000:
             raise ValueError("搜索页码无效")
-        self.prepare()
+        coverage = self.prepare()
+        if not coverage["ready"]:
+            return {"items":[], "total":0, "page":page, "pageSize":PAGE_SIZE, "coverage":coverage}
         wanted = query.casefold()
-        where, args = ["s.active=1", "s.status='ready'", "instr(d.search_text,?)>0"], [wanted]
+        where, args = ["s.active=1", "s.status='ready'"], []
         join = ""
-        with self._connection() as con:
-            has_fts = bool(con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='records_fts'").fetchone())
-        if len(wanted) >= 3 and has_fts:
-            join = " JOIN records_fts ON records_fts.rowid=d.id"
-            where.append("records_fts MATCH ?")
-            args.append('"' + wanted.replace('"', '""') + '"')
+        if wanted:
+            where.append("instr(d.search_text,?)>0")
+            args.append(wanted)
+            with self._connection() as con:
+                has_fts = bool(con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='records_fts'").fetchone())
+            if len(wanted) >= 3 and has_fts:
+                join = " JOIN records_fts ON records_fts.rowid=d.id"
+                where.append("records_fts MATCH ?")
+                args.append('"' + wanted.replace('"', '""') + '"')
         if scope != "all": where.append("s.kind=?"); args.append(scope)
         if client == "unknown": where.append("s.client IN ('unknown','conflict')")
         elif client != "all": where.append("s.client=?"); args.append(client)
@@ -436,7 +545,9 @@ class GlobalSearchIndex:
         if sender: where.append("instr(d.sender_fold,?)>0"); args.append(sender.casefold())
         if start_date: where.append("d.day>=?"); args.append(start_date)
         if end_date: where.append("d.day<>'' AND d.day<=?"); args.append(end_date)
-        if category == "file": where.append("d.kind='file'")
+        if category in ("file", "emoji", "record"):
+            where.append("d.kind=?")
+            args.append(category)
         if category == "media": where.append("d.kind IN ('image','video')")
         if category == "link": where.append("(d.kind='link' OR d.has_links=1)")
         if category == "miniprogram": where.append("(d.kind='miniprogram' OR d.is_mini=1)")
@@ -452,10 +563,11 @@ class GlobalSearchIndex:
             con.commit()
         items = []
         for row in rows:
-            fields = json.loads(row["fields_json"])
+            indexed = json.loads(row["fields_json"])
+            fields = indexed["root"]
             links = fields[5:]
             matching_links = [link for link in links if wanted in link.casefold()]
-            items.append({"recordId":row["id"], "chatKey":row["chatkey"], "chatName":row["name"],
+            item = {"recordId":row["id"], "chatKey":row["chatkey"], "chatName":row["name"],
                           "chatKind":row["chat_kind"], "source":row["source"], "client":row["client"],
                           "origin":row["origin"], "fingerprint":row["fingerprint"],
                           "start":row["start"], "end":row["end"], "time":row["time"],
@@ -463,15 +575,21 @@ class GlobalSearchIndex:
                           "text":excerpt(fields[0], query, 500), "description":excerpt(fields[1], query, 240),
                           "quote":{"text":excerpt(fields[2], query, 240)},
                           "asset":{"filename":fields[3] or fields[4]},
-                          "links":[excerpt(link, query, 300) for link in (matching_links or links)[:3]]})
+                          "links":[excerpt(link, query, 300) for link in (matching_links or links)[:3]]}
+            if query:
+                match = forward_match(indexed["forward"], query)
+                if match:
+                    item["forwardMatch"] = match
+            items.append(item)
         return {"items":items, "total":total, "page":page, "pageSize":PAGE_SIZE, "coverage":coverage}
 
     def resolve(self, record_id, chatkey, fingerprint):
         with self._connection() as con:
             row = con.execute("""SELECT d.chatkey,d.start,d.end,d.message_id,s.fingerprint FROM records d
                                  JOIN sources s ON s.chatkey=d.chatkey
-                                 WHERE d.id=? AND d.chatkey=? AND s.fingerprint=? AND s.active=1 AND s.status='ready'""",
-                              (record_id, chatkey, fingerprint)).fetchone()
+                                 WHERE d.id=? AND d.chatkey=? AND s.fingerprint=? AND s.active=1 AND s.status='ready'
+                                   AND (SELECT version FROM index_meta)=?""",
+                              (record_id, chatkey, fingerprint, SCHEMA_VERSION)).fetchone()
         if not row:
             raise ValueError("搜索结果已变化，请重新搜索")
         chat = self.catalog.get(chatkey)

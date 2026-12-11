@@ -1,5 +1,6 @@
 """Decode message presentation data without exposing XML credentials or URLs."""
 import html
+import io
 import re
 import xml.etree.ElementTree as ET
 
@@ -44,13 +45,42 @@ def http_links(text, *, excluded_spans=()):
     return links
 
 
+def _xml_allowed(text):
+    return len(text) <= MAX_XML and not re.search(r'<!\s*(?:DOCTYPE|ENTITY)', text, re.I)
+
 def xml_root(text):
-    if len(text) > MAX_XML or re.search(r'<!\s*(?:DOCTYPE|ENTITY)', text, re.I):
+    if not _xml_allowed(text):
         return None
     try:
         return ET.fromstring(text.strip())
     except (ET.ParseError, ValueError):
         return None
+
+
+def closed_record_prefix(text):
+    """Keep closed direct entries before a parse error in an embedded record."""
+    if not _xml_allowed(text):
+        return None
+    opened = []
+    try:
+        with io.StringIO(text.strip()) as stream:
+            for event, node in ET.iterparse(stream, events=('start', 'end')):
+                if event == 'start':
+                    opened.append(node)
+                else:
+                    opened.pop()
+    except (ET.ParseError, ValueError):
+        pass
+    if not opened or opened[0].tag != 'recordinfo':
+        return None
+    root = opened[0]
+    if len(opened) >= 2:
+        if opened[1].tag != 'datalist':
+            root.remove(opened[1])
+        elif len(opened) >= 3:
+            # Drop the entire unfinished entry, including any complete nested fields.
+            opened[1].remove(opened[2])
+    return root if root.find('./datalist/dataitem') is not None else None
 
 
 def xml_text(node, path):
@@ -65,11 +95,29 @@ def plain(text):
     return re.sub(r'<[^>]{1,1000}>', '', html.unescape(text or '')).strip()
 
 
+def record_payload(node, *paths):
+    """Reuse a parsed record child. Escaped XML and CDATA still need parsing."""
+    for path in paths:
+        field = node.find(path)
+        if field is None:
+            continue
+        if len(field) == 1 and not (field[0].tail or '').strip():
+            return field[0]
+        value = xml_text(node, path)
+        if value:
+            return value
+    return ''
+
+
 def number(value):
     try:
         return max(0, int(value))
     except (TypeError, ValueError):
         return 0
+
+
+def sticker_label(attrs):
+    return (attrs.get('meaning', '').strip() or attrs.get('name', '').strip() or '表情')
 
 
 def strip_sender(text):
@@ -79,7 +127,7 @@ def strip_sender(text):
 
 
 def record_content(text, depth=0, prefix=''):
-    root = xml_root(text)
+    root = xml_root(text) if isinstance(text, str) else text
     if root is None or depth > 4:
         return {'title': '聊天记录', 'items': [], 'error': '这份聊天记录格式暂时无法解析。'}
     nodes = root.findall('./datalist/dataitem')
@@ -96,8 +144,8 @@ def record_content(text, depth=0, prefix=''):
                 'filename': node.findtext('datatitle') or {'image': '图片', 'video': '视频', 'file': '文件'}[media_kind],
                 'size': number(node.findtext('datasize')), 'duration': number(node.findtext('duration'))})
         elif kind == 17:
-            nested = node.findtext('recordxml') or node.findtext('recorditem')
-            if nested:
+            nested = record_payload(node, 'recordxml', 'recorditem')
+            if nested != '':
                 row.update(kind='record', record=record_content(nested, depth + 1, path))
             else:
                 row['text'] = row['text'] or '嵌套聊天记录暂无完整内容'
@@ -130,10 +178,14 @@ def parse_content(text, local_type):
         return {'kind': 'system', 'text': plain(body) or plain(' '.join(root.itertext())) or '群系统通知'}
     if base in (3, 43, 47):
         kind = {3: 'image', 43: 'video', 47: 'emoji'}[base]
-        node = root.find({3: 'img', 43: 'videomsg', 47: 'emoji'}[base]) if root is not None else None
+        tag = {3: 'img', 43: 'videomsg', 47: 'emoji'}[base]
+        node = root
+        if root is not None and root.tag != tag:
+            node = root.find('.//emoji' if base == 47 else tag)
         attrs = node.attrib if node is not None else {}
-        return {'kind': kind, 'text': {'image': '图片', 'video': '视频', 'emoji': '表情'}[kind],
-                'media': {'kind': kind, 'filename': {'image': '图片', 'video': '视频', 'emoji': '表情'}[kind],
+        label = {'image': '图片', 'video': '视频', 'emoji': '表情'}[kind]
+        return {'kind': kind, 'text': sticker_label(attrs) if base == 47 else label,
+                'media': {'kind': kind, 'filename': label,
                           'size': number(attrs.get('length') or attrs.get('tplength') or attrs.get('length')),
                           'duration': number(attrs.get('playlength')), 'width': number(attrs.get('tpwidth')),
                           'height': number(attrs.get('tpheight'))}}
@@ -144,7 +196,7 @@ def parse_content(text, local_type):
         kind = number(app.findtext('type')) or subtype
         title = app.findtext('title') or ''
         if kind == 19:
-            record = record_content(app.findtext('recorditem') or '')
+            record = record_content(record_payload(app, 'recorditem'))
             return {'kind': 'record', 'text': title or '聊天记录', 'record': record}
         if kind == 6:
             return {'kind': 'file', 'text': title or '文件', 'media': {'kind': 'file', 'filename': title or '文件',

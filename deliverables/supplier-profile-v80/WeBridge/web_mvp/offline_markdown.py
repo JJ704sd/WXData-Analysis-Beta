@@ -5,7 +5,7 @@ import re
 from urllib.parse import quote, urlsplit
 
 from offline_images import message_anchor, quote_link_text
-from offline_content_status import forward_notice, message_parse_notice
+from offline_content_status import forward_notice, message_parse_notice, revoke_notice
 
 KINDS = {'text': '文字', 'image': '图片', 'file': '附件', 'record': '转发聊天',
          'quote': '引用回复', 'voice': '语音', 'video': '视频', 'emoji': '表情', 'system': '系统'}
@@ -79,6 +79,8 @@ def message(row, ordinal):
                     displayed.append(body)
         if displayed:
             lines.extend([_body('\n'.join(displayed)), ''])
+        if status := value.get('revokeLinkStatus'):
+            lines.extend([_text(revoke_notice(status)), ''])
         if notice := message_parse_notice(value):
             lines.extend([_text(notice), ''])
         mentions = value.get('mentions', {}).get('ids', [])
@@ -114,6 +116,8 @@ def message(row, ordinal):
                 lines.extend([_text(notice), ''])
             if document['text']:
                 lines.extend(['附件正文（材料内容）：', '', _body(document['text']), ''])
+        for child in value.get('inlineMedia', []):
+            node(child, depth + 1, f'图文第 {child["inlineIndex"] + 1} 项')
         record = value.get('record', {})
         if notice := forward_notice(record):
             lines.extend([_text(notice), ''])

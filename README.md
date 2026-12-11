@@ -1,14 +1,18 @@
 # WXData-Analysis-Beta
 
-使用已有明文 SQLite 副本和本地附件解析个微、企微群聊或私聊，请从 [v95 离线版交接与下载](deliverables/offline-chat-v95/README.md) 进入。四个 Windows 包支持复核预览、XLSX 报价解析、供应商表格摘录和原消息定位。
+## 桌面解析助手 v98
 
-Windows 本地个微／企微聊天分析助手，提供群聊和私聊四类采集入口，以及两个消息日报脚本。读取用户选择的数据库副本，解析消息和附件，生成带出处的阅读材料，人工复核后导出 JSON、JSONL 和 Markdown。日报脚本将同一账号的已复核导出整理成每日概览、待跟进线索和可交互的 HTML；私聊还支持画像候选复核和版本管理。
+使用 Windows 电脑解析本人有权读取的聊天记录，请从[四个启动脚本与安装步骤](scripts/chat-assistants/README.md)进入。个微和企微各有群聊、私聊两个入口。群聊版本为 **1.51.19**，私聊版本为 **1.20.17**。本次提供[桌面源码](deliverables/supplier-profile-v80/README.md)，历史安装包的版本请以各自发布页为准。
 
-当前版本：**群聊 v71／Skill 1.51.5，私聊 1.20.3，日报 1.8.0**。版本由 [chat_release.py](WeBridge/scripts/chat_release.py) 统一维护。原四类采集助手的基线和修复见 [开发更新说明](docs/development-update.md)；日报提供单文件源码、Windows 便携 EXE 和两个 Skill，见下方 [日报使用入口](#生成每日消息日报)。
+企微私聊现在可以在成员表为空时，通过双人会话 ID 和当前账号通讯录识别联系人。图文混排会保留文字、图片和表情的位置。系统通知不再因发件人编号为零而被归给对方。正式导出和供应商画像仍需人工复核。
 
-四类采集助手的新版 **群聊 v82／1.51.16、私聊 1.20.14** 已单独整理为 [供应商画像版源码与使用入口](deliverables/supplier-profile-v80/README.md)，包含聊天查看、时段分析及带原文依据的供应商画像材料。该副本基于 v80，其附带的日报为 1.4.0；继续使用本仓库根目录的日报 1.8.0。新版的功能、运行包和验证边界见 [交接报告](deliverables/supplier-profile-v80/docs/供应商画像交接-v82.md)。
+- 已有明文 SQLite 副本，可使用 [v95 离线版及下载](deliverables/offline-chat-v95/README.md)。
+- 整理已复核的导出，请使用[日报 1.8.0](#生成每日消息日报)。
+- 根目录的 `WeBridge/` 保留 v71 桌面基线。新版入口位于 `scripts/chat-assistants/`。
 
 ## 从源码启动
+
+新版的环境准备和启动命令见[桌面助手 v98 使用说明](scripts/chat-assistants/README.md)。以下命令仅用于维护 v71 基线。
 
 使用 Windows x64 和带 Tcl/Tk 的 Python 3.14；本轮验证环境为 Python 3.14.6。在仓库根目录使用 PowerShell：
 
@@ -68,6 +72,8 @@ WorkBuddy 在“添加技能 → 上传技能”中分别导入 Skill ZIP，宿�
 日报按北京时间统计当天消息，默认回看含当天的 7 天寻找请求与后续回应。群内明确发给别人的请求不计入本人线索；“稍后回复”仍待跟进，完成或取消作为待核对信号单列。只统计所选导出，不估算历史未读。完整参数和格式见 [日报脚本说明](docs/daily-reports.md)，1.8.0 的源码、EXE、包和界面检查见 [日报分发验证](docs/daily-delivery-validation.json)。WorkBuddy 元数据已按官方要求适配，客户端内实际导入与真实账号材料尚未验证。
 
 ## 开发和构建
+
+本节针对根目录 v71 基线。v98 构建请参阅[新版源码说明](deliverables/supplier-profile-v80/README.md)。
 
 ```powershell
 .\.venv\Scripts\python.exe WeBridge\scripts\sync_chat_release.py --check

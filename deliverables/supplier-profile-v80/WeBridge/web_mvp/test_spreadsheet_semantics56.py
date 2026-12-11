@@ -122,6 +122,19 @@ class SpreadsheetSemantics56Tests(unittest.TestCase):
         self.assertIn('000"件"', unit)
         self.assertIn('未完整渲染', unit)
 
+    def test_quote_keeps_currency_unit_and_stored_precision(self):
+        styles = '''
+          <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+            <numFmts count="1"><numFmt numFmtId="164" formatCode='#,##0.00" USD/CBM"'/></numFmts>
+            <cellXfs count="5"><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="2"/>
+              <xf numFmtId="3"/><xf numFmtId="4"/></cellXfs>
+          </styleSheet>'''
+        text = self.parse(_xlsx(values=[
+            ('A1', '1280', 1, None), ('B1', '23.455', 2, None),
+            ('C1', '12000', 3, None), ('D1', '1500.5', 4, None),
+        ], styles=styles))
+        self.assertIn('A1=1,280.00 USD/CBM\tB1=23.46 [原值: 23.455]\tC1=12,000\tD1=1,500.50', text)
+
     def test_builtin_percentage_formats(self):
         styles = '''
           <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">

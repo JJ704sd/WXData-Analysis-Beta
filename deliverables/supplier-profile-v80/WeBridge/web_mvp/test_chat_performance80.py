@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from chat_viewer import GlobalSearchIndex, make_conversation, search_messages
+from chat_viewer import Catalog, GlobalSearchIndex, make_conversation, open_conversation_file, search_messages
 from offline_content import mentions
 from offline_view import ConversationView
 
@@ -123,6 +123,50 @@ class ViewerPagingTests(unittest.TestCase):
 class SearchIndexFailureTests(unittest.TestCase):
     class EmptyCatalog:
         def snapshot(self): return {'chats': []}
+
+    def test_v2_cache_waits_for_owner_then_rebuilds_from_export(self):
+        with tempfile.TemporaryDirectory(prefix='synthetic-index-upgrade-') as temp:
+            base = Path(temp)
+            export = base / 'export'
+            export.mkdir()
+            meta = {'id': 'synthetic', 'name': '合成群', 'conversationKind': 'group'}
+            (export / 'manifest.json').write_text(json.dumps({'chat': meta, 'exportedRows': 1}), encoding='utf-8')
+            messages = export / 'messages.jsonl'
+            write_rows(messages, [{'id': 'original', 'chatId': meta['id'], 'kind': 'text', 'text': '新报价'}])
+            original = messages.read_bytes()
+            catalog = Catalog(export, base / 'settings.json')
+            chat = next(iter(catalog.chats.values()))
+            index = GlobalSearchIndex(catalog, base / 'cache', open_conversation_file)
+            index.directory.mkdir()
+            index._setup()
+            index._sync()
+            with index._connection() as con:
+                fingerprint = con.execute('SELECT fingerprint FROM sources').fetchone()[0]
+                old_id = con.execute("""INSERT INTO records(chatkey,start,end,message_id,time,day,sender,sender_fold,
+                    kind,has_links,is_mini,fields_json,search_text) VALUES(?,0,1,'old','','','','','text',0,0,?,?)""",
+                    (chat.key, json.dumps(['旧', '', '', '', '']), '旧')).lastrowid
+                con.execute("UPDATE sources SET status='ready',processed=1,indexed=1")
+                con.execute('UPDATE index_meta SET version=2')
+
+            owner = index._lock()
+            try:
+                self.assertIsNotNone(owner)
+                self.assertEqual(index.status()['state'], 'building')
+                self.assertEqual(index.query({'q': '旧'})['items'], [])
+                with self.assertRaisesRegex(ValueError, '搜索结果已变化'):
+                    index.resolve(old_id, chat.key, fingerprint)
+            finally:
+                index._unlock(owner)
+
+            index.prepare()
+            worker = index.thread
+            if worker:
+                worker.join(timeout=5)
+            self.assertEqual(index.status()['state'], 'ready')
+            hits = index.query({'q': '新报价'})['items']
+            self.assertEqual([item['text'] for item in hits], ['新报价'])
+            self.assertGreater(hits[0]['recordId'], old_id)
+            self.assertEqual(messages.read_bytes(), original)
 
     def test_corrupt_index_is_reported_and_releases_windows_file_lock(self):
         with tempfile.TemporaryDirectory(prefix='synthetic-index80-') as temp:

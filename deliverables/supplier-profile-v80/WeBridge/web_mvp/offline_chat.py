@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import csv
 import hashlib
 import heapq
+from itertools import islice
 import html
 import json
 import os
@@ -20,7 +21,8 @@ import time
 from database_adapter import DatabaseAdapter, DatabaseError, _quote, _text
 from database_snapshot import _hash_file, _inventory
 from offline_content import body_text, interpret, mentions
-from offline_content_status import forward_notice, message_parse_notice
+from rich_content import xml_root
+from offline_content_status import forward_notice, message_parse_notice, revoke_notice
 from offline_media_search import LocalMediaSearch
 from offline_quality import ContentQuality
 from offline_images import image_references, message_anchor, quote_link_text
@@ -40,6 +42,7 @@ QUOTE_NOTES = {'source_id_unavailable': '原记录未提供有效的引用来源
                'source_not_found': '本地副本未找到对应原消息',
                'ambiguous_source': '引用来源对应多条记录，暂不能确认',
                'source_sender_conflict': '引用来源的发送者信息不一致',
+               'source_type_conflict': '引用来源的消息类型不一致',
                'cyclic_source': '引用来源出现循环', 'source_decode_error': '原消息正文未成功解码'}
 
 
@@ -130,7 +133,7 @@ def timestamp_sql(column, milliseconds=False):
 def source_order(value):
     item, file, table = value
     stamp, local = item['__offline_timestamp'], item['__offline_local_id']
-    return (stamp is None, stamp or 0, local is None, local or 0,
+    return (stamp is None, stamp or 0, item.get('__offline_subsecond', 0), local is None, local or 0,
             file, table, item['__offline_rowid'])
 
 
@@ -167,6 +170,8 @@ def business_text(row, depth=0):
             if body and body != row['kind'] and body not in shown:
                 shown.append(body)
     lines.extend(shown)
+    if status := row.get('revokeLinkStatus'):
+        lines.append(revoke_notice(status))
     if notice := message_parse_notice(row):
         lines.append(notice)
     if row.get('mentions', {}).get('ids'):
@@ -194,6 +199,8 @@ def business_text(row, depth=0):
         if row['quote'].get('resolutionStatus') not in ('embedded', 'linked_local_source', None):
             lines.append('引用正文未取得：' + QUOTE_NOTES.get(row['quote']['resolutionStatus'], '来源尚未确认'))
         lines.append(business_text(row['quote']['message'], depth + 1))
+    for child in row.get('inlineMedia', []):
+        lines.append(business_text(child, depth + 1))
     record = row.get('record', {})
     if notice := forward_notice(record):
         lines.append(notice)
@@ -285,6 +292,7 @@ class LocalArchive:
     shard/table/local ID provenance. Unknown rows keep original columns.
     """
     def __init__(self, snapshot, self_id='', media_config=None):
+        self._duplicate_ids = {}
         source_info = None
         manifest = Path(snapshot) / 'manifest.json'
         try:
@@ -386,7 +394,29 @@ class LocalArchive:
         rows, warnings = self.adapter._members(self.state, chat)
         return {'members': rows, 'warnings': warnings, 'historicalSpeakersAreMembers': False}
 
-    def _streams(self, stack, chat, low, high, *, server_id=None):
+    def _index_duplicate_ids(self, db, file, table, chat, column, integer_ids, *, shared_table=False):
+        """Use the full conversation, including rows outside a requested date range."""
+        key = (file, table, chat)
+        if key in self._duplicate_ids:
+            return
+        primary = [r[1].lower() for r in db.execute('PRAGMA table_info(' + _quote(table) + ')') if r[5]]
+        duplicates = set()
+        if not (integer_ids and primary == [column.lower()]):
+            field = _quote(column) if integer_ids else integer_sql(_quote(column))
+            sql = 'SELECT ' + field + ' FROM ' + _quote(table)
+            if shared_table:
+                sql += ' WHERE conversation_id=?'
+            duplicates = {r[0] for r in db.execute(sql + ' GROUP BY 1 HAVING count(*)>1',
+                                                   (chat,) if shared_table else ()) if r[0] is not None}
+        self._duplicate_ids[key] = duplicates
+
+    def _message_id(self, file, table, chat, local_id, rowid):
+        suffix = str(local_id) if local_id is not None else 'rowid:' + str(rowid)
+        if local_id in self._duplicate_ids[(file, table, chat)]:
+            suffix += '@rowid:' + str(rowid)
+        return file + '|' + table + '|' + suffix
+
+    def _streams(self, stack, chat, low, high, *, server_ids=()):
         streams, schemas = [], []
         for path in self.state['shards']:
             table = self.adapter._message_table(self.state['tables'][path], chat)
@@ -411,12 +441,14 @@ class LocalArchive:
                     ")!='integer' LIMIT 1", (MIN_TIMESTAMP, MAX_TIMESTAMP)).fetchone()
                 layouts[layout_key] = invalid is None
             fast = layouts[layout_key]
+            self._index_duplicate_ids(db, file, table, chat, columns['local_id'], fast)
             conditions, params = [], []
-            if server_id is not None:
+            if server_ids:
                 if 'server_id' not in columns:
                     continue
-                conditions.append('m.' + _quote(columns['server_id']) + '=?')
-                params.append(server_id)
+                conditions.append('m.' + _quote(columns['server_id']) + ' IN (' +
+                                  ','.join('?' for _ in server_ids) + ')')
+                params.extend(server_ids)
             date_conditions = []
             for operator, value in (('>=', low), ('<', high)):
                 if value is not None:
@@ -438,7 +470,7 @@ class LocalArchive:
             # Keep source column names intact inside the inner query. Only the
             # derived aliases participate in filtering/ordering.
             if not fast:
-                if server_id is not None:
+                if server_ids:
                     sql += ' WHERE ' + conditions.pop(0)
                 sql = 'SELECT * FROM (' + sql + ')'
             if conditions:
@@ -458,7 +490,7 @@ class LocalArchive:
             item = {key.lower(): value for key, value in dict(row).items()}
             yield item, file, table
 
-    def _message(self, item, file, table, chat):
+    def _message(self, item, file, table, chat, *, hash_body=False):
         raw, decode_status, attempts = body_text(item)
         sender_value = item.get('__offline_sender')
         sender = source_identity(sender_value)
@@ -469,11 +501,15 @@ class LocalArchive:
         prefix = prefix if re.fullmatch(r'[A-Za-z0-9_.@-]{1,200}', prefix) else ''
         prefix = prefix if prefix and (prefix == sender or prefix in self.state['contacts']) and chat['conversationKind'] == 'group' else ''
         sender_basis = 'Name2Id' if sender else 'unknown'
+        conflict = bool(prefix and sender and prefix != sender)
         if not sender and prefix and chat['conversationKind'] == 'group':
             sender, sender_basis = prefix, 'content_prefix'
+        elif conflict:
+            sender, sender_basis = '', 'conflicting_sources'
+            issues.append('sender_conflict')
         own = bool(self.state['self_id']) and bool(sender)
-        local_id = item.get('__offline_local_id', source_integer(item['local_id']))
-        timestamp = item.get('__offline_timestamp', source_timestamp(item['create_time']))
+        local_id = item['__offline_local_id']
+        timestamp = item['__offline_timestamp']
         local_type = source_integer(item['local_type'])
         server = source_integer(item.get('server_id') or 0)
         for field, value in (('local_id', local_id), ('create_time', timestamp),
@@ -481,11 +517,14 @@ class LocalArchive:
             if value is None:
                 issues.append(field)
         presentation_raw = raw.split(':\n', 1)[1] if prefix else raw
-        presentation = interpret(presentation_raw, local_type) if decode_status == 'ok' and local_type is not None else {
+        structured_body = local_type is not None and (local_type & 0xffffffff) != 1
+        xml_marker = '<' if structured_body else '<msgsource'
+        root = xml_root(presentation_raw) if xml_marker in presentation_raw else None
+        presentation = interpret(presentation_raw, local_type, root=root) if decode_status == 'ok' and local_type is not None else {
             'kind': 'unknown', 'text': '', 'parseStatus': decode_status, 'links': []}
         if local_type is None:
             presentation['text'] = raw
-        ats = mentions({**item, 'local_type': local_type or 0}, raw)
+        ats = mentions({**item, 'local_type': local_type or 0}, raw, root=root)
         ats['self'] = self.state['self_id'] in ats['ids'] if self.state['self_id'] else None
         try:
             iso = datetime.fromtimestamp(timestamp, BEIJING).isoformat() if timestamp is not None else None
@@ -496,66 +535,156 @@ class LocalArchive:
                 issues.append('create_time')
         provenance = {'database': file, 'table': table, 'localId': local_id,
                       'sourceRowId': item.get('__offline_rowid')}
+        if conflict:
+            provenance.update(mappedSenderId=source_identity(sender_value), contentSenderId=prefix)
         if 'sender_id' in issues:
             provenance['senderValue'] = json_value(sender_value)
         if issues:
             presentation.update(metadataIssues=issues, contentParseStatus=presentation['parseStatus'],
                                 parseStatus='invalid_metadata')
-        identifier = str(local_id) if local_id is not None else 'rowid:' + str(item['__offline_rowid'])
         row = {'schemaVersion': SCHEMA_VERSION, 'chatId': chat['id'], 'chatName': chat['name'],
-               'id': file + '|' + table + '|' + identifier, 'localId': local_id,
+               'id': self._message_id(file, table, chat['id'], local_id, item['__offline_rowid']), 'localId': local_id,
                'serverId': str(server or 0), 'timestamp': timestamp, 'time': iso,
                'localType': local_type, 'senderId': sender,
                'senderName': self.state['contacts'].get(sender, sender), 'senderIdentityBasis': sender_basis,
-               'senderConflict': bool(prefix and sender and prefix != sender),
+               'senderConflict': conflict,
                'isSelf': sender == self.state['self_id'] if own else None,
                'direction': ('outgoing' if sender == self.state['self_id'] else 'incoming') if own else 'unknown',
                **presentation, 'mentions': ats, 'decodeStatus': decode_status, 'decodeAttempts': attempts,
                'rawContent': raw, 'rawColumns': {key: json_value(value) for key, value in item.items()
                                                if not key.startswith('__offline_')},
                'provenance': provenance}
+        if hash_body:
+            row['_bodySha256'] = hashlib.sha256(presentation_raw.encode('utf-8')).hexdigest()
         return row
 
-    def _link_quote(self, row, destination, copy_media, visited=None, depth=0):
+    @staticmethod
+    def _reference_id(row):
+        if row['kind'] == 'revoke':
+            key = row.get('revokedServerId')
+            source_chat = row.get('revokeChatId')
+        elif quote := row.get('quote'):
+            key = quote.get('serverId')
+            source_chat = quote.get('sourceChatId')
+        else:
+            return None
+        if source_chat and source_chat != row['chatId']:
+            return None
+        if not key or not re.fullmatch(r'-?[0-9]{1,20}', key):
+            return None
+        identifier = int(key)
+        return identifier if identifier and -(2 ** 63) <= identifier < 2 ** 63 else None
+
+    def _quote_matches(self, chat, identifiers):
+        matches = {key: [] for key in identifiers}
+        with ExitStack() as stack:
+            streams, _ = self._streams(stack, chat, None, None, server_ids=matches)
+            for stream in streams:
+                for item, file, table in stream:
+                    candidates = matches.get(source_integer(item['server_id']))
+                    if candidates is not None and len(candidates) < 2:
+                        candidates.append({'row': (item, file, table)})
+        return matches
+
+    def _parsed_rows(self, ordered, chat, stack):
+        rows = (self._message(item, file, table, chat) for item, file, table in ordered)
+        matches = {}
+        for row in rows:
+            if self._reference_id(row) is None:
+                yield row, None
+                continue
+            # Read ahead only when a server-ID lookup is needed. Keep duplicate
+            # candidates across shards and look outside the exported date range.
+            batch = [row, *islice(rows, 63)]
+            keys = [self._reference_id(entry) for entry in batch]
+            needed = set(keys) - {None}
+            matches = {key: matches[key] for key in needed.intersection(matches)}
+            missing = needed.difference(matches)
+            if missing:
+                matches.update(self._quote_matches(chat['id'], missing))
+            for entry, key in zip(batch, keys):
+                yield entry, matches.get(key)
+
+    def _link_revoke(self, row, candidates):
+        identifier = self._reference_id(row)
+        if row.get('revokeChatId', row['chatId']) != row['chatId']:
+            status = 'source_chat_conflict'
+        elif identifier is None:
+            status = 'source_id_unavailable'
+        else:
+            if candidates is None:
+                candidates = self._quote_matches(row['chatId'], (identifier,))[identifier]
+            if len(candidates) == 1:
+                item, file, table = candidates[0]['row']
+                target = self._message_id(file, table, row['chatId'], item['__offline_local_id'], item['__offline_rowid'])
+                if target != row['id']:
+                    row.update(revokeLinkStatus='matched_local_source', revokedMessageId=target)
+                    return
+                status = 'self_reference'
+            else:
+                status = 'ambiguous_source' if candidates else 'source_not_found'
+        row['revokeLinkStatus'] = status
+
+    def _link_quote(self, row, destination, copy_media, visited=None, depth=0, candidates=None, chat_info=None):
+        if row['kind'] == 'revoke':
+            self._link_revoke(row, candidates)
+            return
         quote = row.get('quote')
         if not quote:
             return
         embedded = quote['message']
-        if embedded.get('kind') != 'unknown' or embedded.get('text', '').strip():
-            quote['resolutionStatus'] = 'embedded'
+        foreign = quote.get('sourceChatId', row['chatId']) != row['chatId']
+        has_embedded = quote.get('embeddedContentPresent', True) and (embedded.get('kind') != 'unknown' or embedded.get('text', '').strip())
+        if has_embedded:
+            quote['resolutionStatus'] = ('embedded' if embedded.get('parseStatus') in ('ok', 'plain_system')
+                                         else 'embedded_partial')
+            if quote['resolutionStatus'] == 'embedded_partial' and row['parseStatus'] == 'ok':
+                row['parseStatus'] = 'partial_quote'
+        status_field = 'sourceLinkStatus' if has_embedded else 'resolutionStatus'
+        if foreign:
+            quote['sourceLinkStatus'] = quote[status_field] = 'source_chat_conflict'
             return
         visited = set(visited or ()) | {row['id']}
-        key = quote.get('serverId', '')
-        if not re.fullmatch(r'-?\d{1,20}', key) or int(key) == 0 or depth >= 10:
-            quote['resolutionStatus'] = 'source_id_unavailable'
+        identifier = self._reference_id(row)
+        if identifier is None or depth >= 10:
+            quote[status_field] = 'source_id_unavailable'
             return
-        identifier = int(key)
-        if not -(2 ** 63) <= identifier < 2 ** 63:
-            quote['resolutionStatus'] = 'source_id_unavailable'
+        if candidates is None:
+            candidates = self._quote_matches(row['chatId'], (identifier,))[identifier]
+        if len(candidates) != 1:
+            quote[status_field] = 'ambiguous_source' if candidates else 'source_not_found'
             return
-        matches = []
-        with ExitStack() as stack:
-            streams, _ = self._streams(stack, row['chatId'], None, None, server_id=identifier)
-            for stream in streams:
-                for item, file, table in stream:
-                    matches.append((item, file, table))
-                    if len(matches) > 1:
-                        break
-                if len(matches) > 1:
-                    break
-        if len(matches) != 1:
-            quote['resolutionStatus'] = 'ambiguous_source' if matches else 'source_not_found'
-            return
-        item, file, table = matches[0]
-        source = self._message(item, file, table, self.select_chat(chat_id=row['chatId']))
+        candidate = candidates[0]
+        chat_info = chat_info or self.select_chat(chat_id=row['chatId'])
+        source = candidate.get('evidence') if has_embedded else None
+        if source is None:
+            source = self._message(*candidate['row'], chat_info, hash_body=bool(has_embedded))
+            if has_embedded:
+                # Only comparison fields survive in the bounded lookup batch.
+                # Media and nested presentation objects are per occurrence.
+                candidate['evidence'] = {key: source.get(key) for key in (
+                    'id', 'localId', 'senderId', 'senderConflict', 'decodeStatus', 'metadataIssues',
+                    'baseType', 'subType', 'appType', '_bodySha256')}
         if source['id'] in visited:
-            quote['resolutionStatus'] = 'cyclic_source'
+            quote[status_field] = 'cyclic_source'
             return
-        if quote.get('senderId') not in ('', None, row['chatId'], source['senderId']):
-            quote['resolutionStatus'] = 'source_sender_conflict'
+        if source['senderConflict'] or quote.get('senderId') not in ('', None, row['chatId'], source['senderId']):
+            quote[status_field] = 'source_sender_conflict'
             return
+        source_type = quote.get('sourceType')
         if source['decodeStatus'] != 'ok' or source.get('metadataIssues'):
-            quote['resolutionStatus'] = 'source_decode_error'
+            quote[status_field] = 'source_decode_error'
+            return
+        if source_type:
+            base, subtype = source_type & 0xffffffff, source_type >> 32
+            if base != source['baseType'] or (subtype and subtype != (source.get('appType') or source['subType'])):
+                quote[status_field] = 'source_type_conflict'
+                return
+        if has_embedded:
+            if source['_bodySha256'] != quote.get('embeddedContentSha256'):
+                quote['sourceLinkStatus'] = 'source_content_conflict'
+                return
+            quote.update(sourceLinkStatus='matched_local_source', sourceMessageId=source['id'], sourceLocalId=source['localId'])
             return
         if copy_media:
             previous_recovered = self.media_search.recovered
@@ -564,11 +693,14 @@ class LocalArchive:
             finally:
                 # Quote references do not add duplicate media to root-row counts.
                 self.media_search.recovered = previous_recovered
-        self._link_quote(source, destination, copy_media, visited, depth + 1)
+        self._link_quote(source, destination, copy_media, visited, depth + 1, chat_info=chat_info)
         fields = ('kind', 'text', 'description', 'baseType', 'subType', 'appType', 'parseStatus',
                   'senderId', 'senderName', 'time', 'timestamp', 'isSelf', 'links', 'mentions',
-                  'media', 'asset', 'record', 'quote')
-        quote.update(resolutionStatus='linked_local_source', sourceMessageId=source['id'],
+                  'media', 'asset', 'record', 'quote', 'payment', 'location', 'contact', 'miniProgram',
+                  'revokedServerId', 'revokeChatId', 'revokedMessageId', 'revokeLinkStatus')
+        if row['parseStatus'] == 'partial_quote' and source.get('parseStatus') in ('ok', 'plain_system'):
+            row['parseStatus'] = 'ok'
+        quote.update(resolutionStatus='linked_local_source', sourceLinkStatus='matched_local_source', sourceMessageId=source['id'],
                      sourceLocalId=source['localId'], embeddedMessage=embedded,
                      message={key: source[key] for key in fields if key in source})
 
@@ -603,15 +735,23 @@ class LocalArchive:
     def _media(self, row, destination, media_counts):
         from windows_media import resolve_local
         (destination / 'assets').mkdir(exist_ok=True)
-        def attach(target, part=''):
+        def attach(target, part='', *, embedded_quote=False):
             try:
                 if target['kind'] == 'voice' and not part:
                     target['asset'] = self._voice(row, destination)
                 else:
                     resolver_row = {**row, '_raw': row['rawContent'], 'media': target.get('media', {})}
-                    result, data = resolve_local(self.root, self.media_config, row['chatId'], resolver_row, part,
-                                                 recovery=self.media_search if target['kind'] != 'emoji' else None,
-                                                 destination=destination)
+                    if embedded_quote:
+                        # The reply date belongs to the outer message, not the quoted sticker.
+                        resolver_row['timestamp'] = target.get('timestamp')
+                    search = self.media_search.for_wechat_stickers() if target['kind'] == 'emoji' else self.media_search
+                    result, data = resolve_local(
+                        self.root, self.media_config, row['chatId'], resolver_row, part,
+                        recovery=search, destination=destination,
+                        record_item=target if part else None,
+                        quoted_sticker_md5=resolver_row['media'].get('md5', '') if embedded_quote else None)
+                    if search is not self.media_search and result.get('recoveredLocally'):
+                        self.media_search.recovered += 1
                     if data is not None:
                         # Do not expose untrusted attachment names as paths or HTML.
                         suffix = Path(result['filename']).suffix.lower()
@@ -623,8 +763,6 @@ class LocalArchive:
                             path.write_bytes(data)
                         result['path'] = relative
                     target['asset'] = result
-                    if target['kind'] == 'emoji' and result['status'] != 'ready':
-                        result['localCheck'] = {'checked': False, 'result': 'optional_emoji_not_required'}
             except (ValueError, OSError, sqlite3.Error, ImportError, KeyError, TypeError):
                 target['asset'] = {'status': 'unavailable', 'reason': '附件索引、密钥或本机缓存缺失，或格式暂未支持。'}
             key = 'preview_only' if target['asset'].get('previewOnly') else target['asset']['status']
@@ -642,6 +780,11 @@ class LocalArchive:
             attach(row)
         if row.get('record'):
             records(row['record'])
+        quoted = row
+        while quote := quoted.get('quote'):
+            quoted = quote.get('message', {})
+            if quote.get('embeddedContentPresent', True) and quoted.get('kind') == 'emoji':
+                attach(quoted, embedded_quote=True)
 
     def export(self, destination, *, chat_id=None, chat_name=None, start=None, end=None, limit=None, copy_media=False,
                progress=None):
@@ -697,6 +840,7 @@ class LocalArchive:
             if progress:
                 progress({'stage': 'parsing', 'processed': 0, 'chatId': chat['id'], 'chatName': chat['name']})
             with ExitStack() as stack:
+                stack.enter_context(documents)
                 quality = stack.enter_context(ContentQuality(stage))
                 if hasattr(self.media_search, 'progress'):
                     self.media_search.progress = (lambda value: progress({'stage': 'media_search', 'processed': count,
@@ -723,6 +867,8 @@ class LocalArchive:
                             'filename': node.get('media', {}).get('filename', ''), 'md5': node.get('media', {}).get('md5', ''),
                             'context': list(trail), 'provenance': parent.get('provenance', {}),
                             'localCheck': asset.get('localCheck')}, ensure_ascii=False) + '\n')
+                    for child in node.get('inlineMedia', []):
+                        write_gaps(child, parent, (*trail, f'图文第 {child["inlineIndex"] + 1} 项'))
                     for index, child in enumerate(node.get('record', {}).get('items', []), 1):
                         write_gaps(child, parent, (*trail, '转发第 ' + str(index) + ' 条'))
                     if node.get('quote', {}).get('message'):
@@ -732,13 +878,12 @@ class LocalArchive:
                 csv_writer.writerow(['time', 'chat_id', 'sender_id', 'sender_name', 'direction', 'kind', 'text', 'mention_ids', 'server_id', 'source_id'])
                 page = stack.enter_context((stage / 'chat.html').open('x', encoding='utf-8'))
                 page.write(_html_start(chat['name']))
-                analysis = stack.enter_context(AnalysisWriter(stage, chat, self.members(chat['id'])['members'],
+                membership = self.members(chat['id'])
+                analysis = stack.enter_context(AnalysisWriter(stage, chat, membership['members'],
                                                               self.state['contacts']))
-                for item, file, table in heapq.merge(*streams, key=source_order):
-                    if limit is not None and count >= limit:
-                        truncated = True
-                        break
-                    row = self._message(item, file, table, chat)
+                ordered = heapq.merge(*streams, key=source_order)
+                selected = islice(ordered, limit) if limit is not None else ordered
+                for row, candidates in self._parsed_rows(selected, chat, stack):
                     if row.get('metadataIssues'):
                         invalid_rows += 1
                         invalid_fields.update(row['metadataIssues'])
@@ -751,7 +896,7 @@ class LocalArchive:
                             from offline_images import message_nodes
                             tracked_media = [(node, 'preview_only' if node['asset'].get('previewOnly') else node['asset']['status'])
                                 for node, _, _ in message_nodes(row) if node.get('asset')]
-                    self._link_quote(row, stage, copy_media)
+                    self._link_quote(row, stage, copy_media, candidates=candidates, chat_info=chat)
                     if supplemental:
                         supplemental.attach(row, stage)
                         for node, previous in tracked_media:
@@ -764,7 +909,7 @@ class LocalArchive:
                     documents.attach(row, stage, copy_media)
                     if copy_media:
                         write_gaps(row, row)
-                    quality.add(row)
+                    needs_review = quality.add(row)
                     if row.get('quote'):
                         quote_counts[row['quote']['resolutionStatus']] += 1
                     if row['kind'] != 'emoji':
@@ -778,7 +923,7 @@ class LocalArchive:
                     csv_writer.writerow([_csv_safe(value) for value in (
                         row['time'], row['chatId'], row['senderId'], row['senderName'], row['direction'],
                         row['kind'], row['text'], ','.join(row['mentions']['ids']), row['serverId'], row['id'])])
-                    page.write(_message_html(row))
+                    page.write(_message_html(row, needs_review=needs_review))
                     images.extend(image_references(row))
                     media_summary.add(row)
                     count += 1
@@ -800,23 +945,29 @@ class LocalArchive:
                               'chatId': chat['id'], 'chatName': chat['name']})
                 json_data.write('\n]\n')
                 markdown.write('共导出 ' + str(count) + ' 条源消息。' + ('已达到条数限制，结果不完整。' if truncated else '当前筛选范围已导出完毕。') + '\n')
-                page.write('</main><footer>本地副本存档。完整原始字段在 messages.jsonl；CSV 和此页为便于阅读的视图。</footer></body></html>')
+                if not quality.affected_messages:
+                    page.write('<p class="empty-review">本次解析没有记录到内容缺口。</p>')
+                page.write('</main><footer>本地副本存档。完整原始字段在 messages.jsonl；CSV 和此页为便于阅读的视图。</footer>')
+                page.write('<script>' + QUOTE_NAVIGATION + '</script></body></html>')
+                truncated = limit is not None and next(ordered, None) is not None
                 analysis_summary = analysis.finish()
                 quality_summary = quality.finish()
             (stage / 'images.html').write_text(_html_start(chat['name'], gallery=True)
                 + gallery_body(images) + '</main></body></html>', encoding='utf-8')
             self._check()
-            write_json(stage / 'members.json', self.members(chat['id']))
+            write_json(stage / 'members.json', membership)
             if unknown_time_rows:
                 warnings.append('保留了 ' + str(unknown_time_rows) + ' 条时间未知的消息，排列在已知时间消息之后；' +
                     ('无法确认是否位于所选日期范围，请人工复核。' if start or end else '原始时间值已保留，请人工复核。'))
+            media_totals = media_summary.result()
+            attachment_totals = documents.summary()
             report = {'schemaVersion': SCHEMA_VERSION, 'chat': chat, 'exportedRows': count,
                       'createdAt': datetime.now(BEIJING).isoformat(timespec='seconds'),
                       'startDate': start, 'endDate': end, 'timezone': 'Asia/Shanghai',
                       'truncatedByLimit': truncated, 'kinds': dict(counts), 'decodeStatuses': dict(decode_counts),
                       'parseStatuses': dict(parse_counts), 'mediaStatuses': dict(media_counts),
-                      'mediaSummary': media_summary.result(), 'mediaSummaryText': summary_text(media_summary.result()),
-                      'attachmentTextSummary': documents.summary(), 'attachmentTextSummaryText': document_summary_text(documents.summary()),
+                      'mediaSummary': media_totals, 'mediaSummaryText': summary_text(media_totals),
+                      'attachmentTextSummary': attachment_totals, 'attachmentTextSummaryText': document_summary_text(attachment_totals),
                       'localMediaSearch': self.media_search.report(recovered_before),
                       'supplementalMediaSearch': supplemental.report() if supplemental else {'enabled': False},
                       'mediaRecoveryFile': 'media-recovery.jsonl',
@@ -867,22 +1018,45 @@ def _csv_safe(value):
     return "'" + text if text.lstrip().startswith(('=', '+', '-', '@', '\t', '\r')) else text
 
 
+QUOTE_NAVIGATION = """for (const slot of document.querySelectorAll('[data-quote-target]')) {
+  const id = slot.dataset.quoteTarget;
+  if (document.getElementById(id)) {
+    const link = document.createElement('a');
+    link.href = '#' + id;
+    link.textContent = slot.dataset.linkLabel || '查看被引用的原消息';
+    slot.append(link);
+  } else {
+    slot.textContent = '本次预览未收录原消息';
+  }
+}"""
+_NAVIGATION_HASH = base64.b64encode(hashlib.sha256(QUOTE_NAVIGATION.encode('utf8')).digest()).decode('ascii')
+
+
 def _html_start(title, gallery=False):
+    scripts = '' if gallery else "script-src 'sha256-" + _NAVIGATION_HASH + "'; "
     return '''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ''' + scripts + '''style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>''' + html.escape(title) + '''</title>
 <style>body{margin:0;background:#f4f6f8;color:#243243;font:15px/1.65 system-ui,sans-serif}header,main,footer{max-width:960px;margin:auto;padding:24px}header{border-bottom:1px solid #dce2e8}h1{margin:0;font-size:25px}article{margin:16px 0;padding:18px;background:white;border-radius:12px;border:1px solid #e0e5eb}article.outgoing{border-left:5px solid #159b83}article.unknown{border-left:5px solid #8793a0}.meta{font-size:12px;color:#657383;overflow-wrap:anywhere}.text{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:8px 0;padding:10px;background:#f6f8fa}img,video{max-width:100%;max-height:420px}a{color:#087c9a}footer{font-size:12px;color:#657383}</style>
-<style>''' + IMAGE_CSS + '''</style>
-<body><header><h1>''' + html.escape(title) + (' · 图片总览' if gallery else '') + '''</h1><p>本地聊天记录 · 北京时间 · 发送者与结构化 @ 以数据库字段为依据</p>
-<a class="gallery-link" href="images.html">图片总览（含转发、引用）</a><a class="gallery-link" href="chat.html">聊天记录与上下文</a></header><main>'''
+<style>''' + IMAGE_CSS + '''
+#review-only:target ~ main > article:not([data-review]),.review-mode,.empty-review{display:none}
+#review-only:target ~ header .review-mode,#review-only:target ~ main .empty-review,#review-only:target ~ main .review-mode{display:block}
+article:target{outline:3px solid #087c9a}
+</style><body><span id="review-only"></span>
+<header><h1>''' + html.escape(title) + (' · 图片总览' if gallery else '') + '''</h1><p>本地聊天记录 · 北京时间 · 发送者与结构化 @ 以数据库字段为依据</p>
+<a class="gallery-link" href="images.html">图片总览</a><a class="gallery-link" href="chat.html">全部消息</a>
+<a class="gallery-link" href="chat.html#review-only">只看待复核</a>
+<p class="review-mode">当前仅显示有内容缺口的消息。点击时间旁的“查看上下文”可回到完整记录。</p></header><main>'''
 
 
-def _message_html(row, nested=False):
+def _message_html(row, nested=False, *, needs_review=False):
     escape = lambda value: html.escape(str(value or ''), quote=True)
     anchor = '' if nested else ' id="' + message_anchor(row.get('id', '')) + '"'
-    content = '<article' + anchor + ' class="' + escape(row.get('direction', 'unknown')) + '"><div class="meta">'
+    content = '<article' + anchor + (' data-review' if needs_review else '') + ' class="' + escape(row.get('direction', 'unknown')) + '"><div class="meta">'
     content += escape(row.get('senderName')) + ' · ' + escape(row.get('senderId')) + ' · ' + escape(row.get('time')) + ' · ' + escape(row['kind']) + '</div>'
     displayed = []
+    if needs_review:
+        content += '<a class="review-mode" href="#' + message_anchor(row['id']) + '">查看上下文</a>'
     for field in ('title', 'text', 'description'):
         value = row.get(field) or ''
         if value and value not in displayed:
@@ -913,18 +1087,38 @@ def _message_html(row, nested=False):
             content += '<div class="meta">' + escape(notice) + '</div>'
         if document['text']:
             content += '<details><summary>展开附件正文</summary><pre>' + escape(document['text']) + '</pre></details>'
+    for child in row.get('inlineMedia', []):
+        content += _message_html(child, nested=True)
     if row.get('record'):
-        content += '<details><summary>转发的聊天记录</summary>'
+        children = row['record'].get('items', [])
+        content += '<details><summary>展开转发 · 已读 ' + str(len(children)) + ' 条</summary>'
         if notice := forward_notice(row['record']):
             content += '<div class="meta">' + escape(notice) + '</div>'
         if row['record'].get('title') and row['record']['title'] not in displayed:
             content += '<div class="text">转发标题：' + escape(row['record']['title']) + '</div>'
         if row['record'].get('description') and row['record']['description'] not in displayed:
             content += '<div class="text">' + escape(row['record']['description']) + '</div>'
-        content += ''.join(_message_html(child, nested=True) for child in row['record'].get('items', []))
+        content += ''.join(_message_html(child, nested=True) for child in children)
         content += '<div class="meta">解析状态：' + escape(row['record']['status']) + '</div></details>'
+    if row.get('revokeLinkStatus'):
+        content += '<div class="meta">' + escape(revoke_notice(row['revokeLinkStatus']))
+        if row.get('revokedMessageId'):
+            content += ' <span data-quote-target="' + message_anchor(row['revokedMessageId']) + '" data-link-label="查看被撤回的原消息"></span>'
+        content += '</div>'
     if row.get('quote'):
-        content += '<details><summary>引用 · ' + escape(row['quote']['senderName']) + '</summary>' + _message_html(row['quote']['message'], nested=True) + '</details>'
+        quote = row['quote']
+        author = quote.get('senderName') or quote.get('senderId') or '作者待核'
+        if quote.get('senderName') and not quote.get('senderId'):
+            author += '（账号待核）'
+        content += '<details><summary>展开引用 · ' + escape(author) + '</summary>' + _message_html(quote['message'], nested=True) + '</details>'
+        content += '<div class="meta">' + escape(quote_link_text(quote))
+        if quote.get('sourceLinkStatus') == 'matched_local_source' and quote.get('sourceMessageId'):
+            content += ' <span data-quote-target="' + message_anchor(quote['sourceMessageId']) + '"></span>'
+        content += '</div>'
     if row.get('decodeStatus', 'ok') != 'ok' or row.get('parseStatus', 'ok') not in ('ok', 'plain_system'):
-        content += '<div class="meta">解析状态：' + escape(row.get('decodeStatus')) + ' / ' + escape(row.get('parseStatus')) + '</div>'
+        notice = message_parse_notice(row)
+        if notice:
+            content += '<p>' + escape(notice) + '</p>'
+        states = dict.fromkeys(value for value in (row.get('decodeStatus'), row.get('parseStatus')) if value)
+        content += '<details class="meta"><summary>解析状态</summary>' + escape(' / '.join(states)) + '</details>'
     return content + '</article>'

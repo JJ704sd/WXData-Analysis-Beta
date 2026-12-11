@@ -2,11 +2,15 @@
 
 Windows 本地个微／企微聊天分析助手，提供群聊和私聊四类采集入口，以及两个消息日报脚本。读取用户选择的数据库副本，解析消息和附件，生成带出处的阅读材料，人工复核后导出 JSON、JSONL 和 Markdown。日报脚本将同一账号的已复核导出整理成每日概览、待跟进线索和可交互的 HTML；私聊还支持画像候选复核和版本管理。
 
-本源码副本在 v80 基线上新增**供应商画像材料**，版本为 **群聊 v82／Skill 1.51.16，私聊 1.20.14**；版本由 [chat_release.py](WeBridge/scripts/chat_release.py) 统一维护。先解析并人工复核导出，再通过“更多设置 → 供应商画像材料…”指定对象、时段和群成员，生成可回查的业务线索与画像草稿模板。操作和身份边界见 [供应商画像材料说明](WeBridge/docs/local-chat/供应商画像材料-v81.md)，接手事项见 [交接报告](docs/供应商画像交接-v82.md)。
+**桌面源码 v98** 包含群聊 1.51.19 和私聊 1.20.17，版本由 [chat_release.py](WeBridge/scripts/chat_release.py) 维护。目录名沿用历史版本。可从[四个启动脚本](../../scripts/chat-assistants/README.md)进入，也可以使用下方的源码命令。
+
+本版修复企微账号已识别但私聊列表为空的问题，补充双人会话映射、图文混排和群名称读取。报价、引用和转发保留原消息出处。解析后核对材料并确认导出，再通过“更多设置 → 供应商画像材料…”选择对象、时段及发言人。详见[供应商画像材料说明](WeBridge/docs/local-chat/供应商画像材料-v81.md)。
 
 本副本附带的日报仍为 1.4.0；原 `WXData-Analysis-Beta` 工作区中的日报 1.8.0 独立保留。v76 企微文字字段修复见 [v76 说明](WeBridge/docs/local-chat/企微已知文字字段完整性修复-v76.md)，更早的附件、链接及媒体修复说明继续保留。
 
-## 下载 v82 Windows 包
+## 历史下载 · v82 Windows 包
+
+以下旧包不含 v98 的企微私聊修复。使用新版请按[源码启动步骤](#从源码启动)操作。
 
 在 Windows x64 上，按客户端和会话类型选择对应的包；也可在 [v82 发布页](https://github.com/JJ704sd/WXData-Analysis-Beta/releases/tag/chat-assistants-v82)查看全部附件。
 
@@ -23,7 +27,7 @@ v82 修正供应商画像流程中“下一步”的提示；请按[交接报告
 
 ## 从源码启动
 
-使用 Windows x64 和带 Tcl/Tk 的 Python 3.14；本轮验证环境为 Python 3.14.6。在仓库根目录使用 PowerShell：
+使用 Windows x64 和带 Tcl/Tk 的 Python 3.14；本轮验证环境为 Python 3.14.6。请在 `deliverables/supplier-profile-v80/` 目录打开 PowerShell。
 
 ```powershell
 uv venv --python 3.14 .venv
@@ -35,10 +39,10 @@ uv pip install --python .venv\Scripts\python.exe -r WeBridge\requirements.txt
 
 | 助手 | 主要用途 | `--client` | `--conversation-mode` | 版本 |
 | --- | --- | --- | --- | --- |
-| 个微群聊 | 解析、复核和导出个人微信群聊 | `wechat` | `group` | 1.51.16 |
-| 企微群聊 | 解析、复核和导出企业微信群聊 | `wecom` | `group` | 1.51.16 |
-| 个微私聊 | 解析微信联系人私聊，准备画像材料 | `wechat` | `direct` | 1.20.14 |
-| 企微私聊 | 解析企业微信私聊，准备画像材料 | `wecom` | `direct` | 1.20.14 |
+| 个微群聊 | 解析、复核和导出个人微信群聊 | `wechat` | `group` | 1.51.19 |
+| 企微群聊 | 解析、复核和导出企业微信群聊 | `wecom` | `group` | 1.51.19 |
+| 个微私聊 | 解析微信联系人私聊，准备画像材料 | `wechat` | `direct` | 1.20.17 |
+| 企微私聊 | 解析企业微信私聊，准备画像材料 | `wecom` | `direct` | 1.20.17 |
 
 已允许执行本地 PowerShell 脚本时，也可运行 `./start-assistant.ps1 -Client wecom -ConversationMode direct`；它优先使用仓库内 `.venv`。添加 `-Capabilities` 只查询版本，不读取账号或创建配置。
 
@@ -127,7 +131,7 @@ uv pip install --python .venv\Scripts\python.exe -r WeBridge\scripts\requirement
 & .\WeBridge\scripts\build_all_chat.ps1 -Python "$PWD\.venv\Scripts\python.exe"
 ```
 
-默认输出为 `WeBridge/build/v82/packages/`，四类包的版本、客户端、模式、ZIP 完整性及文件摘要校验通过后生成 `release-matrix.json`。旧 EXE 或不匹配的版本会在打包前被拒绝；已有构建目录不会被覆盖。更新版本时只改 `chat_release.py`，再运行 `sync_chat_release.py` 同步 Skill 元数据。源码文件清单可用 `python WeBridge/scripts/sync_source_manifest.py` 检查；新增文件须在更新时通过 `--add` 明确加入。详见 [维护与构建](docs/maintenance.md)。
+如需让四个编号入口自动使用构建结果，请在上述构建命令末尾添加 `-OutputDirectory "$PWD\WeBridge\build\desktop-v98"`。默认输出为 `WeBridge/build/v98/packages/`，四类包的版本、客户端、模式、ZIP 完整性及文件摘要校验通过后生成 `release-matrix.json`。旧 EXE 或不匹配的版本会在打包前被拒绝；已有构建目录不会被覆盖。更新版本时只改 `chat_release.py`，再运行 `sync_chat_release.py` 同步 Skill 元数据。源码文件清单可用 `python WeBridge/scripts/sync_source_manifest.py` 检查；新增文件须在更新时通过 `--add` 明确加入。详见 [维护与构建](docs/maintenance.md)。
 
 ## 源码入口
 

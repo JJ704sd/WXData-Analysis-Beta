@@ -1,9 +1,9 @@
 """Single version source for archive products and local daily-report scripts."""
 import json
 
-GROUP_RELEASE = 'v82'
-GROUP_VERSION = '1.51.16'
-PRIVATE_VERSION = '1.20.14'
+GROUP_RELEASE = 'v98'
+GROUP_VERSION = '1.51.19'
+PRIVATE_VERSION = '1.20.17'
 DAILY_REPORT_VERSION = '1.4.0'
 
 

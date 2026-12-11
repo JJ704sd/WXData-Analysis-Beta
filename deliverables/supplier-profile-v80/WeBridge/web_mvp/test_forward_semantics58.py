@@ -6,6 +6,7 @@ from offline_chat import _message_html, business_text
 from offline_content import interpret
 from offline_markdown import message as markdown_message
 from private_insights import search_messages
+from rich_content import parse_content
 
 
 def wechat_forward_xml():
@@ -36,6 +37,24 @@ def _source(parsed):
 
 
 class ForwardSemantics58Tests(unittest.TestCase):
+    def test_nested_catalogue_text_links_keep_their_forward_item(self):
+        url = "https://catalog.example.test/offer(2026)"
+        note = "Supplier catalogue (" + url + ")."
+        xml = (
+            '<msg><appmsg><type>19</type><recorditem><recordinfo><datalist>'
+            '<dataitem datatype="17"><recordxml><recordinfo><datalist>'
+            '<dataitem datatype="1"><sourcename>Supplier</sourcename>'
+            '<datadesc>' + note + '</datadesc></dataitem></datalist></recordinfo>'
+            '</recordxml></dataitem></datalist></recordinfo></recorditem></appmsg></msg>'
+        )
+        preview = parse_content(xml, 49)
+        nested = preview['record']['items'][0]['record']['items'][0]
+        self.assertEqual((nested['sender'], nested['text']), ('Supplier', note))
+        parsed = interpret(xml, 49)
+        child = parsed['record']['items'][0]['record']['items'][0]
+        self.assertEqual((child['part'], child['text'], child['links']), ('0.0', note, [url]))
+        self.assertEqual(parsed['links'], [])
+
     def test_parser_keeps_link_title_and_description_independently(self):
         parsed = interpret(wechat_forward_xml(), (19 << 32) | 49)
         child = parsed["record"]["items"][0]

@@ -2,7 +2,6 @@
 import csv
 import json
 import re
-from offline_images import message_nodes
 
 CSV_FILE='原件补齐优先清单.csv'
 JSONL_FILE='original-recovery-queue.jsonl'
@@ -11,27 +10,32 @@ JSONL_FILE='original-recovery-queue.jsonl'
 class RecoveryQueue:
     def __init__(self):self.items={}
 
-    def add(self,row):
-        for node,trail,path in message_nodes(row):
-            kind=node.get('kind');asset=node.get('asset') or {};media=node.get('media') or {}
-            if kind not in ('file','image','video'):continue
-            if asset.get('status')=='ready' and not asset.get('previewOnly'):continue
-            digest=str(media.get('md5') or '').lower()
-            verified_digest=bool(re.fullmatch('[a-f0-9]{32}',digest))
-            key=(row.get('client',''),digest) if verified_digest else (row['chatId'],row['id'],str(path))
-            item=self.items.setdefault(key,{'md5':digest if verified_digest else '', 'filenames':[], 'kinds':[],
-                'references':0,'groups':{},'firstTime':'','lastTime':'','locations':[],'previewReferences':0})
-            item['references']+=1;item['previewReferences']+=bool(asset.get('previewOnly'))
-            filename=asset.get('filename') or media.get('filename','')
-            if filename and filename not in item['filenames']:item['filenames'].append(filename)
-            if kind not in item['kinds']:item['kinds'].append(kind)
-            item['groups'][row['chatId']]=row.get('chatName',row['chatId'])
-            time=str(row.get('time') or '')
-            if time:
-                item['firstTime']=min(item['firstTime'] or time,time);item['lastTime']=max(item['lastTime'],time)
-            if len(item['locations'])<10:
-                item['locations'].append({'chatId':row['chatId'],'chatName':row.get('chatName',''),
-                    'messageId':row['id'],'time':time,'nodePath':list(path),'context':list(trail)})
+    def add_node(self, row, node, trail, path):
+        kind = node.get('kind')
+        asset = node.get('asset') or {}
+        if kind not in ('file', 'image', 'video') or (asset.get('status') == 'ready' and not asset.get('previewOnly')):
+            return
+        media = node.get('media') or {}
+        digest = str(media.get('md5') or '').lower()
+        verified_digest = bool(re.fullmatch('[a-f0-9]{32}', digest))
+        key = (row.get('client', ''), digest) if verified_digest else (row['chatId'], row['id'], str(path))
+        item = self.items.setdefault(key, {'md5': digest if verified_digest else '', 'filenames': [], 'kinds': [],
+            'references': 0, 'groups': {}, 'firstTime': '', 'lastTime': '', 'locations': [], 'previewReferences': 0})
+        item['references'] += 1
+        item['previewReferences'] += bool(asset.get('previewOnly'))
+        filename = asset.get('filename') or media.get('filename', '')
+        if filename and filename not in item['filenames']:
+            item['filenames'].append(filename)
+        if kind not in item['kinds']:
+            item['kinds'].append(kind)
+        item['groups'][row['chatId']] = row.get('chatName', row['chatId'])
+        time = str(row.get('time') or '')
+        if time:
+            item['firstTime'] = min(item['firstTime'] or time, time)
+            item['lastTime'] = max(item['lastTime'], time)
+        if len(item['locations']) < 10:
+            item['locations'].append({'chatId': row['chatId'], 'chatName': row.get('chatName', ''),
+                'messageId': row['id'], 'time': time, 'nodePath': list(path), 'context': list(trail)})
 
     def write(self,root):
         ordered=sorted(self.items.values(),key=lambda item:('file' not in item['kinds'],-item['references'],item['md5']))

@@ -6,9 +6,9 @@ def quote_link_text(quote):
     status = quote.get('sourceLinkStatus')
     if not status:
         return ''
-    labels = {'matched_local_source': '已精确关联当前群的本地原消息',
+    labels = {'matched_local_source': '已关联本会话中的原消息',
               'source_id_unavailable': '缺少可验证的来源标识',
-              'source_not_found': '当前群副本中未找到可验证的来源',
+              'source_not_found': '本会话副本中未找到可验证的来源',
               'ambiguous_source': '多个候选来源，未自动关联', 'cyclic_source': '循环引用，已停止关联'}
     line = '引用本地来源：' + labels.get(status, '来源尚未确认')
     if quote.get('resolutionStatus') == 'embedded':
@@ -36,6 +36,8 @@ def message_nodes(root):
     """Walk ordinary, forwarded and quoted occurrences in the same reading scope."""
     def walk(node, trail=(), node_path=()):
         yield node, trail, node_path
+        for index, child in enumerate(node.get('inlineMedia', [])):
+            yield child, (*trail, f'图文第 {child["inlineIndex"] + 1} 项'), (*node_path, ('inlineMedia', index))
         for index, child in enumerate(node.get('record', {}).get('items', []), 1):
             yield from walk(child, (*trail, f'转发第 {index} 条'), (*node_path, ('record', index - 1)))
         if node.get('quote', {}).get('message'):
@@ -43,12 +45,28 @@ def message_nodes(root):
     yield from walk(root)
 
 
+def message_origin(root, node, path):
+    """Read authorship from this occurrence and its own quote envelope."""
+    quote = {}
+    if path and path[-1][0] == 'quote':
+        parent = root
+        for field, index in path[:-1]:
+            parent = parent['record']['items'][index] if field == 'record' else parent['quote']['message']
+        quote = parent['quote']
+    origin = {field: node.get(field) or quote.get(field) or '' for field in ('senderName', 'senderId', 'time')}
+    # An embedded WeChat quote may identify only the source group in fromusr.
+    if quote and str(origin['senderId']).endswith('@chatroom'):
+        origin['senderId'] = ''
+    return origin
+
+
 def image_references(root):
     """Retain reference occurrences, including quoted/forwarded images; no dedup by file."""
     for node, trail, node_path in message_nodes(root):
         if node.get('kind') == 'image':
-            yield {'asset': node.get('asset', {}), 'senderName': node.get('senderName') or '身份未知',
-                   'time': node.get('time') or '', 'part': node.get('part') or '',
+            origin = message_origin(root, node, node_path)
+            yield {'asset': node.get('asset', {}), 'senderName': origin['senderName'] or origin['senderId'] or '身份未知',
+                   'time': origin['time'], 'part': node.get('part') or '',
                    'rootMessageId': root.get('id', ''), 'rootTime': root.get('time') or '',
                    'rootSenderName': root.get('senderName') or '身份未知',
                    'provenance': root.get('provenance', {}), 'trail': list(trail), 'nodePath': list(node_path),

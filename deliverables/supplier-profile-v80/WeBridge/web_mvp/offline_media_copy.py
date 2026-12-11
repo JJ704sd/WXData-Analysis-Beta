@@ -12,6 +12,20 @@ def stamp(path):
     return value.st_size,value.st_mtime_ns,value.st_ctime_ns,value.st_ino
 
 
+def sticker_properties(source):
+    """Read the original sticker container without flattening animated images."""
+    from PIL import Image
+    try:
+        with Image.open(source, formats=('GIF', 'PNG', 'WEBP', 'JPEG')) as image:
+            details = {'width': image.width, 'height': image.height, 'animated': bool(getattr(image, 'is_animated', False))}
+            extension = 'jpg' if image.format == 'JPEG' else image.format.lower()
+            mime = Image.MIME[image.format]
+            image.verify()
+            return extension, mime, details
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as error:
+        raise ValueError('表情缓存不是可读取的 GIF、PNG、WebP 或 JPEG 图片。') from error
+
+
 def copy_original(path,destination,expected,filename,kind,progress=None):
     if not re.fullmatch('[a-fA-F0-9]{32}',expected or ''):return None
     before=stamp(path)
@@ -28,7 +42,12 @@ def copy_original(path,destination,expected,filename,kind,progress=None):
         if md5.hexdigest()!=expected.lower() or stamp(path)!=before or size!=before[0]:return None
         suffix=Path(filename).suffix.lower()
         mime=mimetypes.guess_type(filename)[0] or 'application/octet-stream'
-        if kind=='image':
+        details = {}
+        if kind == 'emoji':
+            extension, mime, details = sticker_properties(temporary)
+            suffix = '.' + extension
+            filename = '表情' + suffix
+        elif kind=='image':
             from PIL import Image
             try:
                 with Image.open(temporary) as image:
@@ -45,5 +64,5 @@ def copy_original(path,destination,expected,filename,kind,progress=None):
         relative='assets/'+sha.hexdigest()+suffix
         os.replace(temporary,destination/relative)
         return {'status':'ready','path':relative,'filename':filename,'size':size,'digest':sha.hexdigest(),
-                'mime':mime,'kind':kind,'previewOnly':False,'matchBasis':'content_md5','reason':''}
+                'mime':mime,'kind':kind,'previewOnly':False,'matchBasis':'content_md5','reason':'', **details}
     finally:temporary.unlink(missing_ok=True)
